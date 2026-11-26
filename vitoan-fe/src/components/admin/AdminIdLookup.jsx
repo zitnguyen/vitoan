@@ -25,8 +25,6 @@ export function contentUrl({ subject, grade, chapter, lesson } = {}) {
   return `/admin/bai-hoc${qs ? `?${qs}` : ""}`;
 }
 
-// Ô tra cứu ID: dán ID hoặc cả đường dẫn copy từ trang học sinh (vd /bai/<id>) để
-// nhảy thẳng tới đúng chỗ quản trị dữ liệu đó.
 export default function AdminIdLookup() {
   const navigate = useNavigate();
   const [value, setValue] = useState("");

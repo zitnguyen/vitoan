@@ -1,7 +1,5 @@
 const mongoose = require("mongoose");
 
-// Câu trắc nghiệm phải có ĐÚNG 4 đáp án (không để lẻ); câu Đúng/Sai có 2.
-// Ngoại lệ: câu nghe "Có/Không" (listen_choice) giữ 2 đáp án.
 function choicesProblem(type, choices) {
   if (type === "fill_blank" || type === "listen_fill") return null;
   const arr = Array.isArray(choices) ? choices : [];
@@ -15,8 +13,6 @@ function choicesProblem(type, choices) {
 
 const questionSchema = new mongoose.Schema(
   {
-    // Câu hỏi thuộc bài học nào. Câu "riêng của đề kiểm tra" (testOnly) không thuộc bài học/chương nào,
-    // chỉ xuất hiện trong bài kiểm tra chứa nó — không vào luyện tập, đấu trường hay ôn câu theo bài.
     lesson: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Lesson",
@@ -31,10 +27,6 @@ const questionSchema = new mongoose.Schema(
       default: "multiple_choice",
     },
     text: { type: String, required: true },
-    // Câu để đọc to (Web Speech API) cho câu hỏi "nghe rồi..." — tách riêng khỏi
-    // `text` vì với listen_fill, `text` chỉ chứa ô trống "___" (giấu đáp án khi hiển
-    // thị), còn audioText mới là câu đầy đủ cần phát ra cho bé nghe và điền lại.
-    // Không cần giấu field này với client vì nghe được vốn chính là mục đích của bài.
     audioText: { type: String, default: "" },
     imageUrl: { type: String, default: "" },
     choices: {
@@ -42,7 +34,6 @@ const questionSchema = new mongoose.Schema(
       default: [],
       validate: {
         validator: function validateChoices(arr) {
-          // Với findByIdAndUpdate `this` là Query (không có type) — controller tự kiểm tra bằng choicesProblem.
           if (!this.type) return true;
           const problem = choicesProblem(this.type, arr);
           return !problem;
@@ -63,8 +54,6 @@ const questionSchema = new mongoose.Schema(
     },
     // Câu "chọn nhiều đáp án" (multi_choice): danh sách vị trí các đáp án đúng.
     correctIndexes: { type: [Number], default: [] },
-    // Đáp án đúng dạng chữ/số cho câu "điền vào chỗ trống" — question.text chứa
-    // dấu "___" đánh dấu vị trí ô nhập; so khớp không phân biệt hoa/thường, bỏ khoảng trắng thừa.
     correctText: {
       type: String,
       default: "",
@@ -74,10 +63,9 @@ const questionSchema = new mongoose.Schema(
     },
     explanation: { type: String, default: "" },
     difficulty: { type: String, enum: ["easy", "medium", "hard"], default: "easy" },
-    // Nguồn câu hỏi — để chứng minh được câu lấy từ đâu (SGK/SBT trang mấy) hay do dự án tự biên soạn.
     source: {
       kind: { type: String, enum: ["self", "sgk", "sbt", "other"], default: "self" },
-      book: { type: String, default: "", trim: true }, // vd "Toán 1 – Kết nối tri thức với cuộc sống"
+      book: { type: String, default: "", trim: true },
       volume: { type: String, default: "", trim: true }, // vd "Tập 1"
       page: { type: String, default: "", trim: true }, // vd "24" hoặc "24–25"
       exercise: { type: String, default: "", trim: true }, // vd "Bài 3"
@@ -85,7 +73,6 @@ const questionSchema = new mongoose.Schema(
       note: { type: String, default: "", trim: true },
     },
     order: { type: Number, default: 0 },
-    // Loại riêng câu này khỏi Đấu trường (vd câu cần đọc bài dài, không hợp thi tính giờ).
     arenaExcluded: { type: Boolean, default: false },
   },
   { timestamps: true }

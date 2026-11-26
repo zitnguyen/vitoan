@@ -9,8 +9,8 @@ const User = require("../models/User");
 const Attempt = require("../models/Attempt");
 const TestAttempt = require("../models/TestAttempt");
 const { gradeAnswer } = require("../utils/grading");
-const { chatCompletion, parseJsonLoose } = require("../utils/ai");
-const { isObjectId, same, diffFields } = require("../utils/excelSync");
+const { chatCompletion, parseJsonLoose } = require("../services/ai/gemini");
+const { isObjectId, same, diffFields } = require("../services/excelSync");
 const { isStaff } = require("../utils/rbac");
 
 const DIFFICULTY_LABEL = { easy: "Dễ", medium: "Trung bình", hard: "Khó" };
@@ -20,8 +20,6 @@ function stripAnswer(question) {
   return { _id, lesson, type, text, audioText, imageUrl, choices, choiceImages, difficulty, order, source };
 }
 
-// Tỉ lệ làm sai của từng câu (gộp luyện tập + kiểm tra) → Map questionId -> { total, wrong }.
-// Câu sai nhiều thường là câu khó thật, đáp án sai hoặc đề mơ hồ — admin cần xem lại.
 async function answerStats(ids) {
   const testStudents = await User.find({ isTest: true }).distinct("_id");
   const pipeline = (extra) => [
@@ -71,7 +69,6 @@ async function list(req, res, next) {
   try {
     const filter = await buildFilter(req.query);
 
-    // Sắp xếp "hay sai nhất": chỉ xét câu đã có ít nhất 3 lượt làm, xếp theo tỉ lệ sai giảm dần.
     let orderedIds = null;
     if (req.query.sort === "wrong") {
       const stats = await answerStats(null);
@@ -103,7 +100,6 @@ async function list(req, res, next) {
       .limit(limit);
     const pageIds = questions.map((q) => q._id);
     const stats = await answerStats(pageIds);
-    // Mỗi câu đang được dùng trong bao nhiêu bài kiểm tra (xoá/sửa câu có ảnh hưởng tới các đề đó).
     const usage = await Test.aggregate([{ $unwind: "$questions" }, { $match: { questions: { $in: pageIds } } }, { $group: { _id: "$questions", n: { $sum: 1 } } }]);
     const usedBy = new Map(usage.map((u) => [String(u._id), u.n]));
     let data = questions.map((q) => ({ ...q.toObject(), stats: stats.get(String(q._id)) || { total: 0, wrong: 0 }, usedInTests: usedBy.get(String(q._id)) || 0 }));
@@ -117,7 +113,6 @@ async function list(req, res, next) {
   }
 }
 
-// Cây danh mục cho ngân hàng câu hỏi: Môn → Chủ đề → Bài học, kèm số câu hỏi ở từng nút (giống "question bank categories" của Moodle).
 async function tree(req, res, next) {
   try {
     const grade = req.query.grade;
@@ -153,7 +148,6 @@ async function tree(req, res, next) {
   }
 }
 
-// Thao tác hàng loạt trên nhiều câu đã chọn: đổi mức độ hoặc xoá (không xoá câu đang dùng trong đề kiểm tra).
 async function bulk(req, res, next) {
   try {
     const { ids, action, value } = req.body;
@@ -209,7 +203,6 @@ async function aiGenerate(req, res, next) {
     const count = Math.min(Math.max(Number(req.body.count) || 5, 1), 10);
     const difficulty = ["easy", "medium", "hard"].includes(req.body.difficulty) ? req.body.difficulty : "easy";
 
-    // Gợi ý câu tương tự: lấy một câu có sẵn làm mẫu (cùng dạng, cùng kỹ năng, đổi số liệu/ngữ cảnh).
     const sample = req.body.similarTo ? await Question.findById(req.body.similarTo) : null;
     const sampleNote = sample
       ? `\nHãy soạn các câu TƯƠNG TỰ câu mẫu sau (cùng dạng bài, cùng kỹ năng, nhưng đổi số liệu/ngữ cảnh, không chép lại câu mẫu): "${sample.text}"${
@@ -307,7 +300,6 @@ async function remove(req, res, next) {
   }
 }
 
-// Xuất toàn bộ câu hỏi theo bộ lọc hiện tại (cùng tham số với danh sách) để admin tải Excel về sửa.
 async function exportQuestions(req, res, next) {
   try {
     const filter = await buildFilter(req.query);
@@ -333,9 +325,6 @@ async function exportQuestions(req, res, next) {
 
 const SOURCE_FIELDS = ["kind", "book", "volume", "page", "exercise", "url", "note"];
 
-// Nhập nhiều câu một lần (từ tệp Excel ở trang quản trị). Mỗi câu kiểm tra riêng;
-// câu lỗi được báo lại theo số dòng, câu hợp lệ vẫn được lưu.
-// Dòng có `_id` (tệp xuất từ hệ thống) → chỉ cập nhật các trường đã đổi; không đổi gì thì bỏ qua.
 async function importMany(req, res, next) {
   try {
     const items = Array.isArray(req.body.questions) ? req.body.questions.slice(0, 5000) : [];

@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 
-// Khoá cuộn trang nền khi đang mở một màn toàn màn hình (thi đấu trường, ôn câu sai…).
 export default function useLockScroll(active) {
   useEffect(() => {
     if (!active) return undefined;

@@ -10,8 +10,6 @@ const runAnswerSchema = new mongoose.Schema(
   { _id: false }
 );
 
-// Một lượt thi ở Đấu trường. Máy chủ giữ bộ câu hỏi và chấm từng câu (học sinh không tự báo điểm):
-// status "playing" → đang chơi, "done" → đã nộp. Lượt cũ (trước khi có phiên chơi) không có status = đã xong.
 const arenaRunSchema = new mongoose.Schema(
   {
     student: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
@@ -27,7 +25,7 @@ const arenaRunSchema = new mongoose.Schema(
     totalQuestions: { type: Number, default: 10 },
     durationSeconds: { type: Number, default: 0 },
     maxCombo: { type: Number, default: 0 },
-    rating: { type: Number }, // điểm xếp hạng nhận được (undefined ở lượt cũ → tính score × 10)
+    rating: { type: Number },
     finishedAt: { type: Date },
   },
   { timestamps: true }

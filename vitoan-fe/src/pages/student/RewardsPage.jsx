@@ -13,8 +13,6 @@ import PageHeader, { HeaderStat } from "../../components/ui/PageHeader.jsx";
 import { useDialog } from "../../context/DialogContext.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
 
-// Cửa hàng đổi quà: chọn 1 món để "thử" ngay trên Phòng thử đồ (xem em sẽ hiện thế nào ở menu,
-// bảng xếp hạng, bình luận) rồi mới đổi. Độ hiếm tính theo giá để thẻ quà có màu nổi bật.
 const CATEGORIES = [
   { type: "frame", label: "Khung avatar", icon: "picture", where: ["Menu", "Xếp hạng", "Bình luận", "Hồ sơ"] },
   { type: "avatar", label: "Ảnh đại diện", icon: "smile", where: ["Menu", "Xếp hạng", "Bình luận", "Hồ sơ"] },

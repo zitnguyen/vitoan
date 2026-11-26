@@ -18,7 +18,6 @@ const LEVEL_COLOR = {
 const TEST_TYPE_LABEL = { midterm: "Giữa kỳ", final: "Cuối kỳ" };
 
 const LEVEL_ORDER = { easy: 0, medium: 1, hard: 2 };
-// Chủ đề theo thứ tự trong chương trình, cùng chủ đề thì dễ → khó; giữa kỳ trước cuối kỳ, HK1 trước HK2.
 const sortTopic = (a, b) =>
   (a.chapter?.order ?? 999) - (b.chapter?.order ?? 999) || (LEVEL_ORDER[a.level] ?? 1) - (LEVEL_ORDER[b.level] ?? 1) || a.title.localeCompare(b.title, "vi");
 const sortTerm = (a, b) =>
@@ -132,7 +131,6 @@ export default function TestListPage() {
     if (!user?.grade) return;
     subjectService.list().then(async (res) => {
       setSubjects(res.data);
-      // Môn mở sẵn: theo chủ đề → theo ?mon= từ trang trước → môn em xem gần nhất → môn đầu tiên.
       const bySlug = (slug) => res.data.find((s) => s.slug === slug)?._id;
       let initialSubjectId = bySlug(subjectParam) || bySlug(getLastSubject()) || res.data[0]?._id || null;
       if (chapterParam) {

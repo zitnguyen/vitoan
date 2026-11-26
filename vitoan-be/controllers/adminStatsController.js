@@ -11,7 +11,6 @@ const RewardRedemption = require("../models/RewardRedemption");
 const Reward = require("../models/Reward");
 const { vnDayKey } = require("../utils/checkin");
 
-// Đếm số bản ghi theo ngày (giờ Việt Nam) trong `days` ngày gần nhất → [{ day, count }]
 async function countByDay(Model, since) {
   const rows = await Model.aggregate([
     { $match: { createdAt: { $gte: since } } },
@@ -20,7 +19,6 @@ async function countByDay(Model, since) {
   return Object.fromEntries(rows.map((r) => [r._id, r.count]));
 }
 
-// Những việc quản trị viên nên xử lý: nội dung còn thiếu hoặc dễ gây khó chịu cho học sinh.
 async function attentionItems() {
   const MIN_TEST_QUESTIONS = 8;
   const [perLesson, publishedLessons, tests, rewardsOut, recentActive, students] = await Promise.all([

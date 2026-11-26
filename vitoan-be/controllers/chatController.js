@@ -1,11 +1,8 @@
-// "Trợ lý AI" — trò chuyện tự do với học sinh, có lưu lịch sử theo từng cuộc
-// trò chuyện để xem lại/tiếp tục. Nhập giọng nói được xử lý ở frontend (Web
-// Speech API của trình duyệt), backend chỉ nhận text.
 const Conversation = require("../models/Conversation");
 const ChatMessage = require("../models/ChatMessage");
 const User = require("../models/User");
-const { chatCompletion } = require("../utils/ai");
-const { findRelevantContent, formatContext } = require("../utils/chatContext");
+const { chatCompletion } = require("../services/ai/gemini");
+const { findRelevantContent, formatContext } = require("../services/ai/chatContext");
 
 const SYSTEM_PROMPT =
   'Bạn là "Bạn đồng hành", trợ lý học tập AI thân thiện của ViToan dành cho học sinh tiểu học Việt Nam. ' +

@@ -2,15 +2,13 @@ const Question = require("../models/Question");
 const Test = require("../models/Test");
 const TestAttempt = require("../models/TestAttempt");
 const { gradeAnswer } = require("../utils/grading");
-const { chatCompletion } = require("../utils/ai");
+const { chatCompletion } = require("../services/ai/gemini");
 const { buildTestFeedback } = require("../utils/analysis");
 const { learningStatus } = require("./testController");
 const User = require("../models/User");
 const { checkAndAwardBadges } = require("./attemptController");
 const { isStaff } = require("../utils/rbac");
 
-// Điểm tích luỹ khi làm bài kiểm tra: cũng chỉ cộng phần tiến bộ so với lần tốt nhất trước đó của
-// cùng đề (15 điểm/câu đúng thêm, +30 lần đầu đạt tuyệt đối) để không "cày" một đề dễ.
 const TEST_POINTS_PER_CORRECT = 15;
 const TEST_PERFECT_BONUS = 30;
 
@@ -42,7 +40,6 @@ async function submit(req, res, next) {
       }
     }
 
-    // Chấm theo đúng danh sách câu của đề: câu lạ/trùng bị bỏ qua, câu không trả lời tính là sai.
     const questions = await Question.find({ _id: { $in: test.questions } });
     const questionMap = new Map(questions.map((q) => [String(q._id), q]));
     const givenById = new Map();

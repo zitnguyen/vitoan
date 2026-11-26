@@ -1,5 +1,5 @@
 const express = require("express");
-const { overview, classmates, startRun, createChallenge, declineChallenge, cancelChallenge, answer, fifty, finish, liveQueue, liveStatus, liveCancel } = require("../controllers/arenaController");
+const { overview, classmates, startRun, createChallenge, declineChallenge, cancelChallenge, answer, fifty, finish, liveQueue, liveStatus, liveCancel } = require("../controllers/arena");
 const { protect, authorize } = require("../middleware/authMiddleware");
 
 const router = express.Router();

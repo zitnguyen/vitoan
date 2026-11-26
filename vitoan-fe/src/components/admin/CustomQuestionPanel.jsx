@@ -15,8 +15,6 @@ const TYPES = {
 const LETTERS = ["A", "B", "C", "D"];
 const EMPTY = { type: "multiple_choice", text: "", imageUrl: "", choices: ["", "", "", ""], correctIndex: 0, correctText: "", explanation: "", difficulty: "medium" };
 
-// "Câu hỏi riêng của đề": admin tự soạn câu hỏi ngay trong bài kiểm tra, không thuộc chương/bài học nào
-// (vd câu tổng hợp, câu nâng cao, câu lấy từ đề bên ngoài). Câu này chỉ dùng trong bài kiểm tra.
 export default function CustomQuestionPanel({ customs, onAdd, onUpdate, onRemove }) {
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState("");

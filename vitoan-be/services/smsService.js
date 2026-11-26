@@ -1,12 +1,3 @@
-// Gửi SMS OTP. Chọn nhà cung cấp bằng SMS_PROVIDER trong .env:
-//   console  (mặc định) — không gửi thật, in mã ra console BE (dùng khi dev/demo)
-//   speedsms — cần SPEEDSMS_TOKEN (+ tuỳ chọn SPEEDSMS_TYPE, SPEEDSMS_SENDER)
-//   esms     — cần ESMS_API_KEY, ESMS_SECRET_KEY (+ ESMS_SMS_TYPE, ESMS_BRANDNAME, ESMS_SANDBOX=1 để test không gửi thật)
-//   twilio   — cần TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN và TWILIO_FROM (số gửi) hoặc TWILIO_MESSAGING_SERVICE_SID.
-//              Gửi được số quốc tế; tài khoản dùng thử chỉ gửi tới số đã xác thực trên Twilio.
-//   vonage   — cần VONAGE_API_KEY, VONAGE_API_SECRET (+ tuỳ chọn VONAGE_FROM, mặc định "ViToan").
-//              Gửi được số quốc tế, không cần mua số; tài khoản dùng thử chỉ gửi tới số đã thêm làm Test number.
-// Nội dung tin nhắn viết không dấu để không bị đổi sang tin Unicode (tốn gấp nhiều lần).
 
 const { toE164 } = require("../utils/phone");
 
@@ -65,11 +56,8 @@ async function sendViaVonage(to, text) {
   return { sent: false, error: msg ? `${msg["error-text"] || "vonage_failed"} (status ${msg.status})` : data.raw || "vonage_failed" };
 }
 
-// SpeedSMS chỉ cho gửi nội dung khớp mẫu đã đăng ký của hệ thống, nên dùng đúng mẫu
-// "$param1 Ma xac nhan cua ban la $param2" (không thêm chữ nào khác). Nhà cung cấp khác/console dùng bản đầy đủ.
 function buildOtpSmsText(code) {
   if (getProvider() === "speedsms") return `ViToan Ma xac nhan cua ban la ${code}`;
-  // eSMS loại 8 (đầu số cố định) chỉ cho gửi nội dung khớp mẫu đã đăng ký; đây là mẫu OTP ghi trong tài liệu eSMS.
   if (getProvider() === "esms") return `Ma Xac Nhan cua ban la ${code}`;
   return `ViToan: Ma xac nhan cua ban la ${code}. Co hieu luc 15 phut. Khong chia se ma nay cho bat ky ai.`;
 }
@@ -92,7 +80,6 @@ async function postJson(url, body, headers = {}) {
 async function sendViaSpeedSms(to, text) {
   const token = process.env.SPEEDSMS_TOKEN;
   const body = { to: [to], content: text, sms_type: Number(process.env.SPEEDSMS_TYPE || 2) };
-  // Chỉ gửi khóa sender khi có giá trị: khóa rỗng bị SpeedSMS báo "sender not found".
   const sender = String(process.env.SPEEDSMS_SENDER || "").trim();
   if (sender) body.sender = sender;
   const data = await postJson(

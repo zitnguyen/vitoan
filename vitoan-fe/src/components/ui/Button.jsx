@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { cn } from "../../lib/utils";
 
-// Nút hiện đại: nền xanh có "chân" đổ mềm, ấn thì lún; nút viền là nền trắng + viền nhạt.
 const VARIANTS = {
   primary: "bg-primary text-white shadow-[0_4px_0_0_#049245] hover:-translate-y-0.5 hover:bg-[#00bf55] active:translate-y-[3px] active:shadow-none",
   outline: "bg-white text-slate-700 shadow-sm ring-1 ring-slate-200 hover:text-primary hover:ring-primary/50 active:translate-y-[2px]",

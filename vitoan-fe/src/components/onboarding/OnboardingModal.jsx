@@ -16,7 +16,6 @@ const FEATURES = [
   { icon: "gift", title: "Đổi quà", text: "Điểm thưởng đổi khung ảnh, danh hiệu, màu tên." },
 ];
 
-// Màn chào mừng lần đầu: giới thiệu, chọn mục tiêu mỗi ngày, điểm qua các tính năng chính.
 export default function OnboardingModal() {
   const { user, updatePreferences } = useAuth();
   const [step, setStep] = useState(0);

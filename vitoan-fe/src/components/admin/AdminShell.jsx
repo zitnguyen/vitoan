@@ -8,8 +8,6 @@ import UserAvatar from "../common/UserAvatar.jsx";
 import AdminIdLookup from "./AdminIdLookup.jsx";
 import { ADMIN_NAV, IconTile, adminNavFor } from "./adminUi.jsx";
 
-// Khung trang quản trị: thanh bên xanh đậm có icon 3D (thu thành ngăn kéo trên điện thoại),
-// thanh trên cùng có tên trang, ô tra cứu ID và nút mở trang học sinh.
 function Sidebar({ onNavigate }) {
   const { user, logout } = useAuth();
   return (
@@ -88,7 +86,6 @@ export default function AdminShell({ children }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const isAdminRoot = pathname === "/admin" || pathname === "/admin/";
-  // key === "default" nghĩa là trang mở thẳng (không có lịch sử trước đó) → quay về trang tổng quan.
   const goBack = () => (key === "default" ? navigate("/admin") : navigate(-1));
   const current = adminNavFor(pathname);
   const today = new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "numeric", year: "numeric" });

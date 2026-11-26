@@ -108,7 +108,6 @@ function ImageSlot({ url, label, onSave, size = "lg" }) {
   );
 }
 
-// Tab "Ảnh" của một bài học: xem và sửa nhanh MỌI ảnh trong bài — ảnh lý thuyết, ảnh câu hỏi, ảnh từng đáp án.
 export default function AdminLessonImagesPage() {
   const { lessonId } = useParams();
   const [lesson, setLesson] = useState(null);

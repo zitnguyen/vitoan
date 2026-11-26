@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { Img3D } from "../../lib/icons3d.jsx";
 import { cn } from "../../lib/utils";
 
-// Khoá icon của thông báo → icon vẽ + màu nền ô icon. Dữ liệu cũ còn emoji thì đổi sang khoá tương ứng.
 const ICONS = {
   swords: { name: "sword", tile: "bg-violet-100 text-violet-600" },
   trophy: { name: "trophy", tile: "bg-amber-100 text-amber-600" },
@@ -80,8 +79,6 @@ function ScoreLine({ meta }) {
   );
 }
 
-// Nút hành động theo loại thông báo: nhận thách đấu / phục thù / thách đấu lại.
-// Lời mời đã đóng (đã đấu, bị huỷ, hết hạn) thì không hiện nút nữa.
 function inviteClosed(m) {
   return m.closed || (m.expiresAt && new Date(m.expiresAt).getTime() < Date.now());
 }
@@ -98,15 +95,10 @@ function actionOf(n) {
   return null;
 }
 
-/**
- * Một dòng thông báo. compact = trong chuông thông báo (gọn), ngược lại là thẻ đầy đủ ở trang Đấu trường.
- * onOpen: bấm vào thông báo (đánh dấu đã đọc + mở liên kết).
- */
 export default function NoticeItem({ n, compact = false, onOpen }) {
   const unread = n.live || !n.read;
   const meta = n.meta || {};
   const action = actionOf(n);
-  // Ở kết quả trận đã có bảng tỉ số → ẩn câu "Em x – y bạn" lặp lại trong nội dung, chỉ giữ phần giải thích.
   let body = n.body || "";
   if (meta.kind === "duel-result") {
     if (meta.subject && body.startsWith(`${meta.subject} · `)) body = body.slice(meta.subject.length + 3);

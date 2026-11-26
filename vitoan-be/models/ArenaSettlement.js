@@ -1,11 +1,10 @@
 const mongoose = require("mongoose");
 
-// Kết quả chốt giải đấu tuần cho MỘT lớp (mỗi lớp, mỗi tuần chốt đúng một lần) + danh sách người đoạt giải.
 const arenaSettlementSchema = new mongoose.Schema(
   {
-    weekKey: { type: String, required: true }, // ngày Thứ Hai của tuần, giờ Việt Nam (YYYY-MM-DD)
+    weekKey: { type: String, required: true },
     grade: { type: mongoose.Schema.Types.ObjectId, ref: "Grade" },
-    skipped: { type: Boolean, default: false }, // tuần đó admin tắt giải → không trao thưởng
+    skipped: { type: Boolean, default: false },
     winners: [
       {
         student: { type: mongoose.Schema.Types.ObjectId, ref: "User" },

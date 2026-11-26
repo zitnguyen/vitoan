@@ -17,7 +17,6 @@ const LINKS = [
 ];
 const EMPTY = { title: "", body: "", icon: "megaphone", link: "", grade: "" };
 
-// Gửi thông báo cho học sinh (tất cả hoặc một lớp): hiện ở chuông thông báo; có lịch sử đã gửi.
 export default function AdminBroadcastPage() {
   const dialog = useDialog();
   const [form, setForm] = useState(EMPTY);

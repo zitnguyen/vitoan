@@ -13,9 +13,6 @@ const TABS = [
   { key: "anh", label: "Ảnh", Icon: Image },
 ];
 
-// Đầu trang chung cho mọi trang con của 1 bài học: đường dẫn, chuyển bài học trước/sau,
-// và tab chuyển qua lại giữa Lý thuyết – Câu hỏi – Bài luyện tập – Ảnh (không phải quay về cây).
-// `version` đổi → tải lại số liệu (sau khi thêm/xoá câu hỏi...).
 export default function AdminLessonHeader({ lesson, active, version = 0 }) {
   const [chapter, setChapter] = useState(null);
   const [siblings, setSiblings] = useState([]);

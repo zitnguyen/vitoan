@@ -1,6 +1,3 @@
-// Bộ icon minh hoạ của ViToan: Phosphor Icons (MIT — https://phosphoricons.com), kiểu "duotone" (2 tông).
-// Hình vẽ chép sẵn trong phosphorPaths.js (không cần cài gói npm).
-// Mỗi tên ứng với một icon + màu mặc định; truyền class màu (text-…) để đổi màu theo ngữ cảnh.
 import { PHOSPHOR } from "./phosphorPaths.js";
 
 const ICONS = {
@@ -121,7 +118,6 @@ const TILE = {
   "text-violet-500": "bg-gradient-to-br from-violet-400 to-indigo-500",
 };
 
-// Cỡ icon (theo lớp h-… / w-…): từ h-7 (28px) trở lên coi là icon lớn → vẽ trong ô màu.
 function isLarge(className) {
   if (/(^|\s)[hw]-full(\s|$)/.test(className)) return true;
   const m = className.match(/(?:^|\s)(?:[a-z0-9:[\]-]+:)?h-(\d+(?:\.5)?)(?=\s|$)/) || className.match(/(?:^|\s)w-(\d+(?:\.5)?)(?=\s|$)/);
@@ -146,9 +142,6 @@ function Svg({ icon, weight, className, style, alt }) {
   );
 }
 
-// Giữ tên Img3D để không phải sửa nơi gọi; nay vẽ icon vector Phosphor (kiểu đặc).
-// • Icon lớn, không chỉ định màu → icon trắng trong ô vuông bo tròn tô màu (kiểu icon ứng dụng).
-// • Icon nhỏ hoặc có lớp màu (text-…) → icon đặc theo màu đó.
 export function Img3D({ name, className = "", style, alt = "", weight = "fill" }) {
   const entry = ICONS[name];
   if (!entry) return null;

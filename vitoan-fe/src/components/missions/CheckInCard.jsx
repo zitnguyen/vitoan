@@ -9,8 +9,6 @@ import { Img3D } from "../../lib/icons3d.jsx";
 import { Confetti } from "../landing/LandingFx.jsx";
 import Spinner from "../ui/Spinner.jsx";
 
-// Điểm danh hằng ngày kiểu "nhận quà mỗi ngày": 7 ô quà trên một thanh tiến độ, thưởng tăng dần,
-// ngày 7 là hộp quà lớn. compact = bản gọn cho trang chủ. onCheckedIn: gọi lại sau khi điểm danh.
 
 // Màn nhận thưởng: món quà phóng to giữa vầng sáng xoay nhẹ
 function Celebration({ reward, onClose }) {

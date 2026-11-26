@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { userService } from "../../api/services";
 import Spinner from "../ui/Spinner.jsx";
 
-// Admin tick "đã học" thay học sinh để mở khoá làm kiểm tra. Mỗi lần tick lưu ngay.
 export default function StudentLessonTicks({ studentId }) {
   const [lessons, setLessons] = useState(null);
   const [saving, setSaving] = useState(false);

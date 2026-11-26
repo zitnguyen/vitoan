@@ -9,8 +9,6 @@ const Test = require("../models/Test");
 const ReviewContent = require("../models/ReviewContent");
 const User = require("../models/User");
 
-// Tra cứu nhanh 1 ID bất kỳ (copy từ URL/UI người dùng như /bai/<id>, /kiem-tra/<id>...)
-// để admin biết nó là gì và nằm ở đâu trong cây Môn → Lớp → Chủ đề → Bài học.
 async function lookup(req, res, next) {
   try {
     const raw = String(req.params.id || "");

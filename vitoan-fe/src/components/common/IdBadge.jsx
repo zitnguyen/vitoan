@@ -3,8 +3,6 @@ import { Copy, Check } from "../ui/icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { cn } from "../../lib/utils";
 
-// Nút nhỏ "Copy ID" — chỉ hiện với Admin, để lấy ID dán vào ô "Tra cứu ID" của trang quản trị.
-// Không in chuỗi ID ra giao diện (khó đọc, chiếm chỗ), di chuột để xem ID đầy đủ.
 export default function IdBadge({ id, label = "ID", className, always = false }) {
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);

@@ -1,7 +1,7 @@
 const { escapeRegExp } = require("../utils/regex");
 const ReviewContent = require("../models/ReviewContent");
 const Lesson = require("../models/Lesson");
-const { chatCompletion, parseJsonLoose } = require("../utils/ai");
+const { chatCompletion, parseJsonLoose } = require("../services/ai/gemini");
 
 async function list(req, res, next) {
   try {

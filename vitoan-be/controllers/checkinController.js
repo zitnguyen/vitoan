@@ -2,7 +2,6 @@ const CheckIn = require("../models/CheckIn");
 const User = require("../models/User");
 const { checkInStatus, rewardForStreak, vnDayKey, prevDayKey } = require("../utils/checkin");
 
-// Điểm danh hằng ngày (chép từ ViChess): mỗi ngày 1 lần, thưởng tăng dần theo vòng 7 ngày liên tiếp.
 async function status(req, res, next) {
   try {
     res.json({ success: true, data: await checkInStatus(req.user._id) });

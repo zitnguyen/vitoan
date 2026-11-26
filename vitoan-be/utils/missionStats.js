@@ -1,6 +1,3 @@
-// Tính tiến độ nhiệm vụ theo kỳ (ngày/tuần) từ dữ liệu Attempt thật, không lưu
-// tiến độ riêng — tránh lệch dữ liệu khi học sinh làm bài rồi tiến độ không cập
-// nhật kịp. periodKey dùng để chống nhận thưởng 2 lần trong cùng 1 kỳ.
 const Attempt = require("../models/Attempt");
 const TestAttempt = require("../models/TestAttempt");
 const CheckIn = require("../models/CheckIn");

@@ -10,8 +10,6 @@ function levelRemark(percent) {
   return { level: "Cần cố gắng", message: "Em nên xem lại video, lý thuyết rồi luyện tập thêm trước khi làm lại." };
 }
 
-// Gom kết quả theo bài học (lesson) — mỗi câu hỏi thuộc về 1 lesson, nên tỉ lệ sai
-// theo lesson chính là "phần kiến thức" em hay sai.
 async function breakdownByLesson(answers) {
   const questionIds = answers.map((a) => a.question?._id || a.question);
   const questions = await Question.find({ _id: { $in: questionIds } }).select("lesson").lean();
@@ -47,7 +45,6 @@ async function breakdownByLesson(answers) {
     .map(({ sortKey, ...g }, i) => ({ ...g, position: i + 1 }));
 }
 
-// Nhận xét cho 1 lượt kiểm tra, có so sánh với các lượt trước của cùng bài kiểm tra.
 async function buildTestFeedback(attempt, previousAttempts) {
   const percent = attempt.totalQuestions ? Math.round((attempt.score / attempt.totalQuestions) * 100) : 0;
   const byLesson = await breakdownByLesson(attempt.answers);
@@ -76,7 +73,6 @@ async function buildTestFeedback(attempt, previousAttempts) {
     remarks.push(`Em đã làm đúng hết phần ${strong.slice(0, 2).map((g) => `"${g.title}"`).join(", ")}.`);
   }
 
-  // Câu sai lặp lại qua nhiều lượt — dấu hiệu hổng kiến thức thật chứ không phải sơ ý.
   const wrongNow = new Set(attempt.answers.filter((a) => !a.correct).map((a) => String(a.question?._id || a.question)));
   const repeatedWrong = new Set();
   for (const p of previousAttempts) {
@@ -100,8 +96,6 @@ async function buildTestFeedback(attempt, previousAttempts) {
   };
 }
 
-// Thống kê lỗi sai trên toàn bộ lịch sử làm bài (luyện tập + kiểm tra) của học sinh,
-// gom theo bài học & chủ đề để chỉ ra phần kiến thức em hay sai.
 async function weakKnowledge(attempts, { subject } = {}) {
   const tally = new Map(); // questionId -> { total, wrong }
   for (const attempt of attempts) {
@@ -207,7 +201,6 @@ async function weakKnowledge(attempts, { subject } = {}) {
   };
 }
 
-// Lời nhắc cho AI viết nhận xét từ thống kê lỗi sai (chỉ đưa số liệu thật, không có tên/thông tin cá nhân của em).
 function weakReviewPrompt(stats, subjectName) {
   const correctAnswer = (q) => (q.correctText ? q.correctText : q.choices?.[q.correctIndex] ?? "");
   const lines = [];

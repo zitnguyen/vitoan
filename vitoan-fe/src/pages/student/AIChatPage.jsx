@@ -60,7 +60,6 @@ export default function AIChatPage() {
     loadList();
   }, []);
 
-  // Chỉ cuộn khung tin nhắn (không dùng scrollIntoView vì nó kéo luôn cả trang web nhảy theo).
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTo({ top: showAll ? el.scrollHeight : 0, behavior: "smooth" });
@@ -78,7 +77,6 @@ export default function AIChatPage() {
     setError("");
   }
 
-  // Mặc định chỉ hiện câu hỏi mới nhất và câu trả lời của nó, vừa khung — bé không phải cuộn.
   const visibleMessages = showAll ? messages : messages.slice(-2);
 
   function handleSend(e) {
@@ -86,7 +84,6 @@ export default function AIChatPage() {
     return sendText(input);
   }
 
-  // Gửi 1 câu hỏi (từ ô nhập hoặc bấm câu gợi ý — bé bấm là gửi luôn, không phải bấm thêm lần nữa).
   async function sendText(raw) {
     const text = raw.trim();
     if (!text || sending) return;

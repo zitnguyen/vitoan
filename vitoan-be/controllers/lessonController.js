@@ -3,7 +3,7 @@ const Question = require("../models/Question");
 const PracticeSet = require("../models/PracticeSet");
 const ReviewContent = require("../models/ReviewContent");
 const Chapter = require("../models/Chapter");
-const { isObjectId, diffFields, toBool } = require("../utils/excelSync");
+const { isObjectId, diffFields, toBool } = require("../services/excelSync");
 const { isStaff } = require("../utils/rbac");
 
 async function list(req, res, next) {
@@ -19,7 +19,6 @@ async function list(req, res, next) {
       .sort({ order: 1, createdAt: 1 });
     if (req.query.withCounts !== "1") return res.json({ success: true, data: lessons });
 
-    // Admin: kèm số câu hỏi / bài luyện tập / có lý thuyết, video hay chưa để nhìn nhanh độ đầy đủ nội dung.
     const ids = lessons.map((l) => l._id);
     const [qCounts, psCounts, reviews] = await Promise.all([
       Question.aggregate([{ $match: { lesson: { $in: ids } } }, { $group: { _id: "$lesson", n: { $sum: 1 } } }]),
@@ -112,7 +111,6 @@ async function remove(req, res, next) {
   }
 }
 
-// Xuất toàn bộ bài học (kèm chủ đề, lý thuyết, video) của một Môn + Lớp để admin tải Excel về sửa.
 async function exportLessons(req, res, next) {
   try {
     const { subject, grade } = req.query;
@@ -153,8 +151,6 @@ async function exportLessons(req, res, next) {
   }
 }
 
-// Nhập bài học từ Excel cho một Môn + Lớp. Dòng có mã → chỉ cập nhật phần đã đổi; không có mã → thêm bài mới
-// (chủ đề chưa có thì tự tạo). Lý thuyết/ví dụ/video lưu vào ReviewContent của bài.
 async function importLessons(req, res, next) {
   try {
     const { subject, grade } = req.body;
@@ -206,7 +202,6 @@ async function importLessons(req, res, next) {
       if (raw._id) {
         lesson = isObjectId(String(raw._id)) ? await Lesson.findOne({ _id: raw._id, subject, grade }) : null;
         if (!lesson) { errors.push({ row, message: `Không tìm thấy bài học có mã ${raw._id} trong môn/lớp này` }); continue; }
-        // So sánh sau khi chuẩn hoá khoảng trắng để dòng không sửa không bị tính là "đã đổi".
         const changed = diffFields({ title: lesson.title.trim(), description: (lesson.description || "").trim(), chapter: lesson.chapter, order: lesson.order, isPublished: lesson.isPublished, isTrial: !!lesson.isTrial, randomQuestionCount: lesson.randomQuestionCount || 0 }, next);
         if (Object.keys(changed).length) { await Lesson.updateOne({ _id: lesson._id }, { $set: changed }); updated++; }
         const rc = await ReviewContent.findOne({ lesson: lesson._id });

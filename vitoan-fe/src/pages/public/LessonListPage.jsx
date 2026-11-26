@@ -65,7 +65,6 @@ function LessonStatusPill({ status, learnPercent = 0 }) {
   return <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-500">Chưa học</span>;
 }
 
-// Bộ nhớ đệm theo lớp/môn — chuyển qua lại giữa Tiếng Việt và Toán không phải chờ tải lại.
 const PAGE_CACHE = new Map();
 let GRADES_SUBJECTS = null;
 
@@ -97,7 +96,6 @@ async function fetchPageData({ gradeSlug, subjectSlug, isStudent }) {
         attemptService.myHistory(),
         attemptService.completedLessons(),
       ]);
-      // Ưu tiên bài luyện tập đang làm dở (có lộ trình lưu), sau đó mới tới bài vừa làm gần nhất.
       const inProgress = progressRes.data.find((p) => lessonIds.has(p.lesson?._id));
       const recent = historyRes.data.find((a) => a.lesson && lessonIds.has(a.lesson._id));
       if (inProgress) {
@@ -137,11 +135,8 @@ export default function LessonListPage() {
   const [completedLessonIds, setCompletedLessonIds] = useState(new Set());
   const [statusByLesson, setStatusByLesson] = useState(new Map());
   const [loading, setLoading] = useState(true);
-  // stale = đang hiện dữ liệu của môn/lớp trước trong lúc chờ môn mới (làm mờ nhẹ, không nháy trang).
   const [stale, setStale] = useState(false);
 
-  // Đổi môn / lớp: KHÔNG thay cả trang bằng vòng xoay — giữ nội dung đang xem, hiện ngay dữ liệu
-  // đã có trong bộ nhớ (nếu từng mở) rồi làm mới lặng lẽ phía sau.
   function apply(data) {
     setGrade(data.grade);
     setGrades(data.grades);
@@ -198,11 +193,9 @@ export default function LessonListPage() {
 
   const lessonsPanelRef = useRef(null);
 
-  // Chủ đề đang chọn lấy từ URL (?chu-de=) để nút "quay lại" từ bài học/kiểm tra về đúng chủ đề.
   const activeChapter = useMemo(() => {
     const fromParam = chapters.find((c) => c._id === chapterParam);
     if (fromParam) return fromParam;
-    // Không chọn gì: mở học kỳ theo thời gian thực tế (HK1 T9–T1, HK2 T2–T5), nếu lớp chưa có thì lấy chủ đề đầu tiên.
     return chapters.find((c) => (c.semester || 1) === activeSemester) || chapters[0] || null;
   }, [chapters, chapterParam, activeSemester]);
 
@@ -271,7 +264,6 @@ export default function LessonListPage() {
   return (
     <div className="min-h-[70vh]">
       <div className="mx-auto max-w-[92rem] lg:px-8 px-4 pb-10 pt-5">
-        {/* ===== Đầu trang theo môn: lớp + đổi lớp, chuyển môn, tiến độ cả môn, hình 3D lớn ===== */}
         <section className="relative overflow-clip rounded-[2rem] px-6 py-6 sm:px-8" style={{ background: subjectUi.hero }}>
           <div aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/45 blur-2xl" />
           <div className="relative flex flex-wrap items-center gap-x-8 gap-y-5">
@@ -455,7 +447,6 @@ export default function LessonListPage() {
                 </div>
               )}
 
-              {/* Kiểm tra giữa kỳ / cuối kỳ của học kỳ đang chọn — chỉ hiện đề đã có */}
               {semesterTests.length > 0 && (
                 <div className="space-y-1.5 border-t border-slate-100 p-3">
                   {semesterTests.map(({ type, label, test }) => (

@@ -8,8 +8,6 @@ const { weakKnowledge } = require("../utils/analysis");
 
 const oid = (id) => new mongoose.Types.ObjectId(String(id));
 
-// Báo cáo học tập theo lớp: mỗi học sinh làm được bao nhiêu, đúng bao nhiêu %, lần cuối học khi nào,
-// và những bài học cả lớp hay làm sai (để quản trị viên/giáo viên biết nên bổ sung giải thích ở đâu).
 async function classReport(req, res, next) {
   try {
     const userFilter = { role: "Student", isTest: { $ne: true } };
@@ -91,7 +89,6 @@ async function classReport(req, res, next) {
   }
 }
 
-// Chi tiết 1 học sinh: phần kiến thức em hay sai + nhận xét tự động (dùng chung bộ phân tích với trang Thống kê của học sinh).
 async function studentReport(req, res, next) {
   try {
     const student = await User.findOne({ _id: req.params.id, role: "Student" }).select("fullName username grade").populate("grade", "name");

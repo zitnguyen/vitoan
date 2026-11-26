@@ -54,7 +54,6 @@ const TOP_NAV_ITEMS = [
 
 const MAIN_NAV_ITEMS = TOP_NAV_ITEMS;
 
-// Mục menu chính: đang mở thì nền xanh chữ trắng, rê chuột nền xanh nhạt, bấm thì lún nhẹ
 const navItemClass = (active) =>
   cn(
     "flex select-none items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 font-bold transition duration-150 active:scale-95",
@@ -347,8 +346,6 @@ export default function SiteHeader() {
     <header
       className={cn(
         "z-30",
-        // Khách: thanh menu trắng bo tròn nổi (kiểu VioEdu) ở MỌI trang — trang chủ thì nổi đè lên nền trời,
-        // trang khác thì dính trên cùng. Đã đăng nhập: thanh menu đầy đủ.
         !user && "px-3 pt-3 sm:px-6",
         guestLanding ? "fixed inset-x-0 top-0" : "sticky top-0",
         user && "border-b border-white/60 bg-white/55 shadow-[0_8px_30px_-18px_rgba(11,35,64,0.35)] backdrop-blur-xl backdrop-saturate-150"
@@ -399,7 +396,6 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        {/* Khách: menu cùng hàng với logo. Đã đăng nhập: menu đầy đủ ở hàng riêng bên dưới (xem cuối header) */}
         {!user ? (
           <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 text-sm xl:flex 2xl:gap-1.5 2xl:text-base">
             <NavLink to="/" end className={({ isActive }) => navItemClass(isActive)}>
@@ -458,7 +454,6 @@ export default function SiteHeader() {
         </div>
       </div>
 
-      {/* ===== Hàng menu đầy đủ (đã đăng nhập, máy tính): mọi mục đều hiện, chữ lớn, không gom vào "Thêm" ===== */}
       {user && (
         <div className="hidden border-t border-white/50 xl:block">
           <nav className="mx-auto flex max-w-[92rem] lg:px-8 items-center justify-center gap-1 px-4 py-1.5 text-base 2xl:gap-2 2xl:text-[17px]">

@@ -1,5 +1,3 @@
-// Âm thanh phản hồi đúng/sai khi luyện tập, tổng hợp bằng Web Audio API thay vì
-// file mp3 — không cần tải asset ngoài, phát tức thì và nhẹ.
 let audioCtx = null;
 
 function getContext() {
@@ -32,8 +30,6 @@ export function playCorrectSound() {
     playTone(ctx, 523.25, now, 0.16, 0.2); // C5
     playTone(ctx, 783.99, now + 0.12, 0.22, 0.2); // G5
   } catch {
-    // Web Audio bị chặn (chưa có tương tác người dùng, trình duyệt cũ...) — bỏ qua,
-    // âm thanh chỉ là hiệu ứng phụ, không ảnh hưởng luồng làm bài.
   }
 }
 

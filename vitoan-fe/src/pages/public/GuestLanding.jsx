@@ -9,9 +9,6 @@ import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
 import UserAvatar from "../../components/common/UserAvatar.jsx";
 import FloatingIsland from "../../components/common/FloatingIsland.jsx";
 
-// Trang chủ cho khách (chưa đăng nhập) — bố cục tham khảo trang chủ VioEdu: hero bầu trời + linh vật lớn trên đồi hoa,
-// thẻ số liệu đè mép hero, chương trình học, bảng vàng trên "đảo nổi", lộ trình 3 bước, học trên mọi thiết bị,
-// "vì sao chọn" theo đối tượng. Nội dung, số liệu là của ViToan; icon Phosphor (MIT, xem lib/icons3d.jsx).
 
 const NAVY = "#0b2340";
 const CARD_SHADOW = "shadow-[0_18px_50px_-20px_rgba(11,35,64,0.28)]";
@@ -114,7 +111,6 @@ function Hero() {
         <div className="relative mx-auto mt-6 h-80 w-80 sm:h-[26rem] sm:w-[26rem] lg:h-[32rem] lg:w-[32rem]">
           <FlowerHill />
           <div className="absolute inset-[14%] rounded-full bg-white/70 blur-3xl" />
-          {/* khung riêng để dời cú xuống đứng trên đồi (hiệu ứng nhún của cú tự dùng transform) */}
           <div className="relative h-[84%] w-[84%] translate-x-[9%] translate-y-[8%]">
             <OwlMascot className="h-full w-full drop-shadow-[0_24px_30px_rgba(11,35,64,0.22)]" />
           </div>

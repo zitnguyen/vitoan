@@ -1,7 +1,5 @@
 const mongoose = require("mongoose");
 
-// Bài viết trang Tin tức. Tin lấy từ báo chỉ lưu tiêu đề + tóm tắt + ảnh (nhúng link gốc)
-// và dẫn về bài gốc (sourceUrl) — không sao chép toàn văn. Bài do ViToan tự viết thì có `content`.
 const articleSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true },

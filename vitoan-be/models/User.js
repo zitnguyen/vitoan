@@ -15,7 +15,6 @@ const userSchema = new mongoose.Schema(
     },
     googleId: { type: String, unique: true, sparse: true },
     avatarUrl: { type: String },
-    // Dạng chuẩn 0xxxxxxxxx. Chỉ số đã xác thực mới dùng để đăng nhập/lấy lại mật khẩu và phải duy nhất.
     phone: { type: String, trim: true },
     phoneVerified: { type: Boolean, default: false },
     // Khoá tạm tài khoản khi nhập sai mật khẩu nhiều lần.
@@ -34,7 +33,6 @@ const userSchema = new mongoose.Schema(
     isActive: { type: Boolean, default: true },
     // Tài khoản thử nghiệm/demo: không tính vào thống kê và báo cáo của quản trị viên.
     isTest: { type: Boolean, default: false },
-    // Cá nhân hoá: số bài luyện tập mỗi ngày em muốn đạt, và đã xem màn chào mừng lần đầu chưa.
     dailyGoal: { type: Number, default: 3, min: 1, max: 10 },
     onboarded: { type: Boolean, default: false },
     status: { type: String, enum: ["active", "suspended", "disabled"], default: "active" },

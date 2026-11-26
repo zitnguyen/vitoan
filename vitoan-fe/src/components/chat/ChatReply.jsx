@@ -1,12 +1,5 @@
 import { cn } from "../../lib/utils";
 
-// Hiển thị câu trả lời của AI theo bố cục dễ nhìn cho bé. Định dạng AI được yêu cầu dùng:
-//   💡 câu trả lời ngắn      → thẻ nổi bật
-//   ## 🏠 Tiêu đề mục        → tiêu đề mục
-//   - ý nhỏ                  → gạch đầu dòng
-//   VD: a | b | c            → các ví dụ dạng thẻ
-//   👉 câu hỏi thử           → ô thử sức
-//   **từ khoá**              → tô nổi bật
 
 function inline(text) {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>

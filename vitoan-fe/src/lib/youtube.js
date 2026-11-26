@@ -1,5 +1,3 @@
-// Theo dõi việc xem video YouTube nhúng (IFrame Player API): đoạn nào đã thực sự phát qua,
-// đang xem tới đâu. Script API chỉ nạp 1 lần cho cả trang.
 let apiPromise = null;
 
 export function loadYouTubeApi() {
@@ -18,8 +16,6 @@ export function loadYouTubeApi() {
   return apiPromise;
 }
 
-// Thêm mốc bắt đầu phát (giây) vào link nhúng — cách chắc chắn nhất để phát tiếp chỗ đang xem dở
-// (seekTo lúc player vừa sẵn sàng hay bị trình duyệt chặn / tự phát video).
 export function withStart(url, seconds) {
   const s = Math.floor(seconds || 0);
   if (!url || s <= 0) return url;
@@ -33,14 +29,6 @@ export function withJsApi(url) {
   return `${url}${url.includes("?") ? "&" : "?"}enablejsapi=1&rel=0`;
 }
 
-/**
- * Gắn theo dõi vào 1 iframe YouTube.
- *  - startAt: giây video bắt đầu phát (đã gắn sẵn vào link bằng withStart).
- *  - onTick({ position, duration, bucket }): gọi mỗi giây khi đang phát — để cập nhật giao diện ngay.
- *  - onFlush({ buckets, position, duration, final }): gọi mỗi FLUSH_MS và khi dừng/hết/rời trang — để lưu server.
- *    final = true khi đóng tab / tải lại trang: cần gửi kiểu keepalive vì trang sắp bị huỷ.
- * Trả về hàm huỷ.
- */
 const TICK_MS = 1000;
 const FLUSH_MS = 5000;
 
@@ -53,7 +41,6 @@ export function trackYouTube(iframe, { bucketSeconds = 10, startAt = 0, onTick, 
   let lastPosition = 0;
   let duration = 0;
 
-  // Vị trí đang xem: ưu tiên player; nếu player đã bị gỡ (rời trang) và trả về 0 thì giữ vị trí cuối cùng đã biết
   function currentPosition() {
     const t = Math.floor(player?.getCurrentTime?.() || 0);
     return t > 0 ? t : lastPosition;
@@ -78,7 +65,6 @@ export function trackYouTube(iframe, { bucketSeconds = 10, startAt = 0, onTick, 
     onFlush?.({ buckets, position: currentPosition(), duration, final });
   }
 
-  // Đóng tab / tải lại / chuyển sang ứng dụng khác: React không kịp chạy dọn dẹp nên lưu ngay tại đây.
   function onPageHide() {
     if (tickTimer) tick();
     flush(true);

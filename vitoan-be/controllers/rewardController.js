@@ -3,7 +3,6 @@ const RewardRedemption = require("../models/RewardRedemption");
 const User = require("../models/User");
 const { isStaff } = require("../utils/rbac");
 
-// Đồ trang trí chỉ cần đổi 1 lần là sở hữu vĩnh viễn; VIP thì đổi thêm để cộng dồn thời hạn.
 const COSMETIC_TYPES = ["frame", "avatar", "title", "name_color"];
 
 function avatarFromStyle(style, user) {
@@ -22,7 +21,6 @@ function publicCosmetics(user) {
   };
 }
 
-// Áp dụng 1 món đồ lên tài khoản (trang bị). Trả về false nếu loại quà không áp dụng được.
 function applyReward(user, reward) {
   if (reward.type === "frame") user.equippedFrame = reward.value;
   else if (reward.type === "title") user.equippedTitle = reward.value;

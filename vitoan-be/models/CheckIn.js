@@ -1,7 +1,5 @@
 const mongoose = require("mongoose");
 
-// Điểm danh hằng ngày — mỗi học viên tối đa 1 lần / ngày (theo giờ Việt Nam).
-// streak = số ngày điểm danh liên tục tính đến ngày này.
 const checkInSchema = new mongoose.Schema(
   {
     student: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },

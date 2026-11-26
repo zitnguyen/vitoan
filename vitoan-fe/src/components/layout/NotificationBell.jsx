@@ -4,7 +4,6 @@ import { Bell } from "lucide-react";
 import { notificationService } from "../../api/services";
 import NoticeItem from "../notifications/NoticeItem.jsx";
 
-// Chuông thông báo: thách đấu, kết quả trận, giải đấu tuần + nhắc giữ chuỗi ngày học / nhận thưởng nhiệm vụ.
 export default function NotificationBell() {
   const { pathname } = useLocation();
   const navigate = useNavigate();

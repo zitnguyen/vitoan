@@ -2,7 +2,6 @@ import { useState } from "react";
 import { OwlAvatarArt, OWL_COUNT, isOwlAvatar, owlIndexFor } from "../../lib/owls.jsx";
 import { cn } from "../../lib/utils";
 
-// Khung avatar đổi được ở trang Đổi quà. Mỗi khung = viền gradient + 1 hình trang trí nhỏ.
 export const FRAMES = {
   leaf: { label: "Lá xanh", ring: "bg-gradient-to-br from-lime-300 via-green-500 to-emerald-600", deco: "🍃" },
   star: { label: "Ngôi sao", ring: "bg-gradient-to-br from-yellow-200 via-amber-400 to-yellow-500", deco: "⭐" },
@@ -47,11 +46,6 @@ export function isVip(user) {
   return !!user?.vipUntil && new Date(user.vipUntil) > new Date();
 }
 
-/**
- * Ảnh đại diện kèm khung + vương miện VIP.
- * size: lớp Tailwind kích thước (vd "h-10 w-10"); decoSize: cỡ hình trang trí của khung.
- * frame/src: ghi đè khung/ảnh (dùng để xem trước ở trang Đổi quà).
- */
 export default function UserAvatar({ user, size = "h-10 w-10", decoSize = "text-sm", frame, src, showVip = true, className }) {
   const frameKey = frame !== undefined ? frame : user?.equippedFrame;
   const f = FRAMES[frameKey];

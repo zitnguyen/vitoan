@@ -114,9 +114,6 @@ export default function LessonContentPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapterId]);
 
-  // Tiến độ học bài này (video, lý thuyết, luyện tập) — chỉ học sinh mới lưu.
-  // liveVideo: các đoạn video đã xem + vị trí hiện tại, cập nhật từng giây trên máy
-  // (server chỉ lưu định kỳ) để % tiến độ nhích lên ngay khi đang xem.
   const watchedRef = useRef(new Set());
   const [liveVideo, setLiveVideo] = useState(null);
   // Giây phát tiếp video — chốt 1 lần khi mở bài (null = chưa tải xong tiến độ).
@@ -135,7 +132,6 @@ export default function LessonContentPage() {
     setLearning(data);
   }
 
-  // Vị trí xem dở lưu ngay trên máy mỗi giây — không phụ thuộc request lưu server kịp xong hay chưa khi rời trang
   const localPosKey = `vitoan_video_pos:${lessonId}`;
   function readLocalPos() {
     try {
@@ -162,7 +158,6 @@ export default function LessonContentPage() {
       .getLearning(lessonId)
       .then((res) => {
         const v = res.data?.steps?.video;
-        // Bản trên máy (ghi mỗi giây) chính xác hơn bản server (lưu 5 giây/lần) nếu cùng thiết bị
         const local = readLocalPos();
         const pos = local?.position > 0 ? local.position : v?.position || 0;
         // Đã xem hết (hoặc gần hết) thì mở lại từ đầu.
@@ -186,8 +181,6 @@ export default function LessonContentPage() {
     [isStudent, lessonId]
   );
 
-  // Theo dõi video (YouTube IFrame API) — gắn 1 lần khi đã có dữ liệu tiến độ để phát tiếp đúng chỗ.
-  // Học sinh: đợi biết chỗ đang xem dở rồi mới nạp video, để phát tiếp đúng chỗ.
   const videoSrc = isStudent
     ? resumeAt === null
       ? null
@@ -215,7 +208,6 @@ export default function LessonContentPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isStudent, videoSrc, learningReady, saveLearning]);
 
-  // Gộp số liệu video đang xem (trên máy) vào tiến độ server để hiển thị theo thời gian thực.
   const liveLearning = (() => {
     if (!learning?.steps?.video || !liveVideo) return learning;
     const v = learning.steps.video;
@@ -360,7 +352,6 @@ export default function LessonContentPage() {
             {/* ----- Video: hiện ngay đầu trang ----- */}
             <div id="video" className="mx-auto overflow-hidden rounded-3xl bg-slate-900 shadow-elevation-2" style={{ maxWidth: "calc((100vh - 13rem) * 16 / 9)" }}>
               <div className="relative aspect-video w-full">
-                {/* Lớp nền nằm dưới video: còn thấy khi video chưa tải được (mất mạng, bị chặn YouTube) */}
                 {review?.videoUrl && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-slate-300">
                     <OwlMascot className="h-14 w-14" animated={false} />

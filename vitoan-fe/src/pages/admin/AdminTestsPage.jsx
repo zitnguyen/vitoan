@@ -101,7 +101,6 @@ export default function AdminTestsPage() {
       level: filterLevel || undefined,
       status: filterStatus || undefined,
     });
-    // Xếp theo lớp → môn → loại đề (chủ đề, giữa kỳ, cuối kỳ) → học kỳ/chủ đề cho dễ tìm.
     const TYPE_ORDER = { topic: 0, midterm: 1, final: 2 };
     setTests(
       [...res.data].sort(
@@ -170,7 +169,6 @@ export default function AdminTestsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.subject, form.grade, form.testType, form.chapter, form.semester, chapters]);
 
-  // Thêm toàn bộ câu hỏi của một bài kiểm tra có sẵn vào bài đang soạn (không trùng).
   async function copyFromTest(testId) {
     if (!testId) return;
     const res = await testService.getOne(testId);
@@ -185,7 +183,6 @@ export default function AdminTestsPage() {
     setForm((f) => ({ ...f, questions: shuffled.slice(0, n) }));
   }
 
-  // Chọn ngẫu nhiên mỗi bài học n câu (giữ nguyên phần đã chọn ở bài khác nếu chỉ định 1 bài).
   function pickPerLesson(n, onlyLessonId) {
     setForm((f) => {
       let keep = f.questions;
@@ -300,7 +297,6 @@ export default function AdminTestsPage() {
 
   const [collapsed, setCollapsed] = useState({});
 
-  // Gom đề theo Môn → Loại đề để quét nhanh thay vì một danh sách dài (giống cách Moodle/Udemy chia theo phần).
   const groups = (() => {
     const map = new Map();
     for (const t of tests) {
@@ -353,7 +349,6 @@ export default function AdminTestsPage() {
               Môn, lớp, loại đề và chủ đề/học kỳ đã cố định, không đổi được khi sửa. Muốn đổi hãy tạo đề mới.
             </p>
           )}
-          {/* Thứ tự theo quan hệ 1-nhiều: Môn → Lớp → Loại → Chủ đề/Học kỳ, rồi mới tới thông tin bài */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block">
               <span className="text-caption font-semibold text-slate-500">1. Môn học</span>

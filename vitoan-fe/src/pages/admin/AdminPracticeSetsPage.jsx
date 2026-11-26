@@ -11,7 +11,6 @@ import { useDialog } from "../../context/DialogContext.jsx";
 import ExcelButtons from "../../components/admin/ExcelButtons.jsx";
 import { cellStr, readRows, saveSheet, stamp } from "../../lib/excelIO";
 
-// Tệp Excel bài luyện tập: mỗi dòng = một câu của một bộ; các dòng cùng "Mã bộ" gộp thành một bộ.
 const SET_COLUMNS = [
   { header: "Mã bộ (đừng sửa; để trống = bộ mới)", width: 26, readonly: true },
   { header: "Tên bộ luyện tập", width: 30 },

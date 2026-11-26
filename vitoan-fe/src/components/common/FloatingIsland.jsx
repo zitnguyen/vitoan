@@ -1,4 +1,3 @@
-// Đảo nổi (cỏ trên, đá dưới) làm bục vinh danh — dùng ở trang chủ khách và bảng xếp hạng.
 export default function FloatingIsland({ place, scale = 1, className = "" }) {
   return (
     <svg viewBox="0 0 200 150" className={`mx-auto w-full max-w-[12rem] ${className}`} style={{ transform: `scale(${scale})`, transformOrigin: "top center" }} aria-hidden>

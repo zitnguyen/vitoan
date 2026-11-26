@@ -27,7 +27,6 @@ const TYPE_LABEL = {
 const FILL_TYPES = ["fill_blank", "listen_fill"];
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
-// Cây danh mục bên trái: Môn → Chủ đề → Bài học, kèm số câu ở mỗi nút (giống "question bank categories" của Moodle).
 function CategoryTree({ tree, scope, onPick }) {
   const [open, setOpen] = useState({});
   const toggle = (id) => setOpen((o) => ({ ...o, [id]: !o[id] }));
@@ -117,7 +116,6 @@ export default function AdminQuestionBankPage() {
   const [showImport, setShowImport] = useState(false);
   const [exporting, setExporting] = useState(false);
 
-  // Xuất đúng tập câu đang lọc (danh mục + tìm kiếm + loại + mức độ), không chỉ trang hiện tại.
   async function exportExcel() {
     setExporting(true);
     try {

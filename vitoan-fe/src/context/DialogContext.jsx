@@ -2,10 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { AlertTriangle, HelpCircle, Info } from "../components/ui/icons.jsx";
 import { cn } from "../lib/utils";
 
-// Hộp thoại của ViToan — thay cho window.confirm / window.alert của trình duyệt (chép từ ViChess).
-// Dùng: const dialog = useDialog();
-//   if (!(await dialog.confirm({ title, message, confirmText, danger: true }))) return;
-//   await dialog.alert({ title, message });
 const DialogContext = createContext(null);
 
 const ICONS = {
@@ -17,7 +13,7 @@ const ICONS = {
 const BTN = "inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 font-black transition active:translate-y-[2px]";
 
 export function DialogProvider({ children }) {
-  const [dlg, setDlg] = useState(null); // { kind, title, message, confirmText, cancelText, danger, resolve }
+  const [dlg, setDlg] = useState(null);
   const okRef = useRef(null);
 
   const open = useCallback((kind, opts) => {
@@ -34,7 +30,7 @@ export function DialogProvider({ children }) {
 
   useEffect(() => {
     if (!dlg) return undefined;
-    okRef.current?.focus({ preventScroll: true }); // không để trình duyệt (nhất là iPhone) tự cuộn trang khi mở hộp thoại
+    okRef.current?.focus({ preventScroll: true });
     const onKey = (e) => {
       if (e.key === "Escape") close(false);
     };

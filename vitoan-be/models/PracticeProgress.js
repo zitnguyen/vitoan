@@ -1,7 +1,5 @@
 const mongoose = require("mongoose");
 
-// Lộ trình làm bài luyện tập đang dở: thứ tự câu, câu đang làm và các câu đã trả lời
-// (đã chấm), để học sinh thoát ra rồi quay lại vẫn làm tiếp đúng chỗ, giữ nguyên điểm tích luỹ.
 const progressAnswerSchema = new mongoose.Schema(
   {
     question: { type: mongoose.Schema.Types.ObjectId, ref: "Question", required: true },

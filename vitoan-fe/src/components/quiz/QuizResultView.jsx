@@ -217,7 +217,6 @@ const TYPE_TAG = {
   listen_fill: "Nghe & điền",
 };
 
-// Sắp các câu theo thứ tự bài trong chương trình (chủ đề → bài), đánh số lại 1..N và gom theo bài.
 function buildGroups(answers) {
   const keyOf = (q) => q?.lesson?._id || "other";
   const sortKey = (q) => [q?.lesson?.chapter?.order ?? (q?.lesson ? 500 : 999), q?.lesson?.order ?? 0];
@@ -350,7 +349,6 @@ export default function QuizResultView({
   const wrongCount = attempt.totalQuestions - attempt.score;
   const lessonId = attempt.lesson?._id || attempt.lesson;
   const isTestAttempt = !!attempt.test;
-  // Điểm bài kiểm tra quy về thang 10, làm tròn 0.25 như cách chấm ở trường tiểu học.
   const score10 = attempt.totalQuestions ? Math.round((attempt.score / attempt.totalQuestions) * 40) / 4 : 0;
   const resolvedBackTo = backTo || (lessonId ? `/bai/${lessonId}` : null);
   const { sorted: sortedAnswers, groups } = useMemo(() => buildGroups(attempt.answers), [attempt.answers]);

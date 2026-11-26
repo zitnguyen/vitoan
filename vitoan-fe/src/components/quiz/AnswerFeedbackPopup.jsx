@@ -5,10 +5,6 @@ import { cn } from "../../lib/utils";
 
 const PRAISE = ["Chính xác! Em giỏi quá!", "Tuyệt vời! Đúng rồi!", "Giỏi lắm! Em làm đúng rồi!", "Hoan hô! Chính xác!"];
 
-/**
- * Popup thông báo kết quả sau khi bấm "Kiểm tra": đúng → khen + đi tiếp;
- * sai → đáp án đúng + giải thích. Enter = nút chính, Esc/bấm nền = xem lại câu.
- */
 export default function AnswerFeedbackPopup({ result, correctAnswer, primaryLabel, primaryIcon = "next", onPrimary, onClose, busy }) {
   const primaryRef = useRef(null);
   const closeRef = useRef(onClose);

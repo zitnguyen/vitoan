@@ -8,7 +8,6 @@ const { vnDayKey } = require("../utils/checkin");
 
 const dayStart = (key) => new Date(`${key}T00:00:00Z`).getTime() - 7 * 3600 * 1000;
 
-// Nhắc nhở sinh theo thời điểm (không lưu): giữ chuỗi ngày học, nhiệm vụ đã xong chờ nhận thưởng.
 async function liveReminders(user) {
   const out = [];
   const now = new Date();

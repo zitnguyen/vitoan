@@ -3,7 +3,6 @@ import { useLocation } from "react-router-dom";
 import { cn } from "../../lib/utils";
 import { LayoutDashboard, BookOpen, HelpCircle, ClipboardCheck, Newspaper, Gift, Users, Target, BarChart3, Award, Layers, MessageSquare, Package, Megaphone, Swords } from "lucide-react";
 
-// Menu quản trị — dùng chung cho thanh bên (AdminShell) và đầu trang (AdminPage tự lấy icon theo đường dẫn)
 export const ADMIN_NAV = [
   {
     title: null,
@@ -35,7 +34,6 @@ export const ADMIN_NAV = [
   },
 ];
 
-// Ô icon tròn góc: nền gradient màu + icon trắng (dùng chung thanh bên, đầu trang, thẻ số liệu)
 export function IconTile({ Icon, color, size = "md", className }) {
   const box = { sm: "h-8 w-8 rounded-lg", md: "h-10 w-10 rounded-xl", lg: "h-12 w-12 rounded-2xl", xl: "h-14 w-14 rounded-2xl" }[size];
   const ic = { sm: "h-4 w-4", md: "h-5 w-5", lg: "h-6 w-6", xl: "h-7 w-7" }[size];
@@ -51,7 +49,6 @@ export function adminNavFor(pathname) {
   return all.filter((i) => (i.end ? pathname === i.to : pathname.startsWith(i.to))).sort((a, b) => b.to.length - a.to.length)[0] || null;
 }
 
-// Các thành phần giao diện dùng chung cho trang quản trị — để mọi form/trang cùng một kiểu.
 export const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-800 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-slate-50 disabled:text-slate-500";
 
@@ -67,7 +64,6 @@ export function Field({ label, hint, required, children, className }) {
   );
 }
 
-// Đầu trang quản trị: ô icon màu (tự lấy theo mục menu đang mở) + tiêu đề + mô tả + nút thao tác
 export function AdminHeader({ title, subtitle, actions, icon, className }) {
   const { pathname } = useLocation();
   const nav = adminNavFor(pathname);
@@ -134,7 +130,6 @@ export function StatusChip({ ok, children, warn }) {
   );
 }
 
-// Nhận link YouTube bất kỳ (watch?v=, youtu.be/, shorts/, embed/) → link nhúng /embed/ID.
 export function toEmbedUrl(url) {
   const s = String(url || "").trim();
   if (!s) return "";

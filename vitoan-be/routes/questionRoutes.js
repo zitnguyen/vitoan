@@ -7,8 +7,6 @@ const { protect, optionalAuth, authorize } = require("../middleware/authMiddlewa
 
 const router = express.Router();
 
-// Chống dò đáp án: mỗi người chỉ kiểm tra tối đa 3 lần/câu trong 10 phút (làm bình thường chỉ cần 1 lần;
-// học sinh bấm thử cả 4 đáp án để "cày" điểm sẽ bị chặn).
 const checkLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
   limit: 3,

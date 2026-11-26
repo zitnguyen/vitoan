@@ -1,6 +1,3 @@
-// Bộ avatar cú mặc định của ViToan: 8 kiểu cú khác màu, khác phụ kiện (mũ, kính, nơ…).
-// Học sinh chưa có ảnh thì được gán 1 kiểu theo mã tài khoản (mỗi bé một kiểu cố định), và có thể tự chọn lại ở Hồ sơ.
-// avatarUrl dạng "owl:3" = đã chọn kiểu số 3.
 
 export const OWLS = [
   { name: "Cú Tốt nghiệp", bg: "#dbeafe", body: "#fb923c", belly: "#fff1dc", wing: "#f97316", ear: "#f59e0b", beak: "#f59e0b" },

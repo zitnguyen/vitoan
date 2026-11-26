@@ -18,8 +18,6 @@ import { cn } from "../../lib/utils";
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const TWO_COL = "grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_380px]";
 
-// "Ôn lại câu sai": ViToan chọn các câu em hay sai nhất; đúng 2 lần liên tiếp thì câu đó được coi là đã nhớ
-// (lặp lại ngắt quãng — cách học giúp nhớ lâu hơn việc làm lại cả bài).
 export default function ReviewMistakesPage() {
   const { refreshUser } = useAuth();
   const [summary, setSummary] = useState(null); // { due, byLesson }

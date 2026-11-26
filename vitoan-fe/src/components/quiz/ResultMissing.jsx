@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import OwlMascot from "../illustrations/OwlMascot.jsx";
 
-// Hiện khi mở link kết quả không còn tồn tại (đã xoá) hoặc không phải của tài khoản đang đăng nhập.
 export default function ResultMissing({ to = "/lich-su", label = "Xem lịch sử làm bài" }) {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 text-center">

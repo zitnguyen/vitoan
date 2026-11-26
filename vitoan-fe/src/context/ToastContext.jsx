@@ -4,7 +4,6 @@ import { cn } from "../lib/utils";
 
 const ToastContext = createContext(null);
 
-// Thông báo nổi: thẻ trắng gọn, chấm tròn màu có icon nét trắng, thanh thời gian mảnh ở đáy.
 const VARIANTS = {
   success: { Icon: Check, dot: "bg-gradient-to-br from-emerald-400 to-green-500 shadow-[0_6px_14px_-4px_rgba(22,163,74,0.6)]", bar: "bg-green-500" },
   error: { Icon: AlertTriangle, dot: "bg-gradient-to-br from-rose-400 to-red-500 shadow-[0_6px_14px_-4px_rgba(239,68,68,0.6)]", bar: "bg-red-500" },

@@ -1,10 +1,5 @@
-// Proxy tới dịch vụ TTS tiếng Việt qua mạng (không phụ thuộc voice cài sẵn trên
-// máy học sinh, khác hẳn Web Speech API trước đây). Endpoint TTS của Google
-// Dịch giới hạn ~200 ký tự/lần gọi, nên với câu dài ta cắt theo dấu câu rồi
-// nối nhiều đoạn audio lại thành 1 file MP3 trả về (ghép trực tiếp các khung
-// MP3 vẫn phát được liền mạch, không cần giải mã lại).
 const MAX_CHUNK = 190;
-const cache = new Map(); // text -> Buffer, giữ trong bộ nhớ tiến trình, tránh gọi lại dịch vụ ngoài cho câu đã đọc
+const cache = new Map();
 
 function splitIntoChunks(text) {
   const sentences = text.split(/(?<=[.!?,])\s+/);
@@ -59,7 +54,7 @@ async function speak(req, res, next) {
     }
     const audio = Buffer.concat(buffers);
 
-    if (cache.size > 500) cache.clear(); // giới hạn bộ nhớ đơn giản cho môi trường demo
+    if (cache.size > 500) cache.clear();
     cache.set(key, audio);
 
     res.set("Content-Type", "audio/mpeg");

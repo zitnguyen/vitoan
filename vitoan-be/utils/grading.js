@@ -1,5 +1,3 @@
-// So khớp câu điền: không phân biệt hoa/thường, khoảng trắng thừa; số thập phân viết "3,5" hay "3.5" đều được
-// (SGK Việt Nam dùng dấu phẩy, nhưng bàn phím số của nhiều máy chỉ có dấu chấm).
 function normalizeText(str) {
   return String(str || "")
     .trim()

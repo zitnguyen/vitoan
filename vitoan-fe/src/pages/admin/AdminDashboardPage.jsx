@@ -10,7 +10,6 @@ import { IconTile, adminPageClass } from "../../components/admin/adminUi.jsx";
 import { cn } from "../../lib/utils";
 import { can } from "../../lib/roles.js";
 
-// Trang tổng quan quản trị: lời chào, số liệu chính, biểu đồ hoạt động 7 ngày, lối tắt và học sinh mới.
 function StatCard({ label, value, Icon, color, to }) {
   const body = (
     <>
@@ -137,7 +136,6 @@ export default function AdminDashboardPage() {
         </div>
       </section>
 
-      {/* Việc cần xử lý: nội dung thiếu / dễ gây khó chịu cho học sinh */}
       <section className="mt-6 rounded-3xl bg-white p-5 shadow-elevation-1">
         <h2 className="flex items-center gap-2 font-display text-lg font-black text-slate-800">
           <ShieldCheck className="h-5 w-5 text-amber-500" /> Cần chú ý
@@ -243,7 +241,6 @@ export default function AdminDashboardPage() {
   );
 }
 
-// Sao lưu / khôi phục nội dung học tập (chương trình, câu hỏi, bài kiểm tra, quà, nhiệm vụ, tin tức) ra file JSON.
 function BackupCard() {
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState("");

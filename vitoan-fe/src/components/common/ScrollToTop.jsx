@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
-// Vị trí cuộn của từng mục lịch sử (theo location.key) để nút Lùi/Tiến trở về đúng chỗ đang xem dở.
 const positions = new Map();
 
 export default function ScrollToTop() {
@@ -16,7 +15,6 @@ export default function ScrollToTop() {
   }, [key]);
 
   useEffect(() => {
-    // Bấm liên kết/chuyển trang mới → lên đầu trang. Lùi/Tiến (POP) → khôi phục vị trí cũ.
     if (type !== "POP") {
       window.scrollTo(0, 0);
       return undefined;
@@ -26,7 +24,6 @@ export default function ScrollToTop() {
       window.scrollTo(0, 0);
       return undefined;
     }
-    // Nội dung có thể tải chậm: thử lại vài lần cho tới khi trang đủ cao để cuộn tới vị trí cũ.
     let tries = 0;
     let timer;
     const attempt = () => {

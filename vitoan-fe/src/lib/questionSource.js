@@ -1,4 +1,3 @@
-// Nguồn của câu hỏi: tự biên soạn hay trích từ SGK / SBT (ghi rõ sách, tập, trang).
 export const SOURCE_KINDS = {
   self: "Tự biên soạn",
   sgk: "Sách giáo khoa",

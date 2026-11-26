@@ -2,10 +2,8 @@ const Attempt = require("../models/Attempt");
 const TestAttempt = require("../models/TestAttempt");
 const ReviewLog = require("../models/ReviewLog");
 
-const MASTER_STREAK = 2; // đúng liên tiếp 2 lần sau lần sai gần nhất thì coi là đã nhớ
+const MASTER_STREAK = 2;
 
-// Dựng chuỗi kết quả theo thời gian của từng câu (luyện tập + kiểm tra + các lần ôn lại),
-// rồi lọc ra các câu "cần ôn": đã từng sai và chưa đúng đủ MASTER_STREAK lần liên tiếp kể từ lần sai gần nhất.
 async function reviewQueue(studentId) {
   const [attempts, tests, logs] = await Promise.all([
     Attempt.find({ student: studentId }).select("answers createdAt").lean(),

@@ -16,8 +16,6 @@ function WrongBar({ percent }) {
   );
 }
 
-// Thống kê lỗi sai trên toàn bộ bài luyện tập + kiểm tra, gom theo bài học/chủ đề,
-// kèm nhận xét phần kiến thức em hay sai và các câu sai nhiều nhất.
 export default function WeakKnowledgeSection() {
   const [subjects, setSubjects] = useState([]);
   const [subjectFilter, setSubjectFilter] = useState("");
@@ -30,7 +28,6 @@ export default function WeakKnowledgeSection() {
       .catch(() => {});
   }, []);
 
-  // Nhận xét do AI viết từ thống kê: { status: "loading" | "ok" | "error", lines: [] }.
   const [ai, setAi] = useState({ status: "loading", lines: [] });
 
   useEffect(() => {

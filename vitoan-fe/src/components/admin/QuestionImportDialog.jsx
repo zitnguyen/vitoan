@@ -11,8 +11,6 @@ import { IconButton } from "./adminUi.jsx";
 import { cn } from "../../lib/utils";
 import { formatSource } from "../../lib/questionSource.js";
 
-// Nhập câu hỏi hàng loạt từ tệp Excel theo mẫu, mỗi câu ghi rõ nguồn (SGK/SBT, tập, trang).
-// Quy trình: tải tệp mẫu → điền → chọn tệp → xem trước & kiểm lỗi từng dòng → nhập.
 const COLUMNS = [
   { key: "lesson", header: "Mã bài học (để trống = bài đang mở)", width: 26 },
   { key: "type", header: "Dạng câu (trac_nghiem / dung_sai / dien / nghe_chon / nghe_dien)", width: 24 },
@@ -46,8 +44,6 @@ const TYPE_OUT = { multiple_choice: "trac_nghiem", true_false: "dung_sai", fill_
 const DIFF_OUT = { easy: "de", medium: "trung_binh", hard: "kho" };
 const KIND_OUT = { self: "tu_bien_soan", sgk: "sgk", sbt: "sbt", other: "khac" };
 
-// Xuất danh sách câu hỏi (đã lấy từ /questions/export) ra Excel — cùng khuôn với tệp nhập, nên sửa xong nhập lại được:
-// dòng có mã chỉ cập nhật nếu đã sửa, dòng không đổi bị bỏ qua.
 export async function exportQuestionsXlsx(questions, fileName) {
   const rows = questions
     .filter((q) => TYPE_OUT[q.type])
@@ -113,7 +109,6 @@ function parseRow(cells, rowNo, defaultLesson) {
   const isFill = type === "fill_blank" || type === "listen_fill";
   const q = {
     row: rowNo,
-    // Dòng có mã câu hỏi (tệp xuất từ hệ thống) → giữ nguyên bài cũ trừ khi cột bài học được sửa.
     _id: v.id || undefined,
     imageUrl: v.imageUrl,
     lesson: v.lesson || (v.id ? "" : defaultLesson),

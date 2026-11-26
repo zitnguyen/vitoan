@@ -39,7 +39,6 @@ export default function RegisterPage() {
     phone: "",
     grade: "",
   });
-  // Đăng ký bằng số điện thoại hoặc email (chọn 1 trong 2); tên đăng nhập do hệ thống tự tạo.
   const [contactType, setContactType] = useState("phone");
   const [registered, setRegistered] = useState({ username: "", channel: "phone", maskedTarget: "" });
   const [devCode, setDevCode] = useState("");

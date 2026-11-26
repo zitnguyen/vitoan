@@ -24,9 +24,6 @@ import GuestLanding from "./GuestLanding.jsx";
 import { currentSemester, SEMESTER_RANGE } from "../../lib/semester.js";
 import CheckInCard from "../../components/missions/CheckInCard.jsx";
 
-// Trang chủ sau khi đăng nhập — "bảng điều khiển" cho bé (tham khảo Duolingo / VioEdu):
-// chào + chuỗi ngày học + mục tiêu hôm nay, học tiếp, lối tắt, BẢN ĐỒ PHIÊU LƯU theo chủ đề,
-// và cột phải: nhiệm vụ hôm nay, hoạt động trong tuần, xếp hạng lớp, huy hiệu.
 
 const NAVY = "#0b2340";
 const CARD = "rounded-[1.75rem] bg-white shadow-[0_14px_40px_-18px_rgba(11,35,64,0.28)]";
@@ -251,8 +248,8 @@ function QuickTiles({ gradeSlug }) {
 }
 
 // ---------- 4. Bản đồ phiêu lưu ----------
-const MAP_X = [50, 76, 50, 24]; // vị trí ngang (%) của các trạm, lặp lại thành đường zíc-zắc
-const MAP_X_NARROW = [18, 30]; // điện thoại: trạm lệch trái, nhãn luôn bên phải
+const MAP_X = [50, 76, 50, 24];
+const MAP_X_NARROW = [18, 30];
 const ROW_H = 132;
 
 // true khi màn hẹp (< 640px) — bản đồ đổi cách xếp để nhãn không tràn
@@ -299,7 +296,6 @@ function AdventureMap({ user, subjects: rawSubjects, onCurrent }) {
         // báo lên trang chủ chủ đề đang học dở để thẻ "Học tiếp" gợi ý đúng chỗ
         const next = nodes.find((n) => n.total > 0 && n.completed < n.total);
         if (next) onCurrent?.({ title: next.title, subject: subject.name, completed: next.completed, total: next.total, to: `/lop/${user.grade.slug}/${subject.slug}?chu-de=${next._id}` });
-        // mặc định mở học kỳ theo thời gian thực tế (HK1 T9–T1, HK2 T2–T5); lớp chưa có thì lấy học kỳ có chủ đề đang học dở
         const now = currentSemester();
         const cur = nodes.find((n) => n.completed < n.total);
         setSemester(nodes.some((n) => (n.semester || 1) === now) ? now : (cur || nodes[0])?.semester || 1);

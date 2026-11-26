@@ -60,7 +60,7 @@ function StudentDetail({ id }) {
 
 export default function AdminReportPage() {
   const [grades, setGrades] = useState([]);
-  const [grade, setGrade] = useState(null); // null = chưa chọn xong; mặc định Lớp 1 (khối đang triển khai)
+  const [grade, setGrade] = useState(null);
   const [data, setData] = useState(null);
   const [open, setOpen] = useState(null);
 

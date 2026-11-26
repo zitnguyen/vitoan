@@ -37,7 +37,6 @@ const forbidden = (res) =>
 // Được thao tác trên tài khoản nếu là chính mình hoặc có cấp thấp hơn mình.
 const canAccess = (actor, target) => String(actor._id) === String(target._id) || canManage(actor, target);
 
-// Danh sách vai trò mà người đang đăng nhập được phép gán (cho form tạo/sửa tài khoản).
 async function myRoles(req, res) {
   res.json({ success: true, data: { assignable: assignableRoles(req.user), permissions: permissionsOf(req.user) } });
 }
@@ -69,7 +68,6 @@ async function listStudents(req, res, next) {
 
 async function list(req, res, next) {
   try {
-    // RBAC phân cấp: chỉ thấy tài khoản cấp thấp hơn (Admin thấy tất cả) và chính mình.
     const visibleRoles = ROLE_NAMES.filter((r) => canManage(req.user, r));
     const filter = { $or: [{ role: { $in: visibleRoles } }, { _id: req.user._id }] };
     const and = [];
@@ -161,7 +159,7 @@ async function create(req, res, next) {
       email: email || undefined,
       password,
       phone: phone || undefined,
-      phoneVerified: !!phone, // quản trị viên tạo nên coi như đã xác thực
+      phoneVerified: !!phone,
       role,
       grade: role === "Student" ? grade : undefined,
       isActive: true,
@@ -280,7 +278,6 @@ async function updateStatus(req, res, next) {
   }
 }
 
-// Admin xem danh sách bài học của lớp học sinh kèm trạng thái "đã học" (làm bài thật hoặc admin tick).
 async function listLessonProgress(req, res, next) {
   try {
     const student = await User.findById(req.params.id).select("role grade");
@@ -316,7 +313,6 @@ async function listLessonProgress(req, res, next) {
   }
 }
 
-// Admin tick / bỏ tick "đã học" cho nhiều bài: body { lessonIds: [...], completed: true|false }.
 async function setLessonProgress(req, res, next) {
   try {
     const student = await User.findById(req.params.id).select("role grade");
@@ -356,8 +352,6 @@ async function computeGradeScores(gradeId, semester) {
     .select("student score lesson practiceSet")
     .populate({ path: "lesson", select: "chapter", populate: { path: "chapter", select: "semester" } });
 
-  // Điểm học tập = tổng số câu đúng của LẦN LÀM TỐT NHẤT ở mỗi bộ luyện tập trong học kỳ.
-  // Làm lại cùng 1 bộ chỉ được tính khi làm tốt hơn, tránh "cày" điểm bằng cách làm đi làm lại.
   const bestBySet = new Map(); // "studentId|setId" -> điểm cao nhất
   for (const a of attempts) {
     const sem = a.lesson?.chapter?.semester || 1;
@@ -413,21 +407,18 @@ async function leaderboard(req, res, next) {
   }
 }
 
-// Tên hiển thị công khai: chỉ tên gọi + chữ cái đầu của họ ("Nguyễn Văn An" -> "An N.") để không lộ họ tên trẻ em.
 function publicName(fullName = "") {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
   if (parts.length <= 1) return parts[0] || "Bạn nhỏ";
   return `${parts[parts.length - 1]} ${parts[0][0].toUpperCase()}.`;
 }
 
-// Bảng vinh danh trên trang chủ (không cần đăng nhập): top 10 cả năm của 1 lớp, chỉ học sinh đã có điểm.
 async function publicLeaderboard(req, res, next) {
   try {
     const gradeId = req.query.grade;
     if (!gradeId || !/^[0-9a-f]{24}$/i.test(gradeId)) return res.json({ success: true, data: [] });
     const { students, scoreByStudent } = await computeGradeScores(gradeId, null);
     const rows = students
-      // Không công khai ảnh do học sinh tự tải lên (có thể là ảnh thật của trẻ) — chỉ giữ avatar hoạt hình.
       .map((s) => ({
         name: publicName(s.fullName),
         avatarUrl: /^(https:\/\/api\.dicebear\.com\/|owl:[0-7]$)/.test(s.avatarUrl || "") ? s.avatarUrl : "",

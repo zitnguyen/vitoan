@@ -1,4 +1,3 @@
-// Bỏ câu hỏi trùng nội dung (cùng loại, cùng đề, cùng đáp án đúng) để học sinh không gặp lại câu y hệt khi luyện tập.
 function normalize(s) {
   return String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
 }

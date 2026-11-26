@@ -54,7 +54,6 @@ export default function TestTakingPage() {
     window.scrollTo({ top: 0 });
   }, [started]);
   const [current, setCurrent] = useState(0);
-  // Sang câu khác: khung câu hỏi (cuộn riêng) về đầu, không giữ vị trí cuộn của câu trước.
   const questionBoxRef = useRef(null);
   useEffect(() => {
     if (questionBoxRef.current) questionBoxRef.current.scrollTop = 0;
@@ -131,8 +130,6 @@ export default function TestTakingPage() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [started]);
 
-  // Nút Lùi/Tiến của trình duyệt (hoặc vuốt lùi trên điện thoại) khi đang làm bài → hỏi lại, tránh mất bài.
-  // Nộp bài xong (submittedRef) hoặc đã xác nhận thoát bằng nút "Thoát" (leavingRef) thì không chặn nữa.
   const leavingRef = useRef(false);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) => started && !submittedRef.current && !leavingRef.current && currentLocation.pathname !== nextLocation.pathname
@@ -146,7 +143,6 @@ export default function TestTakingPage() {
   }, [blocker.state]);
 
   useEffect(() => () => stopSpeaking(), []);
-  // Không tự đọc câu hỏi — em bấm nút loa khi muốn nghe. Chuyển câu khác thì tắt tiếng ngay.
   useEffect(() => stopSpeaking(), [current]);
 
   const handleSubmit = useCallback(async () => {
@@ -486,7 +482,6 @@ export default function TestTakingPage() {
             </div>
           </div>
 
-          {/* Nút chuyển câu nằm ngay dưới thẻ câu hỏi (không cố định đáy màn hình) — cả trang vừa khít, không phải cuộn */}
           <div className="shrink-0 pt-3"><div className="flex items-center justify-between gap-3">
             <Button
               disabled={current === 0}

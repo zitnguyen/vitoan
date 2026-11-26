@@ -1,6 +1,3 @@
-// Linh vật cú ViToan — vector vẽ riêng (kiểu "kawaii": tròn, mắt to long lanh, má hồng, đội mũ tốt nghiệp).
-// animated: nhún nhẹ + chớp mắt; covering: nhắm mắt cười, cánh che (khi bé nhập mật khẩu / làm sai);
-// shake: lắc lư khi đang nghĩ; cap={false}: bỏ mũ (khi tự đặt mũ khác lên trên).
 export default function OwlMascot({ className, animated = true, covering = false, shake = false, cap = true }) {
   return (
     <svg

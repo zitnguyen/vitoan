@@ -8,7 +8,6 @@ import { cn } from "../../lib/utils";
 import { AdminHeader, Card, adminPageClass, inputClass } from "../../components/admin/adminUi.jsx";
 import { useDialog } from "../../context/DialogContext.jsx";
 
-// Kiểm duyệt bình luận ở các bài học: tìm theo nội dung / tên học sinh, xoá từng cái hoặc nhiều cái.
 export default function AdminCommentsPage() {
   const dialog = useDialog();
   const [items, setItems] = useState(null);

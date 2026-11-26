@@ -75,7 +75,6 @@ function LessonQuestions({ lessonId, onChanged }) {
   );
 }
 
-// Tab "Câu hỏi đấu trường": chọn bài nào được lấy câu, loại từng câu, tỉ lệ độ khó của đề, xem thử một đề.
 export default function ArenaQuestionPool({ config, onConfigSaved }) {
   const [grades, setGrades] = useState([]);
   const [subjects, setSubjects] = useState([]);

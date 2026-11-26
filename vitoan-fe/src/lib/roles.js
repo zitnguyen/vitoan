@@ -1,4 +1,3 @@
-// RBAC phân cấp (khớp vitoan-be/utils/rbac.js). Quyền thật sự do backend kiểm tra; ở đây chỉ để ẩn/hiện giao diện.
 export const ROLE_LABEL = { Student: "Học sinh", Manager: "Quản lý", Admin: "Quản trị viên" };
 export const ROLE_BADGE = {
   Manager: "bg-sky-100 text-sky-700",
@@ -7,10 +6,8 @@ export const ROLE_BADGE = {
 export const STAFF_ROLES = ["Manager", "Admin"];
 
 export const isStaff = (user) => !!user && STAFF_ROLES.includes(user.role);
-// Quyền đã kế thừa theo cấp do backend trả về trong user.permissions (vd. "system.backup", "staff.manage").
 export const can = (user, permission) => !!user?.permissions?.includes(permission);
 
-// Mô tả quyền từng vai trò để hiện trong form tài khoản (khớp ROLE_PERMISSIONS ở backend).
 export const ROLE_INFO = {
   Student: {
     can: ["Học, làm bài luyện tập, bài kiểm tra, đấu trường, đổi quà"],

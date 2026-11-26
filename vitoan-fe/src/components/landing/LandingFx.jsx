@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../../lib/utils";
 
-// Hiệu ứng dùng cho trang giới thiệu & các trang "anime" (chép từ ViChess, bỏ phần cờ vua).
 
 // ---------- Hiện dần khi cuộn tới ----------
 export function Reveal({ children, className, delay = 0, as: Tag = "div", style }) {
@@ -108,7 +107,6 @@ export function Confetti({ burst, count = 28 }) {
 }
 
 
-/** Theo dõi vị trí chuột trong 1 vùng: trả về { ref, px, py } với px, py trong [-1, 1]. */
 export function useParallax() {
   const ref = useRef(null);
   const [pos, setPos] = useState({ px: 0, py: 0 });

@@ -1,7 +1,7 @@
 const express = require("express");
 const uploadImage = require("../middleware/uploadImage");
 const { protect, authorize } = require("../middleware/authMiddleware");
-const { generateImage } = require("../utils/aiImage");
+const { generateImage } = require("../services/ai/image");
 
 const router = express.Router();
 

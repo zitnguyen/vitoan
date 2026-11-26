@@ -19,8 +19,6 @@ export function formatNewsDate(value) {
   return d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-// Ảnh nhúng từ link của báo gốc; không gửi referrer (một số báo chặn ảnh khi có referrer lạ),
-// lỗi ảnh thì hiện khung thay thế.
 export function NewsImage({ src, alt, className }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {

@@ -1,5 +1,3 @@
-// Lỗi do dữ liệu người dùng gửi lên (thiếu trường, sai kiểu, ID hỏng) là lỗi 400 kèm lý do cụ thể,
-// không phải "lỗi máy chủ" — để quản trị viên biết mình nhập sai ở đâu.
 const FIELD_LABELS = {
   title: "Tên",
   name: "Tên",

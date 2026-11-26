@@ -4,7 +4,7 @@ const PracticeSet = require("../models/PracticeSet");
 const Lesson = require("../models/Lesson");
 const Attempt = require("../models/Attempt");
 const Question = require("../models/Question");
-const { isObjectId, diffFields, toBool } = require("../utils/excelSync");
+const { isObjectId, diffFields, toBool } = require("../services/excelSync");
 const { isStaff } = require("../utils/rbac");
 
 function stripQuestion(question) {
@@ -169,7 +169,6 @@ async function remove(req, res, next) {
   }
 }
 
-// Xuất các bộ luyện tập của một bài: mỗi bộ một khối dòng, mỗi dòng một câu hỏi (kèm mã câu hỏi).
 async function exportSets(req, res, next) {
   try {
     const { lesson } = req.query;
@@ -187,8 +186,6 @@ async function exportSets(req, res, next) {
   }
 }
 
-// Nhập bộ luyện tập từ Excel. Dòng cùng "Mã bộ" (hoặc cùng tên nếu chưa có mã) gom thành một bộ.
-// Bộ có mã: chỉ cập nhật phần đã đổi (tên, mức, thời gian, hiện/ẩn, thứ tự, danh sách câu). Không có mã: thêm bộ mới.
 async function importSets(req, res, next) {
   try {
     const { lesson } = req.body;

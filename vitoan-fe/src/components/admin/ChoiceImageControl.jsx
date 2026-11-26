@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { ImagePlus, Loader2, Sparkles, X } from "lucide-react";
 import { uploadService } from "../../api/services";
 
-// Ảnh riêng cho MỘT đáp án: tải ảnh từ máy lên, hoặc nhờ AI vẽ theo chữ của đáp án (hoặc mô tả tự gõ).
 export default function ChoiceImageControl({ value, onChange, choiceText, questionText }) {
   const fileRef = useRef(null);
   const [busy, setBusy] = useState("");

@@ -1,6 +1,3 @@
-// Hiển thị câu hỏi "điền vào chỗ trống": tách text theo từng dòng, dòng nào có
-// dấu "___" thì chèn ô nhập inline ngay vị trí đó (dùng cho cả Toán và Tiếng Việt,
-// kể cả dạng "nghe rồi điền" — audio phát riêng ở nơi gọi component này).
 export default function FillBlankPrompt({ text, value, onChange, disabled = false }) {
   const lines = text.split("\n");
   return (

@@ -1,18 +1,11 @@
 /* eslint-disable react-refresh/only-export-components */
-// Bộ icon của ViToan.
-// • Icon MANG Ý NGHĨA (sách, cúp, quà, lửa, mục tiêu…) → Phosphor 2 tông có màu (xem lib/icons3d.jsx),
-//   giữ nguyên tên như lucide nên chỉ cần import từ "…/components/ui/icons.jsx".
-// • Icon ĐIỀU KHIỂN (×, mũi tên, tìm kiếm, mắt, thùng rác, +…) vẫn là lucide nét mảnh.
 import { Img3D } from "../../lib/icons3d.jsx";
 
 export * from "lucide-react";
 
-// Nhận cùng props với lucide (className, style…); bỏ qua strokeWidth/fill.
-// Lớp "fill-white/…" (sao rỗng ở trang kết quả) → hiện mờ để vẫn phân biệt được trạng thái.
 function make3D(key, displayName) {
   function Icon3D({ className = "", style, title, "aria-label": ariaLabel }) {
     const dim = /\bfill-white\//.test(className);
-    // Icon nhỏ (≤ h-5) nằm trong chữ/nút → theo màu chữ như icon thường; icon lớn → màu riêng của icon.
     const inline = /(^|\s)h-(3|3\.5|4|4\.5|5)(\s|$)/.test(className);
     return (
       <Img3D

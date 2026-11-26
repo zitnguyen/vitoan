@@ -7,10 +7,6 @@ const User = require("../models/User");
 const { lessonProgressMap } = require("../utils/progress");
 const { isStaff } = require("../utils/rbac");
 
-// Ràng buộc "học rồi mới kiểm tra": chỉ tính các bài học mà câu hỏi của đề thực sự lấy từ đó
-// (không bắt học cả chương trình nếu đề không hỏi tới). Đề chủ đề: phải học xong tất cả các bài đó;
-// đề giữa/cuối kỳ phủ rộng hơn nên chỉ cần học xong ít nhất REQUIRED_RATIO số bài.
-// "Học xong" = đã có lượt luyện tập đạt từ 80% (xem utils/progress.js).
 const REQUIRED_RATIO = 0.7;
 
 async function learningScope(test) {
@@ -78,7 +74,6 @@ async function list(req, res, next) {
       }
     }
 
-    // Quản trị viên xem thêm lượt làm và điểm trung bình của từng đề (bỏ tài khoản thử nghiệm).
     const adminStats = new Map();
     if (isAdmin) {
       const testers = await User.find({ isTest: true }).distinct("_id");

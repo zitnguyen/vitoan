@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 const Article = require("../models/Article");
-const { FEEDS, fetchFeed } = require("../utils/newsFeeds");
+const { FEEDS, fetchFeed } = require("../services/newsFeeds");
 const { isStaff } = require("../utils/rbac");
 
 const EDITABLE = ["title", "summary", "content", "imageUrl", "category", "sourceName", "sourceUrl", "publishedAt", "isPublished", "isFeatured"];
@@ -114,7 +114,6 @@ async function previewFeed(req, res, next) {
   }
 }
 
-// POST /articles/import { items: [...], category } — nhập các tin admin đã chọn, bỏ qua tin trùng.
 async function importItems(req, res, next) {
   try {
     const items = Array.isArray(req.body.items) ? req.body.items.slice(0, 50) : [];

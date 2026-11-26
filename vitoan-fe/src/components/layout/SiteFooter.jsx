@@ -3,8 +3,6 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import OwlMascot from "../illustrations/OwlMascot.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
 
-// Chân trang kiểu sản phẩm: dải sóng chuyển tiếp, thẻ kêu gọi (khách: học thử / học sinh: học tiếp),
-// 4 cột liên kết thật của ViToan, thanh bản quyền + ghi nguồn hình ảnh (thu gọn).
 
 function FooterLink({ to, children }) {
   return (
@@ -31,7 +29,6 @@ export default function SiteFooter() {
   const isStudent = user?.role === "Student";
   const learnTo = user?.grade?.slug ? `/lop/${user.grade.slug}` : user ? "/chon-lop" : "/#chon-lop";
   const { pathname } = useLocation();
-  // Đang ở trang học rồi thì không mời "Vào học ngay" nữa (bấm vào chỉ quay về chính trang này).
   const showCta = !(user && /^\/(lop|bai|luyen-tap)\b/.test(pathname));
 
   return (

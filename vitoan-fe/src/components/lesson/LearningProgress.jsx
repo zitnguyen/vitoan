@@ -31,10 +31,6 @@ function StepRow({ Icon, title, done, percent, detail, sub, action }) {
   );
 }
 
-/**
- * Khung "Em đã học được bao nhiêu" của 1 bài học: tổng % + từng bước (video, lý thuyết, luyện tập).
- * learning = kết quả API /attempts/learning.
- */
 export default function LearningProgress({ learning, practiceTo, onGoTheory, onGoVideo }) {
   if (!learning) return null;
   const { percent, steps, completed, passPercent } = learning;

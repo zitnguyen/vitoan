@@ -17,7 +17,6 @@ import UserAvatar from "../../components/common/UserAvatar.jsx";
 import { Search, X } from "lucide-react";
 import NoticeItem, { NoticeIcon } from "../../components/notifications/NoticeItem.jsx";
 
-// Huy hiệu hạng: cùng một icon huy chương, màu theo hạng (dữ liệu hạng lấy từ API, dùng tên/khoá hạng).
 const TIER_COLOR = { bronze: "text-amber-700", silver: "text-slate-400", gold: "text-amber-400", platinum: "text-cyan-400", diamond: "text-sky-400", master: "text-violet-500" };
 const TIER_BY_NAME = { "Đồng": "bronze", "Bạc": "silver", "Vàng": "gold", "Bạch kim": "platinum", "Kim cương": "diamond", "Cao thủ": "master" };
 function TierIcon({ tier, className = "h-6 w-6" }) {
@@ -225,18 +224,16 @@ export default function ArenaPage() {
   const [friends, setFriends] = useState(null);
   const [duelOpen, setDuelOpen] = useState(false);
   const [target, setTarget] = useState("");
-  const [oppLabel, setOppLabel] = useState(""); // tên người thách khi em nhận một lời thách đấu
+  const [oppLabel, setOppLabel] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const duelCardRef = useRef(null);
 
-  // Mở từ thông báo "Nhận thách đấu" (#thach-dau-cho-em): cuộn tới danh sách thách đấu đang chờ khi dữ liệu đã tải.
   useEffect(() => {
     if (ov && window.location.hash === "#thach-dau-cho-em") {
       setTimeout(() => document.getElementById("thach-dau-cho-em")?.scrollIntoView({ behavior: "smooth", block: "start" }), 200);
     }
   }, [ov]);
 
-  // Mở từ thông báo "Phục thù" / "Thách đấu lại" (?thach=<id bạn>): chọn sẵn bạn đó trong ô thách đấu.
   useEffect(() => {
     const id = searchParams.get("thach");
     if (!id) return;
@@ -251,7 +248,6 @@ export default function ArenaPage() {
   const [run, setRun] = useState(null);
   useLockScroll(phase === "play" && !!run);
   const [idx, setIdx] = useState(0);
-  // Đổi màn (sảnh → tìm đối thủ → chơi → kết quả) hoặc sang câu mới: luôn đưa về đầu trang.
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [phase, idx]);
@@ -268,7 +264,7 @@ export default function ArenaPage() {
   const [live, setLive] = useState(null); // { challengeId, opponentName }
   const [oppProg, setOppProg] = useState(null);
   const [liveFinal, setLiveFinal] = useState(null);
-  const [pending, setPending] = useState(null); // bộ câu hỏi đã nhận, chờ ghép cặp xong mới chơi
+  const [pending, setPending] = useState(null);
   const [countdown, setCountdown] = useState(null);
   const qStart = useRef(0);
   const locked = useRef(false);
@@ -295,7 +291,6 @@ export default function ArenaPage() {
 
   const secondsPerQuestion = run?.secondsPerQuestion || 20;
 
-  // Câu "nghe rồi chọn": tự đọc khi sang câu mới (có nút nghe lại); rời màn chơi thì tắt tiếng.
   useEffect(() => {
     if (phase !== "play" || !run) return undefined;
     const q = run.questions[idx];
@@ -349,7 +344,6 @@ export default function ArenaPage() {
     setPhase("lobby");
   }
 
-  // Chờ ghép cặp: hỏi máy chủ mỗi 1,5 giây; có đối thủ thì đếm ngược 3-2-1 rồi cùng vào trận.
   useEffect(() => {
     if (phase !== "matching" || !pending || countdown !== null) return undefined;
     const t = setInterval(async () => {
@@ -514,7 +508,6 @@ export default function ArenaPage() {
     }
   }, [run, idx, refreshUser, loadOverview]);
 
-  // ---- thoát giữa trận: nộp luôn lượt thi (câu chưa làm tính sai) để kết quả và trận đấu không bị treo ----
   async function quitRun() {
     const msg = live
       ? "Thoát trận đấu trực tiếp? Các câu chưa làm tính là sai, nếu đối thủ chơi xong em sẽ bị tính thua."
@@ -614,7 +607,6 @@ export default function ArenaPage() {
     const q = run.questions[idx];
     const isFifty = q.choices.length >= 3;
     const choiceImgs = hasChoiceImages(q);
-    // Màn thi chiếm trọn màn hình (che thanh menu), vừa khít một màn — không phải cuộn trong lúc tính giờ.
     return (
       <div className="fixed inset-0 z-40 flex flex-col bg-gradient-to-b from-sky-50 to-violet-50">
         <div className="mx-auto flex min-h-0 w-full max-w-[92rem] flex-1 flex-col p-3 sm:p-4 lg:px-8">

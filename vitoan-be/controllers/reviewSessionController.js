@@ -13,7 +13,6 @@ const dayStart = (key) => new Date(`${key}T00:00:00Z`).getTime() - 7 * 3600 * 10
 
 const pub = (q) => ({ _id: q._id, type: q.type, text: q.text, audioText: q.audioText, imageUrl: q.imageUrl, choices: q.choices, choiceImages: q.choiceImages });
 
-// GET /practice-review/summary — có bao nhiêu câu cần ôn (hiện ở trang chủ / thống kê)
 async function summary(req, res, next) {
   try {
     const due = await reviewQueue(req.user._id);

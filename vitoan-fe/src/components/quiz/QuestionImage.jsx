@@ -2,9 +2,6 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Maximize2, X } from "lucide-react";
 
-// Ảnh minh hoạ câu hỏi: tự phóng to/thu nhỏ để LẤP ĐẦY khung chứa (giữ tỉ lệ), nên khung to bao nhiêu ảnh to bấy nhiêu.
-// Bấm vào ảnh để xem toàn màn hình. Khung chứa cần có chiều cao xác định (vd flex-1 min-h-0, hoặc h-64).
-// `zoom` giữ lại cho tương thích với chỗ gọi cũ, không còn dùng.
 export default function QuestionImage({ src, alt = "", className = "", zoom: _zoom }) {
   const [open, setOpen] = useState(false);
 

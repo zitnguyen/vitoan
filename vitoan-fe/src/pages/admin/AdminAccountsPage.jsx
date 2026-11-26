@@ -33,7 +33,6 @@ export default function AdminAccountsPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [savingId, setSavingId] = useState(null);
-  // RBAC phân cấp: chỉ được gán vai trò thấp hơn mình (backend quyết định, trả về ở /users/roles/mine).
   const [assignable, setAssignable] = useState(["Student"]);
 
   async function loadAccounts() {
@@ -155,7 +154,6 @@ export default function AdminAccountsPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Vai trò">
               <div className="flex gap-2">
-                {/* Sửa chính mình: giữ nguyên vai trò. Sửa người khác: chọn trong các vai trò thấp hơn mình (+ vai trò hiện tại). */}
                 {(editingId === me?.id ? [me.role] : [...new Set([...assignable, ...(editingId ? [form.role] : [])])])
                   .map((v) => ({ v, l: ROLE_LABEL[v] || v }))
                   .map((r) => (

@@ -65,9 +65,6 @@ async function passedLessonIds(studentId) {
   return [...map.entries()].filter(([, v]) => v.passed).map(([id]) => id);
 }
 
-// ===== Tiến độ học 1 bài học (để hiện "em đã học được bao nhiêu") =====
-// Mỗi bài gồm tối đa 3 bước; bước nào bài học không có (vd chưa có video) thì bỏ qua
-// và chia lại trọng số cho các bước còn lại.
 const STEP_WEIGHTS = { video: 30, theory: 20, practice: 50 };
 const VIDEO_BUCKET_SECONDS = 10;
 const VIDEO_DONE_RATIO = 0.9;
@@ -148,7 +145,6 @@ function summarizeLearning({
   };
 }
 
-// Tính tiến độ học cho nhiều bài cùng lúc — Map lessonId -> summarizeLearning(...).
 async function learningForLessons(studentId, lessonIds) {
   const ReviewContent = require("../models/ReviewContent");
   const Question = require("../models/Question");

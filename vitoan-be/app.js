@@ -59,7 +59,6 @@ app.use(
 app.use(helmet());
 app.use(compression());
 
-// Khi dev (không phải production) nới giới hạn để test/tải lại trang nhiều không bị chặn 429.
 const isProduction = process.env.NODE_ENV === "production";
 const RATE_LIMIT_MESSAGE = { success: false, message: "Quá nhiều yêu cầu, vui lòng thử lại sau ít phút" };
 
@@ -92,7 +91,6 @@ app.use(
   authLimiter
 );
 
-// Mỗi lần gửi mã là một SMS/email (tốn tiền, dễ bị lạm dụng) nên giới hạn riêng theo IP.
 const otpSendLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: isProduction ? 10 : 200,

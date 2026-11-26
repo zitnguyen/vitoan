@@ -6,8 +6,6 @@ import { Img3D } from "../../lib/icons3d.jsx";
 
 const TYPE_LABEL = { topic: "Kiểm tra chủ đề", midterm: "Kiểm tra giữa kỳ", final: "Kiểm tra cuối kỳ" };
 
-// Trang hiện khi em mở một bài kiểm tra chưa đủ điều kiện. Chia 2 cột: bên trái là tình trạng mở khoá + nút hành động,
-// bên phải là danh sách bài còn thiếu (bấm là học ngay). Không có `lock` thì là lỗi chung (đề không tồn tại…).
 export default function TestLockedView({ lock, message, backTo = "/kiem-tra" }) {
   const pct = lock && lock.required ? Math.round((lock.learned / lock.required) * 100) : 0;
   return (

@@ -4,10 +4,6 @@ import { Download, Upload, X, CheckCircle2 } from "lucide-react";
 import Button from "../ui/Button.jsx";
 import { IconButton } from "./adminUi.jsx";
 
-// Cặp nút "Xuất Excel" / "Nhập Excel" dùng chung.
-//  - onExport(): tải tệp về (tự lo việc gọi API + ghi tệp)
-//  - onImport(file): đọc tệp, gọi API, trả về { inserted, updated, unchanged, errors, ... }
-// Khi nhập lại tệp đã xuất: dòng có mã chỉ được cập nhật nếu nội dung đã đổi, dòng không đổi được bỏ qua.
 export default function ExcelButtons({ onExport, onImport, onDone, importHint, className }) {
   const fileRef = useRef(null);
   const [busy, setBusy] = useState("");

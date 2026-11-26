@@ -1,10 +1,6 @@
-// Gợi ý AI cho từng câu hỏi luyện tập, gọi Gemini. Gợi ý phải
-// gợi mở cách suy nghĩ, KHÔNG được nói ra đáp án đúng — giữ giá trị luyện tập.
-// Cache theo câu hỏi (nội dung gợi ý không đổi giữa các học sinh) để tiết kiệm
-// chi phí gọi API, tương tự cách ttsController cache audio.
 const Question = require("../models/Question");
 const Lesson = require("../models/Lesson");
-const { chatCompletion } = require("../utils/ai");
+const { chatCompletion } = require("../services/ai/gemini");
 
 const cache = new Map(); // questionId -> hint string
 

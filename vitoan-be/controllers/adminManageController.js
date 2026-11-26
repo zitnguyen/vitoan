@@ -13,7 +13,7 @@ const ArenaChallenge = require("../models/ArenaChallenge");
 const ArenaRun = require("../models/ArenaRun");
 const ArenaSettlement = require("../models/ArenaSettlement");
 const ArenaConfig = require("../models/ArenaConfig");
-const { getArenaConfig, clearArenaConfigCache, sanitizeArenaConfig } = require("../utils/arenaConfig");
+const { getArenaConfig, clearArenaConfigCache, sanitizeArenaConfig } = require("../services/arena/arenaConfig");
 
 const PAGE = 20;
 const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -193,7 +193,7 @@ const STATUS_LABEL = {
 
 async function arenaOverview(req, res, next) {
   try {
-    const arena = require("./arenaController");
+    const arena = require("./arena");
     const cfg = await getArenaConfig();
     const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     const wk = arena.weekStartKey();
@@ -220,7 +220,6 @@ async function arenaOverview(req, res, next) {
         .lean(),
     ]);
 
-    // Bảng xếp hạng tạm thời tuần này của từng lớp × môn (đúng cách tính sẽ dùng khi chốt giải).
     const subjects = await Subject.find().select("name").lean();
     const live = [];
     for (const g of grades) {
@@ -280,10 +279,9 @@ async function arenaOverview(req, res, next) {
 // ---------- Câu hỏi đấu trường ----------
 const DIFF_LABEL = { easy: "Dễ", medium: "Trung bình", hard: "Khó" };
 
-// GET /admin/arena/pool?grade=&subject= — các chủ đề/bài của lớp + môn, số câu dùng được cho đấu trường.
 async function arenaPoolOverview(req, res, next) {
   try {
-    const arena = require("./arenaController");
+    const arena = require("./arena");
     const { grade, subject } = req.query;
     if (!grade || !subject) return res.status(400).json({ success: false, message: "Thiếu lớp hoặc môn" });
     const cfg = await getArenaConfig();
@@ -333,10 +331,9 @@ async function arenaPoolOverview(req, res, next) {
   }
 }
 
-// GET /admin/arena/pool/questions?lesson= — câu hỏi của một bài, kèm trạng thái dùng cho đấu trường.
 async function arenaPoolQuestions(req, res, next) {
   try {
-    const arena = require("./arenaController");
+    const arena = require("./arena");
     const cfg = await getArenaConfig();
     const types = cfg.includeListening ? arena.CHOICE_TYPES : arena.CHOICE_TYPES.filter((t) => t !== "listen_choice");
     const qs = await Question.find({ lesson: req.query.lesson }).sort({ order: 1, createdAt: 1 }).lean();
@@ -362,7 +359,6 @@ async function arenaPoolQuestions(req, res, next) {
   }
 }
 
-// PUT /admin/arena/pool/lessons { ids: [], enabled: bool } — bật/tắt nhiều bài cùng lúc.
 async function setArenaLessons(req, res, next) {
   try {
     const ids = Array.isArray(req.body.ids) ? req.body.ids : [];
@@ -374,7 +370,6 @@ async function setArenaLessons(req, res, next) {
   }
 }
 
-// PUT /admin/arena/pool/questions/:id { excluded: bool } — loại / dùng lại một câu.
 async function setArenaQuestion(req, res, next) {
   try {
     const q = await Question.findByIdAndUpdate(req.params.id, { $set: { arenaExcluded: !!req.body.excluded } }, { returnDocument: "after" }).select("arenaExcluded");
@@ -385,10 +380,9 @@ async function setArenaQuestion(req, res, next) {
   }
 }
 
-// GET /admin/arena/pool/sample?grade=&subject= — bốc thử một đề đúng như khi học sinh vào thi.
 async function arenaSample(req, res, next) {
   try {
-    const arena = require("./arenaController");
+    const arena = require("./arena");
     const qs = await arena.pickQuestions(req.query.grade, req.query.subject);
     if (!qs) return res.status(400).json({ success: false, message: "Chưa đủ 10 câu dùng được để tạo đề" });
     const lessons = new Map((await Lesson.find({ _id: { $in: qs.map((q) => q.lesson) } }).select("title").lean()).map((l) => [String(l._id), l.title]));
@@ -414,10 +408,9 @@ async function updateArenaConfig(req, res, next) {
   }
 }
 
-// POST /admin/arena/settle — chốt ngay giải tuần trước cho mọi lớp chưa chốt (bình thường hệ thống tự chốt).
 async function settleArenaNow(req, res, next) {
   try {
-    const arena = require("./arenaController");
+    const arena = require("./arena");
     await arena.sweepChallenges({ force: true });
     await arena.settleAllGrades();
     res.json({ success: true, data: null, message: "Đã chốt giải tuần trước cho tất cả các lớp" });

@@ -1,7 +1,5 @@
 import { cn } from "../../lib/utils";
 
-// Tiêu đề trang dùng chung cho mọi trang học sinh — phong cách hiện đại giống trang chủ:
-// dải gradient pastel theo khu vực (tone), tiêu đề đậm, hình 3D cỡ lớn bay nhẹ ở góc phải.
 const TONES = {
   green: "linear-gradient(120deg,#d7f5e3 0%,#e6f7d4 55%,#fff6d6 100%)",
   blue: "linear-gradient(120deg,#d4ecff 0%,#e1e3ff 60%,#efe3ff 100%)",

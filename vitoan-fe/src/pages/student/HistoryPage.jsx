@@ -57,7 +57,6 @@ function fmtMinutes(seconds) {
   return m >= 60 ? `${Math.floor(m / 60)} giờ ${m % 60} phút` : `${m} phút`;
 }
 
-// Thống kê phần luyện tập: số lần làm, đúng/sai, bài hay làm & bài yếu, 14 ngày gần đây, nhận xét.
 function PracticeSummary({ summary }) {
   if (!summary || summary.totalAttempts === 0) return null;
   const maxDay = Math.max(1, ...summary.recentDays.map((d) => d.attempts));

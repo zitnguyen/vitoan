@@ -66,12 +66,10 @@ function Tabs({ items, value, onChange, getLabel }) {
   );
 }
 
-// Tiền tố đánh số mặc định: "Chủ đề N: …" và "Bài N: …" (N theo vị trí trong danh sách).
 const CHAPTER_LABEL = { word: "Chủ đề", re: /^\s*Chủ đề\s*\d+\s*[:.\-–]\s*/i };
 const LESSON_LABEL = { word: "Bài", re: /^\s*Bài\s*\d+\s*[:.\-–]\s*/i };
 const prefixOf = (label, n) => `${label.word} ${n}: `;
 
-// Đánh lại thứ tự 1..n và số trong tên (chỉ với tên đã có tiền tố "Bài N:"/"Chủ đề N:"); chỉ gửi API cho phần tử thay đổi.
 async function renumber(list, update, label) {
   await Promise.all(
     list.map((item, i) => {
@@ -102,8 +100,6 @@ function isLessonMissing(l) {
   return !l.hasVideo || !l.hasContent || l.questionCount === 0;
 }
 
-// Quản lý nội dung theo quan hệ 1-nhiều: Môn → Lớp → Chủ đề → Bài học.
-// Bấm vào 1 bài học để mở trang chi tiết (tab Lý thuyết – Câu hỏi – Bài luyện tập).
 export default function AdminLessonsPage() {
   const dialog = useDialog();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -127,8 +123,6 @@ export default function AdminLessonsPage() {
   const subject = subjects.find((s) => s._id === subjectId);
   const grade = grades.find((g) => g._id === gradeId);
 
-  // Đổi Môn/Lớp/Chủ đề chỉ thay mục lịch sử hiện tại (replace) để bấm Lùi là thoát về trang trước,
-  // không phải bấm nhiều lần qua từng tab đã chọn; vào bài học rồi Lùi vẫn về đúng chủ đề (tham số nằm trên URL).
   async function setParams(next, { replace = true } = {}) {
     const merged = { mon: subjectId, lop: gradeId, "chu-de": chapterId, ...next };
     Object.keys(merged).forEach((k) => !merged[k] && delete merged[k]);

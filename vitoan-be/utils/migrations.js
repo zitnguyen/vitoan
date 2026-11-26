@@ -2,9 +2,6 @@ const fs = require("fs");
 const path = require("path");
 const mongoose = require("mongoose");
 
-// Chạy các bước cập nhật dữ liệu (migration) trong thư mục /migrations, mỗi file đúng MỘT lần.
-// File đã chạy được ghi vào collection "migrations" → khởi động lại server không chạy lại.
-// Mỗi file export: { description, up: async () => { ... } } — có thể trả về một chuỗi tóm tắt kết quả.
 const Migration =
   mongoose.models.Migration ||
   mongoose.model(

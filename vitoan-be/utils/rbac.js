@@ -1,8 +1,3 @@
-// RBAC phân cấp (Hierarchical RBAC).
-// - Mỗi vai trò có một cấp (level); cấp cao KẾ THỪA mọi quyền của cấp thấp hơn.
-// - Chỉ được tạo / sửa / khoá / đặt lại mật khẩu tài khoản có cấp THẤP HƠN mình
-//   (riêng cấp cao nhất được quản lý cả các tài khoản cùng cấp để còn có người sửa được Admin).
-// Muốn thêm vai trò mới (vd. "Teacher") chỉ cần thêm vào ROLES + (nếu cần) ROLE_PERMISSIONS.
 
 const ROLES = {
   Student: { level: 0, label: "Học sinh" },
@@ -10,14 +5,13 @@ const ROLES = {
   Admin: { level: 100, label: "Quản trị viên" },
 };
 
-// Quyền được cấp trực tiếp cho từng vai trò. Vai trò cấp cao tự động có thêm quyền của các cấp dưới.
 const ROLE_PERMISSIONS = {
   Student: [],
   Manager: [
-    "content.manage", // bài học, chủ đề, câu hỏi, luyện tập, kiểm tra, tin tức, huy hiệu, nhiệm vụ, quà
+    "content.manage",
     "students.manage", // xem/sửa/khoá học sinh, tick bài đã học
     "reports.view", // thống kê, báo cáo lớp
-    "community.moderate", // bình luận, đổi quà, thông báo, đấu trường
+    "community.moderate",
   ],
   Admin: [
     "staff.manage", // tạo và quản lý Quản lý / Admin khác
@@ -75,7 +69,6 @@ function assignableRoles(actor) {
   return ROLE_NAMES.filter((r) => canAssign(actor, r));
 }
 
-// actor có được quản lý (xem/sửa/khoá) tài khoản `target` không. Tự quản lý hồ sơ của mình xử lý riêng.
 function canManage(actor, target) {
   const t = levelOf(target);
   if (t < 0) return false;

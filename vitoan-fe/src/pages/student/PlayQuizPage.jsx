@@ -60,7 +60,6 @@ export default function PlayQuizPage() {
   const { user, refreshUser } = useAuth();
   const isStudent = user?.role === "Student";
   const [meta, setMeta] = useState(null);
-  // Kỷ lục trước đó ở bài này: chỉ phần đúng VƯỢT kỷ lục mới được cộng điểm (khớp với server).
   const [record, setRecord] = useState(null);
   // Popup kết quả hiện ngay sau khi bấm "Kiểm tra".
   const [showFeedback, setShowFeedback] = useState(false);
@@ -68,7 +67,6 @@ export default function PlayQuizPage() {
   const [questions, setQuestions] = useState([]);
   const [resumed, setResumed] = useState(false);
   const [current, setCurrent] = useState(0);
-  // Sang câu khác: khung câu hỏi (cuộn riêng) về đầu, không giữ vị trí cuộn của câu trước.
   const questionBoxRef = useRef(null);
   useEffect(() => {
     if (questionBoxRef.current) questionBoxRef.current.scrollTop = 0;
@@ -125,7 +123,6 @@ export default function PlayQuizPage() {
             .catch(() => {});
         }
 
-        // Có lộ trình đang làm dở → làm tiếp đúng thứ tự câu, đúng câu đang làm, giữ kết quả đã chấm.
         let progress = null;
         if (user?.role === "Student") {
           progress = (
@@ -170,7 +167,6 @@ export default function PlayQuizPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lessonId, practiceSetId, isPracticeSet]);
 
-  // Câu khôi phục từ lộ trình chỉ có cờ đúng/sai — lấy lại đáp án đúng + giải thích khi xem lại câu đó.
   useEffect(() => {
     const q = questions[current];
     const r = q && checked[q._id];
@@ -227,7 +223,6 @@ export default function PlayQuizPage() {
 
   useEffect(() => () => stopSpeaking(), []);
   useEffect(() => setHintError(""), [current]);
-  // Không tự đọc câu hỏi — em bấm nút loa khi muốn nghe. Chuyển câu khác thì tắt tiếng ngay.
   useEffect(() => stopSpeaking(), [current]);
 
   if (loading) {
@@ -396,7 +391,6 @@ export default function PlayQuizPage() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      {/* Top bar: lùi 1 cấp về bài học, tên môn · lớp, điểm tích luỹ, thời gian */}
       <div className="relative z-30 shrink-0 bg-gradient-to-r from-sky-400 via-blue-500 to-violet-500 px-4 py-2.5 shadow-[0_8px_24px_-12px_rgba(59,130,246,0.7)]">
         <div className="mx-auto flex max-w-[92rem] lg:px-8 items-center gap-3 sm:px-2">
           <Link
@@ -460,7 +454,6 @@ export default function PlayQuizPage() {
           </div>
         </div>
 
-        {/* Một dòng gọn: điểm thưởng của lượt + làm dở (gộp lại để dành chỗ cho câu hỏi) */}
         {((isStudent && record) || resumed) && (
           <div className="mb-2 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-amber-50 px-3 py-1.5 text-sm text-amber-900 ring-1 ring-amber-200">
             {isStudent && record && (
@@ -642,7 +635,6 @@ export default function PlayQuizPage() {
           </div>
         </div>
 
-        {/* Kết quả câu vừa kiểm tra hiện dạng popup; đóng popup thì còn 1 dòng tóm tắt để mở lại. */}
         {isLocked && (
           <div
             className={cn(
@@ -708,7 +700,6 @@ export default function PlayQuizPage() {
 
       </div>
 
-        {/* Điều hướng: Câu trước · Kiểm tra (giữa) · Câu sau — thanh cố định cuối khung; trang vừa khít màn hình nên không cần cuộn */}
         <div className="z-30 shrink-0 border-t border-slate-200/70 bg-white/90 backdrop-blur">
           <div className="mx-auto grid max-w-[92rem] lg:px-8 grid-cols-3 items-center gap-3 px-4 py-2.5 sm:px-6">
           <div>

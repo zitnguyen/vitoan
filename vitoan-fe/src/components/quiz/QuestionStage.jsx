@@ -1,12 +1,6 @@
 import QuestionImage from "./QuestionImage.jsx";
 import { cn } from "../../lib/utils";
 
-// Bố cục chung cho MỌI màn làm câu hỏi (luyện tập, kiểm tra, đấu trường, ôn câu sai):
-// chiếm hết chiều cao còn lại, không cần cuộn; ảnh càng to càng tốt.
-//  - Có ảnh câu hỏi, đáp án không có ảnh: màn rộng → ảnh bên trái, đề + đáp án bên phải; màn hẹp → ảnh trên, đáp án dưới.
-//  - Đáp án có ảnh: đề ở trên, (ảnh câu hỏi nếu có), các ô đáp án chia nhau phần còn lại để ảnh đáp án to.
-//  - Không có ảnh: đề và đáp án căn giữa theo chiều dọc.
-// `prompt` = đề bài (chữ, nút nghe…), `choices` = lưới đáp án do từng trang tự vẽ (dùng choiceGridClass).
 export default function QuestionStage({ imageUrl, hasChoiceImages, prompt, choices, className }) {
   if (imageUrl && !hasChoiceImages) {
     return (
@@ -42,7 +36,6 @@ export default function QuestionStage({ imageUrl, hasChoiceImages, prompt, choic
   );
 }
 
-// Lưới đáp án: có ảnh → các ô cao bằng nhau, lấp đầy chiều cao (màn rộng xếp 4 ô một hàng để ảnh cao hơn).
 export function choiceGridClass(hasImages, count = 4) {
   if (hasImages) return cn("grid h-full min-h-0 auto-rows-fr gap-3", count <= 2 ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-4");
   return "grid grid-cols-1 gap-3 sm:grid-cols-2";

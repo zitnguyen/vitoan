@@ -96,7 +96,6 @@ export default function AdminQuestionsPage() {
     });
   }, [lessonId]);
 
-  // Đến từ ô tra cứu ID / ngân hàng câu hỏi (?q=<questionId>) → mở luôn form sửa câu đó.
   useEffect(() => {
     if (!focusId || questions.length === 0) return;
     const q = questions.find((x) => x._id === focusId);
@@ -116,7 +115,6 @@ export default function AdminQuestionsPage() {
       text: question.text,
       audioText: question.audioText || "",
       imageUrl: question.imageUrl || "",
-      // Chuẩn hoá: trắc nghiệm luôn 4 đáp án A–D (không còn câu 3 đáp án), Đúng/Sai 2 đáp án.
       choices: question.choices?.length
         ? question.type === "true_false"
           ? [...question.choices]

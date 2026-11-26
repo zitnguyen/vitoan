@@ -40,8 +40,6 @@ async function optionalAuth(req, res, next) {
   next();
 }
 
-// RBAC phân cấp: authorize("Manager") cho Quản lý VÀ Admin (cấp cao kế thừa quyền cấp thấp),
-// authorize("Admin") chỉ Admin. "Student" là vai trò riêng của học sinh nên chỉ khớp chính xác.
 function authorize(...roles) {
   return (req, res, next) => {
     const ok =
@@ -52,7 +50,6 @@ function authorize(...roles) {
   };
 }
 
-// Chặn theo quyền cụ thể (đã kế thừa theo cấp), vd. requirePermission("system.backup").
 function requirePermission(...perms) {
   return (req, res, next) => {
     if (!req.user || !perms.every((p) => can(req.user, p))) {

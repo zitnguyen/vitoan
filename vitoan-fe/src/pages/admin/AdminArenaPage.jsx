@@ -33,7 +33,6 @@ function NumberField({ label, hint, value, onChange, min, max, suffix }) {
   );
 }
 
-// Quản lý Đấu trường: lịch + cấu hình giải đấu tuần, luật thách đấu, bảng xếp hạng tạm thời từng lớp, lịch sử trao giải.
 export default function AdminArenaPage() {
   const dialog = useDialog();
   const [params, setParams] = useSearchParams();

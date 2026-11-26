@@ -94,7 +94,6 @@ export default function ProfilePage() {
   const [grades, setGrades] = useState([]);
   const [gradeId, setGradeId] = useState(user?.grade?._id || "");
   const [savingGrade, setSavingGrade] = useState(false);
-  // Xác thực số điện thoại bằng OTP: otp = null (chưa gửi) hoặc { maskedTarget, devCode }.
   const [otp, setOtp] = useState(null);
   const [otpCode, setOtpCode] = useState("");
   const [otpBusy, setOtpBusy] = useState(false);

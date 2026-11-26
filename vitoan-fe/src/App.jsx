@@ -68,13 +68,11 @@ function AdminLayout({ children }) {
 export default function App() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
-  // Chế độ tập trung khi đang làm bài: ẩn header/footer để trang làm bài gọn, không bị phân tâm.
   const isFocusRoute =
     /^\/luyen-tap\//.test(location.pathname) ||
     /^\/bai\/[^/]+\/luyen-tap/.test(location.pathname) ||
     /^\/kiem-tra\/(?!ket-qua)[^/]+$/.test(location.pathname);
   const hideChrome = isAdminRoute || isFocusRoute;
-  // Trang đăng nhập/đăng ký/chọn lớp… là form ngắn: bỏ chân trang to để trang vừa khít màn hình, không phải cuộn.
   const isAuthRoute = ["/dang-nhap", "/dang-ky", "/quen-mat-khau", "/chon-lop", "/doi-mat-khau"].includes(location.pathname.replace(/\/$/, ""));
   // Trang Bạn đồng hành vừa khít màn hình: không footer, không cuộn trang.
   const isChatRoute = location.pathname === "/ban-dong-hanh";
@@ -200,7 +198,6 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          {/* Các trang chưa làm (Đấu trường, Khoá học, Liên hệ) đã bỏ — link cũ quay về trang chủ */}
           <Route
             path="/on-lai-cau-sai"
             element={

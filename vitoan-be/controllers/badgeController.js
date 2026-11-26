@@ -18,7 +18,6 @@ async function list(req, res, next) {
     if (!isStaff(req.user)) filter.isActive = true;
     const badges = await Badge.find(filter).sort({ createdAt: -1 });
     if (isStaff(req.user)) {
-      // Quản trị viên xem thêm số học sinh đã đạt từng huy hiệu để biết huy hiệu quá dễ/khó.
       const counts = await StudentBadge.aggregate([{ $group: { _id: "$badge", n: { $sum: 1 } } }]);
       const byBadge = new Map(counts.map((c) => [String(c._id), c.n]));
       return res.json({ success: true, data: badges.map((b) => ({ ...b.toObject(), earnedCount: byBadge.get(String(b._id)) || 0 })) });

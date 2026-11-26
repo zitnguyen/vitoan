@@ -33,7 +33,6 @@ function BadgeCard({ badge, earnedAt, progressValue }) {
       )}
     >
       {earned && <span aria-hidden className="pointer-events-none absolute -top-10 left-1/2 h-32 w-32 -translate-x-1/2 rounded-full bg-amber-200/60 blur-2xl" />}
-      {/* Huy chương: vòng gradient + hình 3D; chưa đạt thì xám + ổ khoá */}
       <div className="relative">
         <span className={cn("flex h-24 w-24 items-center justify-center rounded-full p-1.5", earned ? cn("bg-gradient-to-br shadow-lg", CONDITION_RING[badge.conditionType]) : "bg-slate-200")}>
           <span className={cn("flex h-full w-full items-center justify-center rounded-full", earned ? "bg-white" : "bg-slate-100")}>
@@ -93,7 +92,6 @@ export default function AchievementsPage() {
 
   const earnedByBadgeId = new Map(earned.map((sb) => [String(sb.badge?._id), sb.achievedAt]));
   const earnedCount = badges.filter((b) => earnedByBadgeId.has(String(b._id))).length;
-  // Huy hiệu đã đạt lên trước, rồi tới huy hiệu sắp đạt (tiến độ cao) để bé có động lực
   const pct = (b) => (earnedByBadgeId.has(String(b._id)) ? 2 : Math.min(1, (stats[b.conditionType] || 0) / b.conditionValue));
   const sortedBadges = [...badges].sort((a, b) => pct(b) - pct(a));
 

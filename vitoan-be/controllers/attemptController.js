@@ -21,16 +21,12 @@ const {
 } = require("../utils/progress");
 const LessonProgress = require("../models/LessonProgress");
 const { levelRemark, breakdownByLesson, weakKnowledge, weakReviewPrompt } = require("../utils/analysis");
-const { chatCompletion } = require("../utils/ai");
+const { chatCompletion } = require("../services/ai/gemini");
 const { isStaff } = require("../utils/rbac");
 
-// Điểm tích luỹ khi luyện tập: chỉ cộng phần tiến bộ so với lần tốt nhất trước đó của
-// cùng bài (10 điểm/câu đúng thêm, +20 lần đầu đạt tuyệt đối) — khuyến khích làm tốt
-// hơn thay vì làm đi làm lại một bài dễ để "cày" điểm đổi quà.
 const POINTS_PER_CORRECT = 10;
 const PERFECT_BONUS = 20;
 
-// Kỷ lục trước đó của học sinh ở 1 bài luyện tập (theo bộ luyện tập nếu có, không thì theo bài học).
 async function practiceRecord(studentId, { lesson, practiceSet }, excludeId) {
   const filter = { student: studentId };
   if (excludeId) filter._id = { $ne: excludeId };
@@ -54,7 +50,6 @@ async function practicePointsEarned(studentId, attempt) {
   return { points, previousBest: prevBest, hadPerfect };
 }
 
-// GET /attempts/record?lesson=&practiceSet= — kỷ lục + luật tính điểm, để trang làm bài báo trước cho bé.
 async function getRecord(req, res, next) {
   try {
     if (!req.query.lesson && !req.query.practiceSet) return res.status(400).json({ success: false, message: "Thiếu tham số lesson" });
@@ -94,8 +89,6 @@ async function submit(req, res, next) {
     if (!lesson || !Array.isArray(answers) || answers.length === 0) {
       return res.status(400).json({ success: false, message: "Thiếu dữ liệu bài làm" });
     }
-    // Chỉ chấm các câu thuộc đúng bài học (hoặc bài luyện tập) này và mỗi câu một lần —
-    // tránh gửi lặp 1 câu đã biết đáp án để "cày" điểm đổi quà.
     const lessonDoc = await Lesson.findById(lesson).select("grade");
     if (!lessonDoc) return res.status(404).json({ success: false, message: "Không tìm thấy bài học" });
     if (req.user.grade && String(lessonDoc.grade) !== String(req.user.grade._id || req.user.grade)) {
@@ -156,7 +149,6 @@ async function submit(req, res, next) {
   }
 }
 
-// ===== Lộ trình làm bài luyện tập (lưu tiến trình để thoát ra vẫn làm tiếp được) =====
 function progressKey(req, source) {
   return { student: req.user._id, lesson: source.lesson, practiceSet: source.practiceSet || null };
 }
@@ -294,8 +286,6 @@ async function myWeakKnowledge(req, res, next) {
   }
 }
 
-// Nhận xét của AI dựa trên thống kê lỗi sai. Lưu tạm theo (học sinh, môn) và chỉ gọi lại AI khi em có thêm bài làm mới,
-// để mở trang nhiều lần không tốn lượt AI.
 const weakReviewCache = new Map();
 const WEAK_REVIEW_TTL_MS = 24 * 60 * 60 * 1000;
 async function myWeakReview(req, res, next) {
@@ -429,8 +419,6 @@ async function lessonStatus(req, res, next) {
     const ids = lessons.map((l) => l._id);
     const [progress, learning] = await Promise.all([lessonProgressMap(req.user._id, ids), learningForLessons(req.user._id, ids)]);
 
-    // completed = luyện tập đạt >= PASS_PERCENT; learning = đã bắt đầu học (xem video, đọc
-    // lý thuyết hoặc làm bài) nhưng chưa đạt; new = chưa làm gì.
     const data = lessons.map((lesson) => {
       const p = progress.get(String(lesson._id));
       const l = learning.get(String(lesson._id));
@@ -464,8 +452,6 @@ async function myHistory(req, res, next) {
   }
 }
 
-// GET /attempts/practice-summary — thống kê toàn bộ lượt luyện tập: số lần làm, số câu đúng/sai,
-// bài hay làm/yếu nhất, xu hướng gần đây, kèm nhận xét tự động.
 async function practiceSummary(req, res, next) {
   try {
     const attempts = await Attempt.find({ student: req.user._id })

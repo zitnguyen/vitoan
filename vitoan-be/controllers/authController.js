@@ -93,7 +93,6 @@ async function findValidCode(userId, code, type) {
   return record;
 }
 
-// Chặn gửi lại mã liên tục (tốn tiền SMS, spam hộp thư). Trả về số giây còn phải chờ, 0 nếu được gửi.
 async function resendWaitSeconds(userId, type) {
   const last = await VerificationCode.findOne({ user: userId, type }).sort({ createdAt: -1 });
   if (!last) return 0;
@@ -101,8 +100,6 @@ async function resendWaitSeconds(userId, type) {
   return left > 0 ? Math.ceil(left / 1000) : 0;
 }
 
-// Tạo mã mới (xoá mã cũ cùng loại) và gửi qua kênh "email" hoặc "phone".
-// Trả về { delivered, devCode? } — devCode chỉ có khi SMS_PROVIDER=console và không phải production.
 async function issueOtp(user, type, channel, { subject, heading, target }) {
   const code = String(crypto.randomInt(100000, 999999));
   await VerificationCode.deleteMany({ user: user._id, type });
@@ -145,7 +142,6 @@ function maskTarget(user, channel) {
 
 const SEND_FAILED = { success: false, message: "Không gửi được mã xác nhận, vui lòng thử lại sau ít phút" };
 
-// Xoá tài khoản đăng ký dở (chưa xác thực OTP, chưa từng đăng nhập) đang giữ tên/email/SĐT, để người đó đăng ký lại được.
 async function purgeStalePending({ username, email, phone }) {
   const conditions = [{ username }];
   if (email) conditions.push({ email });
@@ -187,7 +183,6 @@ async function register(req, res, next) {
       return res.status(400).json({ success: false, message: "Xác nhận mật khẩu không khớp" });
     }
 
-    // Mỗi tài khoản xác thực qua đúng 1 kênh: có số điện thoại thì dùng SĐT, nếu không thì dùng email.
     const phone = phoneInput ? normalizePhone(phoneInput) : null;
     if (phoneInput && !phone) {
       return res.status(400).json({ success: false, message: "Số điện thoại không đúng định dạng" });
@@ -389,7 +384,6 @@ async function googleAuth(req, res, next) {
         user.googleId = payload.sub;
         changed = true;
       }
-      // Ảnh Gmail: dùng khi em chưa tự chọn ảnh/cú khác; đăng nhập lần sau thì cập nhật nếu Google đổi ảnh.
       const usingGoogleOrNone = !user.avatarUrl || /googleusercontent\.com/.test(user.avatarUrl);
       if (payload.picture && usingGoogleOrNone && user.avatarUrl !== payload.picture) {
         user.avatarUrl = payload.picture;
@@ -508,7 +502,6 @@ async function resetPassword(req, res, next) {
   }
 }
 
-// Thêm/đổi số điện thoại trong hồ sơ: gửi mã tới số mới, nhập đúng mã mới lưu và coi là đã xác thực.
 async function sendPhoneCode(req, res, next) {
   try {
     const phone = normalizePhone(asTrimmedString(req.body.phone));
@@ -587,7 +580,6 @@ async function updatePreferences(req, res, next) {
       req.user.dailyGoal = g;
     }
     if (onboarded !== undefined) req.user.onboarded = !!onboarded;
-    // Chọn cú đại diện: "owl:0".."owl:7"; chuỗi rỗng = quay về cú tự gán theo tài khoản.
     if (req.body.avatarUrl !== undefined) {
       const a = String(req.body.avatarUrl);
       if (a !== "" && !/^owl:[0-7]$/.test(a)) return res.status(400).json({ success: false, message: "Kiểu cú không hợp lệ" });
@@ -631,7 +623,6 @@ async function updateProfile(req, res, next) {
 
     req.user.fullName = fullName;
     if (email) req.user.email = email;
-    // Đổi số trong hồ sơ chưa qua OTP nên chưa được dùng để đăng nhập/lấy lại mật khẩu.
     if ((phone || undefined) !== req.user.phone) req.user.phoneVerified = false;
     req.user.phone = phone || undefined;
     req.user.dateOfBirth = dateOfBirth || undefined;

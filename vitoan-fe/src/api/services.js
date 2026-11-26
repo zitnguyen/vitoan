@@ -20,7 +20,6 @@ export const gradeService = {
   remove: (id) => axiosClient.delete(`/grades/${id}`),
 };
 
-// Toán luôn đứng trước Tiếng Việt ở mọi nơi (nút chọn môn, thẻ môn học…) cho thống nhất.
 const toanFirst = (a, b) => (a?.slug === "toan" ? -1 : b?.slug === "toan" ? 1 : 0);
 
 export const subjectService = {

@@ -1,6 +1,5 @@
 const CheckIn = require("../models/CheckIn");
 
-// Thưởng theo vòng 7 ngày: ngày thứ 7 liên tục thưởng lớn, sau đó bắt đầu vòng mới.
 const CHECKIN_REWARDS = [5, 5, 10, 10, 15, 15, 30];
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
 
@@ -22,7 +21,6 @@ async function bestCheckInStreak(studentId) {
   return best?.streak || 0;
 }
 
-// Trạng thái điểm danh: đã điểm danh hôm nay chưa, chuỗi hiện tại, kỷ lục, thưởng hôm nay
 async function checkInStatus(studentId, now = new Date()) {
   const today = vnDayKey(now);
   const { computeStreak } = require("./badgeStats"); // nạp muộn để tránh vòng require
@@ -40,7 +38,7 @@ async function checkInStatus(studentId, now = new Date()) {
     today,
     checkedToday,
     streak,
-    activeStreak, // chuỗi ngày học tổng (luyện tập + điểm danh) — khớp với số hiển thị ở trang chủ
+    activeStreak,
     bestStreak,
     totalDays: total,
     todayReward: checkedToday ? last.rewardPoints : rewardForStreak(todayStreak),

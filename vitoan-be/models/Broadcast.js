@@ -1,6 +1,5 @@
 const mongoose = require("mongoose");
 
-// Thông báo chung do quản trị viên gửi cho học sinh (tất cả hoặc theo lớp). Mỗi lần gửi lưu một dòng lịch sử.
 const broadcastSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 120 },

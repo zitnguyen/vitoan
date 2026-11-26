@@ -14,8 +14,6 @@ const TABS = [
   { v: "", label: "Tất cả" },
 ];
 
-// Đơn đổi quà của học sinh. Quà hiện vật (loại “khác”) vào trạng thái Chờ xử lý: phát quà xong thì bấm Hoàn tất;
-// huỷ đơn sẽ hoàn điểm lại cho em.
 export default function AdminRedemptionsPage() {
   const dialog = useDialog();
   const [status, setStatus] = useState("pending");

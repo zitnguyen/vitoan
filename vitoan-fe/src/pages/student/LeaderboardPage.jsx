@@ -10,7 +10,6 @@ import FloatingIsland from "../../components/common/FloatingIsland.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
 
-// Bảng xếp hạng lớp: bục top 3 trên "đảo nổi" giữa bầu trời, các bạn còn lại xếp bên dưới.
 const MEDAL_BG = ["bg-amber-300 text-amber-900", "bg-slate-200 text-slate-700", "bg-orange-300 text-orange-900"];
 
 function PodiumPerson({ r, first }) {
