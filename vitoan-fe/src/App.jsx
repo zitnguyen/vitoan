@@ -3,79 +3,155 @@ import SiteHeader from "./components/layout/SiteHeader.jsx";
 import SiteFooter from "./components/layout/SiteFooter.jsx";
 import ScrollToTop from "./components/common/ScrollToTop.jsx";
 import ProtectedRoute from "./components/common/ProtectedRoute.jsx";
-import AdminShell from "./components/admin/AdminShell.jsx";
+import NotFoundPage from "./components/common/NotFoundPage.jsx";
 
-import HomePage from "./pages/public/HomePage.jsx";
-import LessonListPage from "./pages/public/LessonListPage.jsx";
-import NewsPage from "./pages/public/NewsPage.jsx";
-import NewsDetailPage from "./pages/public/NewsDetailPage.jsx";
-import LoginPage from "./pages/auth/LoginPage.jsx";
-import RegisterPage from "./pages/auth/RegisterPage.jsx";
-import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage.jsx";
-import SelectGradePage from "./pages/auth/SelectGradePage.jsx";
-import LessonContentPage from "./pages/student/LessonContentPage.jsx";
-import PlayQuizPage from "./pages/student/PlayQuizPage.jsx";
-import ResultPage from "./pages/student/ResultPage.jsx";
-import HistoryPage from "./pages/student/HistoryPage.jsx";
-import AchievementsPage from "./pages/student/AchievementsPage.jsx";
-import StatsPage from "./pages/student/StatsPage.jsx";
-import AIChatPage from "./pages/student/AIChatPage.jsx";
-import LeaderboardPage from "./pages/student/LeaderboardPage.jsx";
-import ProfilePage from "./pages/student/ProfilePage.jsx";
-import ChangePasswordPage from "./pages/student/ChangePasswordPage.jsx";
-import OnTapPage from "./pages/student/OnTapPage.jsx";
-import TestListPage from "./pages/student/TestListPage.jsx";
-import TestTakingPage from "./pages/student/TestTakingPage.jsx";
-import TestResultPage from "./pages/student/TestResultPage.jsx";
-import AdminDashboardPage from "./pages/admin/AdminDashboardPage.jsx";
-import AdminCatalogPage from "./pages/admin/AdminCatalogPage.jsx";
-import AdminCommentsPage from "./pages/admin/AdminCommentsPage.jsx";
-import AdminRedemptionsPage from "./pages/admin/AdminRedemptionsPage.jsx";
-import AdminBroadcastPage from "./pages/admin/AdminBroadcastPage.jsx";
-import AdminArenaPage from "./pages/admin/AdminArenaPage.jsx";
-import AdminLessonsPage from "./pages/admin/AdminLessonsPage.jsx";
-import AdminQuestionsPage from "./pages/admin/AdminQuestionsPage.jsx";
-import AdminPracticeSetsPage from "./pages/admin/AdminPracticeSetsPage.jsx";
-import AdminReviewContentPage from "./pages/admin/AdminReviewContentPage.jsx";
-import AdminLessonImagesPage from "./pages/admin/AdminLessonImagesPage.jsx";
-import AdminQuestionBankPage from "./pages/admin/AdminQuestionBankPage.jsx";
-import AdminTestsPage from "./pages/admin/AdminTestsPage.jsx";
-import AdminAccountsPage from "./pages/admin/AdminAccountsPage.jsx";
-import AdminRewardsPage from "./pages/admin/AdminRewardsPage.jsx";
-import AdminMissionsPage from "./pages/admin/AdminMissionsPage.jsx";
-import AdminReportPage from "./pages/admin/AdminReportPage.jsx";
-import AdminBadgesPage from "./pages/admin/AdminBadgesPage.jsx";
-import AdminNewsPage from "./pages/admin/AdminNewsPage.jsx";
-import NotFoundPage from "./pages/common/NotFoundPage.jsx";
-import MissionsPage from "./pages/student/MissionsPage.jsx";
-import ReviewMistakesPage from "./pages/student/ReviewMistakesPage.jsx";
-import ArenaPage from "./pages/student/ArenaPage.jsx";
-import RewardsPage from "./pages/student/RewardsPage.jsx";
+import HomePage from "./modules/home/HomePage.jsx";
+import LoginPage from "./modules/auth/LoginPage.jsx";
+import RegisterPage from "./modules/auth/RegisterPage.jsx";
+import ForgotPasswordPage from "./modules/auth/ForgotPasswordPage.jsx";
+import SelectGradePage from "./modules/auth/SelectGradePage.jsx";
+import ChangePasswordPage from "./modules/auth/ChangePasswordPage.jsx";
+import LessonListPage from "./modules/learning/LessonListPage.jsx";
+import LessonContentPage from "./modules/learning/LessonContentPage.jsx";
+import PlayQuizPage from "./modules/practice/PlayQuizPage.jsx";
+import ResultPage from "./modules/practice/ResultPage.jsx";
+import OnTapPage from "./modules/practice/OnTapPage.jsx";
+import ReviewMistakesPage from "./modules/practice/ReviewMistakesPage.jsx";
+import TestListPage from "./modules/tests/TestListPage.jsx";
+import TestTakingPage from "./modules/tests/TestTakingPage.jsx";
+import TestResultPage from "./modules/tests/TestResultPage.jsx";
+import ArenaPage from "./modules/arena/ArenaPage.jsx";
+import MissionsPage from "./modules/rewards/MissionsPage.jsx";
+import AchievementsPage from "./modules/rewards/AchievementsPage.jsx";
+import RewardsPage from "./modules/rewards/RewardsPage.jsx";
+import LeaderboardPage from "./modules/rewards/LeaderboardPage.jsx";
+import ProfilePage from "./modules/profile/ProfilePage.jsx";
+import StatsPage from "./modules/profile/StatsPage.jsx";
+import HistoryPage from "./modules/profile/HistoryPage.jsx";
+import AIChatPage from "./modules/chat/AIChatPage.jsx";
+import NewsPage from "./modules/news/NewsPage.jsx";
+import NewsDetailPage from "./modules/news/NewsDetailPage.jsx";
+
+import AdminShell from "./modules/admin/components/AdminShell.jsx";
+import AdminDashboardPage from "./modules/admin/pages/AdminDashboardPage.jsx";
+import AdminCatalogPage from "./modules/admin/pages/AdminCatalogPage.jsx";
+import AdminLessonsPage from "./modules/admin/pages/AdminLessonsPage.jsx";
+import AdminQuestionsPage from "./modules/admin/pages/AdminQuestionsPage.jsx";
+import AdminQuestionBankPage from "./modules/admin/pages/AdminQuestionBankPage.jsx";
+import AdminPracticeSetsPage from "./modules/admin/pages/AdminPracticeSetsPage.jsx";
+import AdminReviewContentPage from "./modules/admin/pages/AdminReviewContentPage.jsx";
+import AdminLessonImagesPage from "./modules/admin/pages/AdminLessonImagesPage.jsx";
+import AdminTestsPage from "./modules/admin/pages/AdminTestsPage.jsx";
+import AdminArenaPage from "./modules/admin/pages/AdminArenaPage.jsx";
+import AdminMissionsPage from "./modules/admin/pages/AdminMissionsPage.jsx";
+import AdminBadgesPage from "./modules/admin/pages/AdminBadgesPage.jsx";
+import AdminRewardsPage from "./modules/admin/pages/AdminRewardsPage.jsx";
+import AdminRedemptionsPage from "./modules/admin/pages/AdminRedemptionsPage.jsx";
+import AdminAccountsPage from "./modules/admin/pages/AdminAccountsPage.jsx";
+import AdminCommentsPage from "./modules/admin/pages/AdminCommentsPage.jsx";
+import AdminNewsPage from "./modules/admin/pages/AdminNewsPage.jsx";
+import AdminBroadcastPage from "./modules/admin/pages/AdminBroadcastPage.jsx";
+import AdminReportPage from "./modules/admin/pages/AdminReportPage.jsx";
+
+const STUDENT = ["Student"];
+const ANY_USER = ["Student", "Manager", "Admin"];
+const STAFF = ["Manager", "Admin"];
+
+const guard = (roles, Page) => (
+  <ProtectedRoute allowedRoles={roles}>
+    <Page />
+  </ProtectedRoute>
+);
+const adminPage = (Page) => (
+  <ProtectedRoute allowedRoles={STAFF}>
+    <AdminShell>
+      <Page />
+    </AdminShell>
+  </ProtectedRoute>
+);
+const redirect = (to) => <Navigate to={to} replace />;
 
 function GradeDefaultRedirect() {
   const { gradeSlug } = useParams();
-  return <Navigate to={`/lop/${gradeSlug}/toan`} replace />;
+  return redirect(`/lop/${gradeSlug}/toan`);
 }
 
-function AdminLayout({ children }) {
-  return (
-    <ProtectedRoute allowedRoles={["Manager", "Admin"]}>
-      <AdminShell>{children}</AdminShell>
-    </ProtectedRoute>
-  );
-}
+// Mỗi dòng: [đường dẫn, trang]. Nhóm theo module, cùng tên thư mục trong src/modules.
+const publicRoutes = [
+  ["/", <HomePage />],
+  ["/dang-nhap", <LoginPage />],
+  ["/dang-ky", <RegisterPage />],
+  ["/quen-mat-khau", <ForgotPasswordPage />],
+  ["/lop/:gradeSlug", <GradeDefaultRedirect />],
+  ["/lop/:gradeSlug/:subjectSlug", <LessonListPage />],
+  ["/bai/:lessonId", <LessonContentPage />],
+  ["/bai/:lessonId/luyen-tap", <PlayQuizPage />],
+  ["/luyen-tap/:practiceSetId", <PlayQuizPage />],
+  ["/tin-tuc", <NewsPage />],
+  ["/tin-tuc/:id", <NewsDetailPage />],
+  ["/mua-khoa-hoc", redirect("/")],
+  ["/lien-he", redirect("/")],
+];
+
+const studentRoutes = [
+  ["/chon-lop", guard(STUDENT, SelectGradePage)],
+  ["/on-tap", guard(STUDENT, OnTapPage)],
+  ["/on-lai-cau-sai", guard(STUDENT, ReviewMistakesPage)],
+  ["/kiem-tra", guard(STUDENT, TestListPage)],
+  ["/kiem-tra/:testId", guard(STUDENT, TestTakingPage)],
+  ["/dau-truong", guard(STUDENT, ArenaPage)],
+  ["/nhiem-vu", guard(STUDENT, MissionsPage)],
+  ["/thanh-tich", guard(STUDENT, AchievementsPage)],
+  ["/xep-hang", guard(STUDENT, LeaderboardPage)],
+  ["/doi-qua", guard(STUDENT, RewardsPage)],
+  ["/thong-ke", guard(STUDENT, StatsPage)],
+  ["/lich-su", guard(STUDENT, HistoryPage)],
+  ["/ban-dong-hanh", guard(STUDENT, AIChatPage)],
+];
+
+// Học sinh, quản lý và admin đều vào được (xem kết quả, hồ sơ, đổi mật khẩu).
+const sharedRoutes = [
+  ["/ket-qua/:attemptId", guard(ANY_USER, ResultPage)],
+  ["/kiem-tra/ket-qua/:attemptId", guard(ANY_USER, TestResultPage)],
+  ["/ho-so", guard(ANY_USER, ProfilePage)],
+  ["/doi-mat-khau", guard(ANY_USER, ChangePasswordPage)],
+];
+
+const adminRoutes = [
+  ["/admin", adminPage(AdminDashboardPage)],
+  ["/admin/lop-mon", adminPage(AdminCatalogPage)],
+  ["/admin/bai-hoc", adminPage(AdminLessonsPage)],
+  ["/admin/bai-hoc/:lessonId/cau-hoi", adminPage(AdminQuestionsPage)],
+  ["/admin/bai-hoc/:lessonId/luyen-tap", adminPage(AdminPracticeSetsPage)],
+  ["/admin/bai-hoc/:lessonId/anh", adminPage(AdminLessonImagesPage)],
+  ["/admin/bai-hoc/:lessonId/on-tap", adminPage(AdminReviewContentPage)],
+  ["/admin/ngan-hang-cau-hoi", adminPage(AdminQuestionBankPage)],
+  ["/admin/kiem-tra", adminPage(AdminTestsPage)],
+  ["/admin/dau-truong", adminPage(AdminArenaPage)],
+  ["/admin/nhiem-vu", adminPage(AdminMissionsPage)],
+  ["/admin/huy-hieu", adminPage(AdminBadgesPage)],
+  ["/admin/doi-diem", adminPage(AdminRewardsPage)],
+  ["/admin/don-doi-qua", adminPage(AdminRedemptionsPage)],
+  ["/admin/tai-khoan", adminPage(AdminAccountsPage)],
+  ["/admin/binh-luan", adminPage(AdminCommentsPage)],
+  ["/admin/tin-tuc", adminPage(AdminNewsPage)],
+  ["/admin/thong-bao", adminPage(AdminBroadcastPage)],
+  ["/admin/bao-cao", adminPage(AdminReportPage)],
+  ["/admin/noi-dung-on-tap", redirect("/admin/bai-hoc")],
+  ["/admin/danh-sach-luyen-tap", redirect("/admin/bai-hoc")],
+];
+
+const AUTH_PATHS = ["/dang-nhap", "/dang-ky", "/quen-mat-khau", "/chon-lop", "/doi-mat-khau"];
 
 export default function App() {
-  const location = useLocation();
-  const isAdminRoute = location.pathname.startsWith("/admin");
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith("/admin");
   const isFocusRoute =
-    /^\/luyen-tap\//.test(location.pathname) ||
-    /^\/bai\/[^/]+\/luyen-tap/.test(location.pathname) ||
-    /^\/kiem-tra\/(?!ket-qua)[^/]+$/.test(location.pathname);
+    /^\/luyen-tap\//.test(pathname) || /^\/bai\/[^/]+\/luyen-tap/.test(pathname) || /^\/kiem-tra\/(?!ket-qua)[^/]+$/.test(pathname);
   const hideChrome = isAdminRoute || isFocusRoute;
-  const isAuthRoute = ["/dang-nhap", "/dang-ky", "/quen-mat-khau", "/chon-lop", "/doi-mat-khau"].includes(location.pathname.replace(/\/$/, ""));
+  const isAuthRoute = AUTH_PATHS.includes(pathname.replace(/\/$/, ""));
   // Trang Bạn đồng hành vừa khít màn hình: không footer, không cuộn trang.
-  const isChatRoute = location.pathname === "/ban-dong-hanh";
+  const isChatRoute = pathname === "/ban-dong-hanh";
 
   return (
     <div className={isChatRoute ? "flex h-dvh flex-col overflow-hidden" : "flex min-h-screen flex-col"}>
@@ -83,319 +159,9 @@ export default function App() {
       {!hideChrome && <SiteHeader />}
       <main className={isChatRoute ? "min-h-0 flex-1" : "min-h-[75vh] flex-1"}>
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/lop/:gradeSlug" element={<GradeDefaultRedirect />} />
-          <Route path="/lop/:gradeSlug/:subjectSlug" element={<LessonListPage />} />
-          <Route path="/dang-nhap" element={<LoginPage />} />
-          <Route path="/dang-ky" element={<RegisterPage />} />
-          <Route path="/quen-mat-khau" element={<ForgotPasswordPage />} />
-          <Route
-            path="/chon-lop"
-            element={
-              <ProtectedRoute allowedRoles={["Student"]}>
-                <SelectGradePage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route path="/bai/:lessonId" element={<LessonContentPage />} />
-          <Route path="/bai/:lessonId/luyen-tap" element={<PlayQuizPage />} />
-          <Route path="/luyen-tap/:practiceSetId" element={<PlayQuizPage />} />
-          <Route
-            path="/ket-qua/:attemptId"
-            element={
-              <ProtectedRoute allowedRoles={["Student", "Manager", "Admin"]}>
-                <ResultPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/on-tap"
-            element={
-              <ProtectedRoute allowedRoles={["Student"]}>
-                <OnTapPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/kiem-tra"
-            element={
-              <ProtectedRoute allowedRoles={["Student"]}>
-                <TestListPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/kiem-tra/:testId"
-            element={
-              <ProtectedRoute allowedRoles={["Student"]}>
-                <TestTakingPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/kiem-tra/ket-qua/:attemptId"
-            element={
-              <ProtectedRoute allowedRoles={["Student", "Manager", "Admin"]}>
-                <TestResultPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/lich-su"
-            element={
-              <ProtectedRoute allowedRoles={["Student"]}>
-                <HistoryPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/ho-so"
-            element={
-              <ProtectedRoute allowedRoles={["Student", "Manager", "Admin"]}>
-                <ProfilePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/doi-mat-khau"
-            element={
-              <ProtectedRoute allowedRoles={["Student", "Manager", "Admin"]}>
-                <ChangePasswordPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/thanh-tich"
-            element={
-              <ProtectedRoute allowedRoles={["Student"]}>
-                <AchievementsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/thong-ke"
-            element={
-              <ProtectedRoute allowedRoles={["Student"]}>
-                <StatsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/xep-hang"
-            element={
-              <ProtectedRoute allowedRoles={["Student"]}>
-                <LeaderboardPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/nhiem-vu"
-            element={
-              <ProtectedRoute allowedRoles={["Student"]}>
-                <MissionsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/on-lai-cau-sai"
-            element={
-              <ProtectedRoute allowedRoles={["Student"]}>
-                <ReviewMistakesPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dau-truong"
-            element={
-              <ProtectedRoute allowedRoles={["Student"]}>
-                <ArenaPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/mua-khoa-hoc" element={<Navigate to="/" replace />} />
-          <Route path="/lien-he" element={<Navigate to="/" replace />} />
-          <Route
-            path="/doi-qua"
-            element={
-              <ProtectedRoute allowedRoles={["Student"]}>
-                <RewardsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/tin-tuc" element={<NewsPage />} />
-          <Route path="/tin-tuc/:id" element={<NewsDetailPage />} />
-          <Route
-            path="/ban-dong-hanh"
-            element={
-              <ProtectedRoute allowedRoles={["Student"]}>
-                <AIChatPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/admin"
-            element={
-              <AdminLayout>
-                <AdminDashboardPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/bai-hoc"
-            element={
-              <AdminLayout>
-                <AdminLessonsPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/bai-hoc/:lessonId/cau-hoi"
-            element={
-              <AdminLayout>
-                <AdminQuestionsPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/bai-hoc/:lessonId/luyen-tap"
-            element={
-              <AdminLayout>
-                <AdminPracticeSetsPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/bai-hoc/:lessonId/anh"
-            element={
-              <AdminLayout>
-                <AdminLessonImagesPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/bai-hoc/:lessonId/on-tap"
-            element={
-              <AdminLayout>
-                <AdminReviewContentPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/noi-dung-on-tap"
-            element={<Navigate to="/admin/bai-hoc" replace />}
-          />
-          <Route
-            path="/admin/ngan-hang-cau-hoi"
-            element={
-              <AdminLayout>
-                <AdminQuestionBankPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/danh-sach-luyen-tap"
-            element={<Navigate to="/admin/bai-hoc" replace />}
-          />
-          <Route
-            path="/admin/kiem-tra"
-            element={
-              <AdminLayout>
-                <AdminTestsPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/tai-khoan"
-            element={
-              <AdminLayout>
-                <AdminAccountsPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/tin-tuc"
-            element={
-              <AdminLayout>
-                <AdminNewsPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/bao-cao"
-            element={
-              <AdminLayout>
-                <AdminReportPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/huy-hieu"
-            element={
-              <AdminLayout>
-                <AdminBadgesPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/nhiem-vu"
-            element={
-              <AdminLayout>
-                <AdminMissionsPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/doi-diem"
-            element={
-              <AdminLayout>
-                <AdminRewardsPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/lop-mon"
-            element={
-              <AdminLayout>
-                <AdminCatalogPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/binh-luan"
-            element={
-              <AdminLayout>
-                <AdminCommentsPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/don-doi-qua"
-            element={
-              <AdminLayout>
-                <AdminRedemptionsPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/thong-bao"
-            element={
-              <AdminLayout>
-                <AdminBroadcastPage />
-              </AdminLayout>
-            }
-          />
-          <Route
-            path="/admin/dau-truong"
-            element={
-              <AdminLayout>
-                <AdminArenaPage />
-              </AdminLayout>
-            }
-          />
-
+          {[...publicRoutes, ...studentRoutes, ...sharedRoutes, ...adminRoutes].map(([path, element]) => (
+            <Route key={path} path={path} element={element} />
+          ))}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

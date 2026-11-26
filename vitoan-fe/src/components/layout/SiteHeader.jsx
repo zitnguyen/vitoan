@@ -27,7 +27,7 @@ import OwlMascot from "../illustrations/OwlMascot.jsx";
 import { cn } from "../../lib/utils";
 import { isStaff } from "../../lib/roles.js";
 import UserAvatar from "../common/UserAvatar.jsx";
-import NotificationBell from "./NotificationBell.jsx";
+import NotificationBell from "../../modules/notifications/NotificationBell.jsx";
 import UserName from "../common/UserName.jsx";
 
 const NAV_LINKS = [{ to: "/", label: "Trang chủ" }, { to: "/#vi-sao", label: "Vì sao chọn ViToan" }];
