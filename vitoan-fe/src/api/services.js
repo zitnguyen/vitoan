@@ -20,8 +20,12 @@ export const gradeService = {
   remove: (id) => axiosClient.delete(`/grades/${id}`),
 };
 
+// Toán luôn đứng trước Tiếng Việt ở mọi nơi (nút chọn môn, thẻ môn học…) cho thống nhất.
+const toanFirst = (a, b) => (a?.slug === "toan" ? -1 : b?.slug === "toan" ? 1 : 0);
+
 export const subjectService = {
-  list: () => axiosClient.get("/subjects"),
+  list: () =>
+    axiosClient.get("/subjects").then((res) => (Array.isArray(res?.data) ? { ...res, data: [...res.data].sort(toanFirst) } : res)),
   create: (payload) => axiosClient.post("/subjects", payload),
   update: (id, payload) => axiosClient.put(`/subjects/${id}`, payload),
   remove: (id) => axiosClient.delete(`/subjects/${id}`),
@@ -185,6 +189,8 @@ export const arenaService = {
   classmates: () => axiosClient.get("/arena/classmates"),
   startRun: (payload) => axiosClient.post("/arena/runs", payload),
   createChallenge: (payload) => axiosClient.post("/arena/challenges", payload),
+  declineChallenge: (id) => axiosClient.post(`/arena/challenges/${id}/decline`),
+  cancelChallenge: (id) => axiosClient.delete(`/arena/challenges/${id}`),
   answer: (runId, payload) => axiosClient.post(`/arena/runs/${runId}/answer`, payload),
   fifty: (runId, question) => axiosClient.post(`/arena/runs/${runId}/fifty`, { question }),
   finish: (runId) => axiosClient.post(`/arena/runs/${runId}/finish`),
@@ -208,6 +214,13 @@ export const adminStatsService = {
   broadcasts: () => axiosClient.get("/admin/broadcasts"),
   sendBroadcast: (payload) => axiosClient.post("/admin/broadcasts", payload),
   arena: () => axiosClient.get("/admin/arena"),
+  arenaConfig: (payload) => axiosClient.put("/admin/arena/config", payload),
+  arenaSettle: () => axiosClient.post("/admin/arena/settle"),
+  arenaPool: (params) => axiosClient.get("/admin/arena/pool", { params }),
+  arenaPoolQuestions: (lesson) => axiosClient.get("/admin/arena/pool/questions", { params: { lesson } }),
+  arenaSample: (params) => axiosClient.get("/admin/arena/pool/sample", { params }),
+  setArenaLessons: (ids, enabled) => axiosClient.put("/admin/arena/pool/lessons", { ids, enabled }),
+  setArenaQuestion: (id, excluded) => axiosClient.put(`/admin/arena/pool/questions/${id}`, { excluded }),
 };
 
 export const commentService = {

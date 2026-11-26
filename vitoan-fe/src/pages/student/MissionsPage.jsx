@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { Target, Gem, Sun, CalendarDays, ArrowRight } from "../../components/ui/icons.jsx";
+import { Target, Sun, CalendarDays, ArrowRight } from "../../components/ui/icons.jsx";
 import { missionService } from "../../api/services";
 import { useAuth } from "../../context/AuthContext.jsx";
 import Spinner from "../../components/ui/Spinner.jsx";
 import Button from "../../components/ui/Button.jsx";
 import { cn } from "../../lib/utils";
-import PageHeader, { HeaderStat } from "../../components/ui/PageHeader.jsx";
+import PageHeader from "../../components/ui/PageHeader.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
 import CheckInCard from "../../components/missions/CheckInCard.jsx";
 
@@ -67,7 +67,7 @@ function MissionCard({ mission, onClaim, claiming, learnTo }) {
           onClick={() => onClaim(mission)}
           className="btn-shine relative flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 py-3 font-black text-white shadow-[0_4px_0_0_#d97706] transition hover:-translate-y-0.5 disabled:opacity-60"
         >
-          <Img3D name="gift" className="h-6 w-6" /> {claiming ? "Đang nhận..." : "Nhận thưởng"}
+          <Img3D name="gift" className="h-6 w-6 text-white" /> {claiming ? "Đang nhận..." : "Nhận thưởng"}
         </button>
       ) : (
         <Button to={learnTo} variant="outline" className="relative justify-center rounded-full py-2.5">
@@ -129,7 +129,6 @@ export default function MissionsPage() {
           tone="violet"
           title="Nhiệm vụ"
           subtitle="Làm nhiệm vụ mỗi ngày, mỗi tuần để nhận điểm thưởng"
-          right={<HeaderStat icon={Gem} value={user?.points ?? 0} label="điểm thưởng" />}
         />
 
         <div className="mt-6">

@@ -37,6 +37,7 @@ import AdminLessonsPage from "./pages/admin/AdminLessonsPage.jsx";
 import AdminQuestionsPage from "./pages/admin/AdminQuestionsPage.jsx";
 import AdminPracticeSetsPage from "./pages/admin/AdminPracticeSetsPage.jsx";
 import AdminReviewContentPage from "./pages/admin/AdminReviewContentPage.jsx";
+import AdminLessonImagesPage from "./pages/admin/AdminLessonImagesPage.jsx";
 import AdminQuestionBankPage from "./pages/admin/AdminQuestionBankPage.jsx";
 import AdminTestsPage from "./pages/admin/AdminTestsPage.jsx";
 import AdminAccountsPage from "./pages/admin/AdminAccountsPage.jsx";
@@ -266,6 +267,14 @@ export default function App() {
             element={
               <AdminLayout>
                 <AdminPracticeSetsPage />
+              </AdminLayout>
+            }
+          />
+          <Route
+            path="/admin/bai-hoc/:lessonId/anh"
+            element={
+              <AdminLayout>
+                <AdminLessonImagesPage />
               </AdminLayout>
             }
           />

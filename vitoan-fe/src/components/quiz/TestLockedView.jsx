@@ -20,7 +20,7 @@ export default function TestLockedView({ lock, message, backTo = "/kiem-tra" }) 
               {/* Trái: tình trạng */}
               <section className="relative overflow-clip rounded-[2rem] bg-gradient-to-br from-amber-100 via-orange-50 to-pink-100 p-7 text-center shadow-elevation-2 lg:self-start">
                 <div aria-hidden className="pointer-events-none absolute -right-10 -top-14 h-48 w-48 rounded-full bg-white/50 blur-2xl" />
-                <Img3D name="lock" className="relative mx-auto h-24 w-24 animate-[float-soft_4s_ease-in-out_infinite]" />
+                <Img3D name="lock" className="relative mx-auto h-24 w-24" />
                 <p className="relative mt-3 text-sm font-black uppercase tracking-wide text-amber-700">{TYPE_LABEL[lock.testType] || "Bài kiểm tra"}</p>
                 <h1 className="relative mt-1 font-display text-3xl font-black text-[#0b2340]">Đề này chưa mở</h1>
                 <p className="relative mt-1 font-semibold text-slate-600">{lock.title}</p>
@@ -37,7 +37,7 @@ export default function TestLockedView({ lock, message, backTo = "/kiem-tra" }) 
                     <div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all" style={{ width: `${pct}%` }} />
                   </div>
                   <p className="mt-3 text-sm font-semibold text-slate-600">
-                    Học xong các bài bên cạnh (đạt từ <b>80%</b> ở bài luyện tập) rồi quay lại làm bài kiểm tra nhé!
+                    Học xong các bài bên cạnh để mở bài kiểm tra.
                   </p>
                 </div>
 

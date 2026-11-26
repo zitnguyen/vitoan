@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Lock, X, MapPin } from "lucide-react";
+import { Check, Lock, X } from "lucide-react";
 import { Gift, Gem, Shirt, Store, History } from "../../components/ui/icons.jsx";
 import { rewardService } from "../../api/services";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -63,7 +63,7 @@ function RewardPreview({ reward, user }) {
   if (reward.type === "title") {
     return (
       <span className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-white px-3 py-1.5 text-sm font-black text-amber-700 shadow-sm ring-1 ring-amber-200">
-        🏅 {reward.value}
+        {reward.value}
       </span>
     );
   }
@@ -126,7 +126,7 @@ function ShopCard({ reward, user, trying, onTry, onRedeem, onEquip, busy }) {
           )}
           {reward.owned ? (
             equipped ? (
-              <span className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-black text-primary">✓ Đang dùng</span>
+              <span className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-black text-primary"> Đang dùng</span>
             ) : (
               <button
                 type="button"
@@ -169,7 +169,6 @@ function ShopCard({ reward, user, trying, onTry, onRedeem, onEquip, busy }) {
 function FittingRoom({ user, trying, onClear, onRedeem, onEquip, busy }) {
   const look = tryOn(user, trying);
   const first = look?.fullName?.split(" ").pop() || look?.username;
-  const cat = trying && CATEGORIES.find((c) => c.type === (trying.type || "other"));
   return (
     <aside className="rounded-[1.75rem] bg-white p-5 shadow-elevation-2 lg:self-start">
       <div className="flex items-center justify-between">
@@ -193,22 +192,17 @@ function FittingRoom({ user, trying, onClear, onRedeem, onEquip, busy }) {
               Đang thử: <b className="text-[#0b2340]">{trying.name}</b>
             </>
           ) : (
-            "Bấm vào một món quà để thử ngay nhé!"
+            "Chọn một món quà để thử"
           )}
         </p>
       </div>
 
       {trying && (
         <div className="mt-4">
-          {cat?.where?.length > 0 && (
-            <p className="text-sm font-semibold text-slate-500">
-              Hiện ở: <b className="text-slate-700">{cat.where.join(" · ")}</b>
-            </p>
-          )}
-          <div className="mt-3">
+          <div>
             {trying.owned ? (
               isEquipped(trying, user) ? (
-                <span className="flex w-full items-center justify-center gap-1.5 rounded-full bg-primary/10 py-2.5 font-black text-primary">✓ Em đang dùng món này</span>
+                <span className="flex w-full items-center justify-center gap-1.5 rounded-full bg-primary/10 py-2.5 font-black text-primary"> Em đang dùng món này</span>
               ) : (
                 <button type="button" disabled={busy} onClick={() => onEquip(trying)} className="w-full rounded-full bg-secondary py-2.5 font-display font-black text-white transition hover:brightness-110 active:scale-[0.98]">
                   Dùng ngay
@@ -235,10 +229,7 @@ function FittingRoom({ user, trying, onClear, onRedeem, onEquip, busy }) {
         </div>
       )}
 
-      {/* Em sẽ hiện ở đâu */}
-      <p className="mt-5 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-slate-400">
-        <MapPin className="h-3.5 w-3.5" /> Bạn bè sẽ thấy em như thế này
-      </p>
+      <p className="mt-5 text-xs font-black uppercase tracking-wider text-slate-400">Xem trước</p>
       <div className="mt-2 space-y-2.5">
         <div className="rounded-2xl bg-slate-50 p-3">
           <p className="text-xs font-black uppercase tracking-wide text-slate-400">Thanh menu</p>
@@ -264,7 +255,7 @@ function FittingRoom({ user, trying, onClear, onRedeem, onEquip, busy }) {
             <UserAvatar user={look} size="h-9 w-9" decoSize="text-xs" />
             <div className="min-w-0 flex-1">
               <UserName user={look} className="text-sm" />
-              <p className="mt-1 w-fit rounded-2xl rounded-tl-sm bg-white px-3 py-1.5 text-sm font-semibold text-slate-600 shadow-sm">Bài này hay quá! 😍</p>
+              <p className="mt-1 w-fit rounded-2xl rounded-tl-sm bg-white px-3 py-1.5 text-sm font-semibold text-slate-600 shadow-sm">Bài này hay quá!</p>
             </div>
           </div>
         </div>
@@ -306,7 +297,7 @@ export default function RewardsPage() {
     try {
       await rewardService.redeem(reward._id);
       await Promise.all([load(), refreshUser()]);
-      toast.success(reward.type === "vip" ? "Em đã là thành viên VIP! 👑" : `Đã đổi "${reward.name}" và dùng luôn! 🎉`);
+      toast.success(reward.type === "vip" ? "Em đã là thành viên VIP!" : `Đã đổi "${reward.name}" và dùng luôn!`);
     } catch (err) {
       toast.error(err.apiMessage || "Không thể đổi quà lúc này");
     } finally {
@@ -358,7 +349,7 @@ export default function RewardsPage() {
           icon={Gift}
           tone="pink"
           title="Đổi quà"
-          subtitle="Dùng điểm thưởng để trang trí avatar, đổi danh hiệu, màu tên — bạn bè sẽ thấy ở bảng xếp hạng và bình luận!"
+          subtitle="Dùng điểm thưởng đổi khung avatar, danh hiệu, màu tên và nhiều quà khác"
           right={<HeaderStat icon={Gem} value={user?.points ?? 0} label="điểm thưởng" />}
         />
 
@@ -405,7 +396,7 @@ export default function RewardsPage() {
                             category === c.type ? "bg-[#0b2340] text-white shadow-lg" : "bg-white text-slate-600 shadow-sm ring-1 ring-slate-200 hover:ring-slate-300"
                           )}
                         >
-                          <Img3D name={c.icon} className="h-6 w-6" />
+                          <Img3D name={c.icon} className="h-6 w-6 text-current" />
                           {c.label}
                           <span className={cn("rounded-full px-1.5 text-xs", category === c.type ? "bg-white/20" : "bg-slate-100 text-slate-400")}>{all.length}</span>
                         </button>
@@ -422,13 +413,11 @@ export default function RewardsPage() {
                     <option value="afford">Đổi được ngay</option>
                   </select>
                 </div>
-                <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-slate-500">
-                  <MapPin className="h-4 w-4 text-primary" />
-                  {CATEGORIES.find((c) => c.type === category)?.where.length
-                    ? `Hiện ở: ${CATEGORIES.find((c) => c.type === category).where.join(" · ")}`
-                    : "Quà đặc biệt"}
-                  {category === "vip" && vipActive && ` — em là VIP đến ${new Date(user.vipUntil).toLocaleDateString("vi-VN")}`}
-                </p>
+                {category === "vip" && vipActive && (
+                  <p className="mt-3 text-sm font-semibold text-slate-500">
+                    VIP đến {new Date(user.vipUntil).toLocaleDateString("vi-VN")}
+                  </p>
+                )}
                 <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 2xl:grid-cols-4">
                   {shopItems.map((reward) => (
                     <ShopCard
@@ -495,7 +484,7 @@ export default function RewardsPage() {
                                 <RewardPreview reward={r} user={user} />
                               </div>
                               <span className="text-sm font-bold text-slate-700">{r.name}</span>
-                              <span className={cn("text-sm font-black", active ? "text-primary" : "text-secondary")}>{active ? "✓ Đang dùng" : "Bấm để dùng"}</span>
+                              <span className={cn("text-sm font-black", active ? "text-primary" : "text-secondary")}>{active ? " Đang dùng" : "Bấm để dùng"}</span>
                             </button>
                           );
                         })}

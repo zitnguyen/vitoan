@@ -3,7 +3,7 @@ import { CheckCircle2, XCircle, Lightbulb, ChevronRight, Send, Eye } from "../ui
 import OwlMascot from "../illustrations/OwlMascot.jsx";
 import { cn } from "../../lib/utils";
 
-const PRAISE = ["Chính xác! Em giỏi quá! 🎉", "Tuyệt vời! Đúng rồi! ⭐", "Giỏi lắm! Em làm đúng rồi! 🌟", "Hoan hô! Chính xác! 👏"];
+const PRAISE = ["Chính xác! Em giỏi quá!", "Tuyệt vời! Đúng rồi!", "Giỏi lắm! Em làm đúng rồi!", "Hoan hô! Chính xác!"];
 
 /**
  * Popup thông báo kết quả sau khi bấm "Kiểm tra": đúng → khen + đi tiếp;
@@ -17,7 +17,7 @@ export default function AnswerFeedbackPopup({ result, correctAnswer, primaryLabe
 
   // Chỉ chạy 1 lần khi mở (trang làm bài re-render mỗi giây vì đồng hồ).
   useEffect(() => {
-    primaryRef.current?.focus();
+    primaryRef.current?.focus({ preventScroll: true });
     function onKey(e) {
       if (e.key === "Escape") closeRef.current();
     }
@@ -44,7 +44,7 @@ export default function AnswerFeedbackPopup({ result, correctAnswer, primaryLabe
           </div>
           <div className="relative min-w-0 text-white">
             <p className="flex items-center gap-1.5 font-display text-h3 leading-tight">
-              {correct ? <CheckCircle2 className="h-7 w-7 shrink-0" /> : <XCircle className="h-7 w-7 shrink-0" />}
+              {correct ? <CheckCircle2 className="h-7 w-7 shrink-0 text-white" /> : <XCircle className="h-7 w-7 shrink-0 text-white" />}
               {correct ? praise : "Chưa đúng rồi!"}
             </p>
             <p className="mt-1 text-body text-white/90">{correct ? "Tiếp tục phát huy nhé!" : "Không sao cả, cùng xem đáp án đúng nhé."}</p>

@@ -5,7 +5,7 @@ const broadcastSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 120 },
     body: { type: String, default: "", trim: true, maxlength: 500 },
-    icon: { type: String, default: "📢" },
+    icon: { type: String, default: "megaphone" },
     link: { type: String, default: "" },
     grade: { type: mongoose.Schema.Types.ObjectId, ref: "Grade" }, // rỗng = tất cả học sinh
     recipients: { type: Number, default: 0 },

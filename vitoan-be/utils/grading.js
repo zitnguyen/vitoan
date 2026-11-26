@@ -1,5 +1,12 @@
+// So khớp câu điền: không phân biệt hoa/thường, khoảng trắng thừa; số thập phân viết "3,5" hay "3.5" đều được
+// (SGK Việt Nam dùng dấu phẩy, nhưng bàn phím số của nhiều máy chỉ có dấu chấm).
 function normalizeText(str) {
-  return String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
+  return String(str || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/(\d)\.(\d)/g, "$1,$2")
+    .replace(/\s*([/×:+\-=])\s*/g, "$1");
 }
 
 function isFillType(type) {

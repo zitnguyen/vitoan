@@ -12,6 +12,8 @@ const lessonSchema = new mongoose.Schema(
     isTrial: { type: Boolean, default: false },
     // Số câu bốc ngẫu nhiên mỗi lượt luyện tập của bài (0 = làm toàn bộ câu hỏi).
     randomQuestionCount: { type: Number, default: 0, min: 0 },
+    // Có lấy câu hỏi của bài này cho Đấu trường không (admin bật/tắt ở Quản trị → Đấu trường → Câu hỏi).
+    arenaEnabled: { type: Boolean, default: true },
     viewCount: { type: Number, default: 0 },
     likedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   },

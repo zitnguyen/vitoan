@@ -7,8 +7,6 @@ import {
   AlertCircle,
   Volume2,
   Clock,
-  Minus,
-  Plus,
   ClipboardCheck,
   PlayCircle,
   HelpCircle,
@@ -24,7 +22,8 @@ import TestLockedView from "../../components/quiz/TestLockedView.jsx";
 import Spinner from "../../components/ui/Spinner.jsx";
 import Button from "../../components/ui/Button.jsx";
 import FillBlankPrompt from "../../components/quiz/FillBlankPrompt.jsx";
-import QuestionImage from "../../components/quiz/QuestionImage.jsx";
+import { ChoiceImage } from "../../components/quiz/QuestionImage.jsx";
+import QuestionStage, { choiceGridClass, hasChoiceImages } from "../../components/quiz/QuestionStage.jsx";
 import { speakQuestionText, stopSpeaking, FILL_TYPES } from "../../lib/speech.js";
 import { cn, shuffleArray } from "../../lib/utils";
 import { useDialog } from "../../context/DialogContext.jsx";
@@ -51,7 +50,15 @@ export default function TestTakingPage() {
   const [test, setTest] = useState(null);
   const [history, setHistory] = useState([]);
   const [started, setStarted] = useState(false);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [started]);
   const [current, setCurrent] = useState(0);
+  // Sang câu khác: khung câu hỏi (cuộn riêng) về đầu, không giữ vị trí cuộn của câu trước.
+  const questionBoxRef = useRef(null);
+  useEffect(() => {
+    if (questionBoxRef.current) questionBoxRef.current.scrollTop = 0;
+  }, [current]);
   const [answers, setAnswers] = useState({});
   // Câu gắn cờ "phân vân": nhớ trong phiên làm bài, lỡ tải lại trang vẫn còn.
   const flagKey = `vitoan_test_flags:${testId}`;
@@ -88,7 +95,6 @@ export default function TestTakingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  const [zoom, setZoom] = useState(100);
   const submittedRef = useRef(false);
 
   useEffect(() => {
@@ -140,7 +146,6 @@ export default function TestTakingPage() {
   }, [blocker.state]);
 
   useEffect(() => () => stopSpeaking(), []);
-  useEffect(() => setZoom(100), [current]);
   // Không tự đọc câu hỏi — em bấm nút loa khi muốn nghe. Chuyển câu khác thì tắt tiếng ngay.
   useEffect(() => stopSpeaking(), [current]);
 
@@ -221,7 +226,6 @@ export default function TestTakingPage() {
         <div className="mt-3 overflow-clip rounded-3xl bg-white shadow-elevation-2">
           <div className="relative overflow-clip p-6 sm:p-8" style={{ background: "linear-gradient(120deg,#fff0bf 0%,#ffe3c4 55%,#ffe0e0 100%)" }}>
             <div aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/50 blur-2xl" />
-            <Img3D name="clipboard" className="absolute right-6 top-1/2 hidden h-24 w-24 -translate-y-1/2 animate-[float-soft_4s_ease-in-out_infinite] sm:block" />
             <p className="relative flex w-fit items-center gap-2 rounded-full bg-white/85 px-3 py-1 text-sm font-black uppercase tracking-wide text-amber-700">
               <ClipboardCheck className="h-4 w-4" /> {TEST_TYPE_LABEL[test.testType] || "Kiểm tra"}
             </p>
@@ -335,11 +339,13 @@ export default function TestTakingPage() {
   }
 
 
+  const choiceImgs = hasChoiceImages(question);
+
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       {/* Tiêu đề bài + thanh tiến độ */}
       <div className="relative z-30 shrink-0 border-b border-slate-200/70 bg-white/95 shadow-[0_6px_20px_-14px_rgba(11,35,64,0.35)] backdrop-blur">
-        <div className="mx-auto flex max-w-6xl xl:max-w-none xl:px-10 2xl:px-16 items-center gap-3 px-4 py-2.5">
+        <div className="mx-auto flex max-w-[92rem] lg:px-8 items-center gap-3 px-4 py-2.5">
           <button
             type="button"
             title="Thoát bài kiểm tra"
@@ -361,7 +367,7 @@ export default function TestTakingPage() {
             <Clock className="h-4 w-4" /> {formatDuration(remaining !== null ? remaining : elapsed)}
           </span>
         </div>
-        <div className="mx-auto flex max-w-6xl xl:max-w-none xl:px-10 2xl:px-16 items-center gap-3 px-4 pb-2.5">
+        <div className="mx-auto flex max-w-[92rem] lg:px-8 items-center gap-3 px-4 pb-2.5">
           <div className="h-2.5 flex-1 overflow-clip rounded-full bg-slate-100">
             <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(answeredCount / total) * 100}%` }} />
           </div>
@@ -371,7 +377,7 @@ export default function TestTakingPage() {
         </div>
       </div>
 
-      <div className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto px-4 py-3 xl:max-w-none xl:px-10 lg:grid-cols-[1fr_270px] lg:grid-rows-[minmax(0,1fr)] lg:overflow-visible 2xl:px-16">
+      <div className="mx-auto grid min-h-0 w-full max-w-[92rem] lg:px-8 flex-1 grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto px-4 py-3 lg:grid-cols-[1fr_270px] lg:grid-rows-[minmax(0,1fr)] lg:overflow-visible">
         {/* ===== Câu hỏi ===== */}
         <div className="flex min-h-0 flex-col">
           <div className="flex min-h-[26rem] flex-1 flex-col overflow-clip rounded-2xl bg-white shadow-elevation-1 lg:min-h-0">
@@ -390,7 +396,7 @@ export default function TestTakingPage() {
               </span>
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 sm:p-5">
+            <div ref={questionBoxRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 sm:p-5">
               {/* Gắn cờ câu phân vân để quay lại xem sau */}
               <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-slate-400">{isFillQuestion ? "Điền đáp án vào ô trống" : isMulti ? "Chọn TẤT CẢ đáp án đúng (có thể nhiều hơn 1)" : "Chọn một đáp án đúng"}</p>
@@ -410,46 +416,27 @@ export default function TestTakingPage() {
                   <kbd className={cn("hidden rounded px-1.5 text-xs font-black sm:inline", flags[question._id] ? "bg-white/25" : "bg-amber-100")}>F</kbd>
                 </button>
               </div>
-              <div className={cn("flex min-h-0 flex-col rounded-xl border border-slate-200 p-4", question.imageUrl && "flex-1")}>
-                {question.imageUrl && (
-                  <div className="mb-2 flex min-h-[5rem] flex-1 flex-col">
-                    <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto rounded-xl bg-slate-50 p-2">
-                      <QuestionImage src={question.imageUrl} zoom={zoom} />
-                    </div>
-                    <div className="mt-1.5 flex shrink-0 items-center justify-center gap-2">
+              <QuestionStage
+                imageUrl={question.imageUrl}
+                hasChoiceImages={choiceImgs}
+                prompt={
+                  <>
+                    {!isFillQuestion && <p className="whitespace-pre-line text-2xl font-semibold leading-snug text-slate-800 sm:text-3xl">{question.text}</p>}
+                    {isFillQuestion && <FillBlankPrompt text={question.text} value={selected || ""} onChange={setAnswer} />}
+                    {(question.type === "listen_choice" || question.type === "listen_fill") && (
                       <button
                         type="button"
-                        onClick={() => setZoom((z) => Math.max(50, z - 25))}
-                        className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:text-primary"
+                        onClick={() => speakQuestionText(question.audioText || question.text)}
+                        className="mt-3 flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-bold text-primary hover:bg-primary/20"
                       >
-                        <Minus className="h-3.5 w-3.5" />
+                        <Volume2 className="h-4 w-4" /> Nghe lại câu hỏi
                       </button>
-                      <span className="w-12 text-center text-caption font-semibold text-slate-500">{zoom}%</span>
-                      <button
-                        type="button"
-                        onClick={() => setZoom((z) => Math.min(200, z + 25))}
-                        className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:text-primary"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-                {!isFillQuestion && <p className="shrink-0 whitespace-pre-line text-xl font-semibold leading-snug text-slate-800 sm:text-2xl">{question.text}</p>}
-                {isFillQuestion && <FillBlankPrompt text={question.text} value={selected || ""} onChange={setAnswer} />}
-                {(question.type === "listen_choice" || question.type === "listen_fill") && (
-                  <button
-                    type="button"
-                    onClick={() => speakQuestionText(question.audioText || question.text)}
-                    className="mt-3 flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-bold text-primary hover:bg-primary/20"
-                  >
-                    <Volume2 className="h-4 w-4" /> Nghe lại câu hỏi
-                  </button>
-                )}
-              </div>
-
-              {!isFillQuestion && (
-                <div className="mt-3 grid shrink-0 grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    )}
+                  </>
+                }
+                choices={
+                  isFillQuestion ? null : (
+                    <div className={choiceGridClass(choiceImgs, question.choices.length)}>
                   {question.choices.map((choice, idx) => {
                     const active = isPicked(idx);
                     const tf = question.type === "true_false";
@@ -461,12 +448,13 @@ export default function TestTakingPage() {
                         onClick={() => pickChoice(idx)}
                         className={cn(
                           "flex items-stretch overflow-clip rounded-2xl text-left text-xl font-bold text-slate-700 ring-2 ring-slate-200 shadow-[0_4px_0_0_#e2e8f0] transition",
+                          choiceImgs && "h-full min-h-0",
                           active ? "-translate-y-0.5 bg-sky-50 text-sky-700 ring-sky-400 shadow-[0_4px_0_0_#7dd3fc]" : "bg-white hover:-translate-y-0.5 hover:ring-sky-300"
                         )}
                       >
                         <span
                           className={cn(
-                            "flex w-16 shrink-0 items-center justify-center",
+                            "flex shrink-0 items-center justify-center", choiceImgs ? "w-12" : "w-16",
                             active ? "bg-primary text-white" : "bg-slate-100 text-slate-400"
                           )}
                         >
@@ -484,15 +472,17 @@ export default function TestTakingPage() {
                             </span>
                           )}
                         </span>
-                        <span className="flex flex-1 flex-col items-start gap-1.5 px-4 py-2">
-                          {question.choiceImages?.[idx] && <img src={question.choiceImages[idx]} alt="" className="max-h-28 w-auto max-w-full rounded-xl object-contain" />}
+                        <span className={cn("flex min-w-0 flex-1 flex-col gap-1.5 px-4 py-2", choiceImgs ? "items-center text-center" : "items-start")}>
+                          {question.choiceImages?.[idx] && <ChoiceImage src={question.choiceImages[idx]} />}
                           {choice}
                         </span>
                       </button>
                     );
                   })}
-                </div>
-              )}
+                    </div>
+                  )
+                }
+              />
             </div>
           </div>
 
@@ -524,7 +514,7 @@ export default function TestTakingPage() {
                 lowTime ? "animate-pulse bg-red-500" : "bg-primary"
               )}
             >
-              <Clock className="h-6 w-6" /> {formatDuration(remaining !== null ? remaining : elapsed)}
+              <Clock className="h-6 w-6 text-white" /> {formatDuration(remaining !== null ? remaining : elapsed)}
             </div>
             <p className="mt-1 text-center text-xs font-semibold text-slate-400">
               {remaining !== null ? "Thời gian còn lại" : "Thời gian đã làm"}
@@ -577,7 +567,7 @@ export default function TestTakingPage() {
               <Flag className={cn("h-5 w-5", flaggedIdx.length > 0 ? "fill-amber-400 text-amber-500" : "text-slate-400")} /> Câu phân vân ({flaggedIdx.length})
             </p>
             {flaggedIdx.length === 0 ? (
-              <p className="mt-1.5 text-sm font-semibold text-slate-400">Gặp câu chưa chắc? Bấm “Gắn cờ” (hoặc phím F) để quay lại xem sau.</p>
+              <p className="mt-1.5 text-sm font-semibold text-slate-400">Chưa có câu nào.</p>
             ) : (
               <>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -608,11 +598,12 @@ export default function TestTakingPage() {
             <p className="mt-1 text-sm text-slate-500">
               Đã làm {answeredCount}/{total} câu · thời gian {formatDuration(elapsed)}
             </p>
-            <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-              <Clock className="h-3.5 w-3.5" />
-              Đồng hồ vẫn đang chạy
-              {remaining !== null ? ` — còn ${formatDuration(remaining)}` : ""} cho tới khi em bấm “Nộp bài”.
-            </p>
+            {remaining !== null && (
+              <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                <Clock className="h-3.5 w-3.5" />
+                Còn {formatDuration(remaining)}
+              </p>
+            )}
             {flaggedIdx.length > 0 && (
               <p className="mt-2 flex items-start gap-1.5 text-sm text-amber-700">
                 <Flag className="mt-0.5 h-4 w-4 shrink-0 fill-amber-400" />

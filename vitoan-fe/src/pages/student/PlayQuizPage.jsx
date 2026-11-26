@@ -9,8 +9,6 @@ import {
   Clock,
   Star,
   Sparkles,
-  Minus,
-  Plus,
   ThumbsUp,
   ThumbsDown,
   Ear,
@@ -29,7 +27,8 @@ import Spinner from "../../components/ui/Spinner.jsx";
 import Button from "../../components/ui/Button.jsx";
 import QuizResultView from "../../components/quiz/QuizResultView.jsx";
 import FillBlankPrompt from "../../components/quiz/FillBlankPrompt.jsx";
-import QuestionImage from "../../components/quiz/QuestionImage.jsx";
+import { ChoiceImage } from "../../components/quiz/QuestionImage.jsx";
+import QuestionStage, { choiceGridClass, hasChoiceImages } from "../../components/quiz/QuestionStage.jsx";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
 import AnswerFeedbackPopup from "../../components/quiz/AnswerFeedbackPopup.jsx";
 import { speak, speakQuestionText, stopSpeaking, FILL_TYPES } from "../../lib/speech.js";
@@ -69,6 +68,11 @@ export default function PlayQuizPage() {
   const [questions, setQuestions] = useState([]);
   const [resumed, setResumed] = useState(false);
   const [current, setCurrent] = useState(0);
+  // Sang câu khác: khung câu hỏi (cuộn riêng) về đầu, không giữ vị trí cuộn của câu trước.
+  const questionBoxRef = useRef(null);
+  useEffect(() => {
+    if (questionBoxRef.current) questionBoxRef.current.scrollTop = 0;
+  }, [current]);
   const [answers, setAnswers] = useState({});
   const [checked, setChecked] = useState({});
   const [checking, setChecking] = useState(false);
@@ -80,7 +84,6 @@ export default function PlayQuizPage() {
   const [submitting, setSubmitting] = useState(false);
   const [guestResult, setGuestResult] = useState(null);
   const [elapsed, setElapsed] = useState(0);
-  const [zoom, setZoom] = useState(100);
   const elapsedRef = useRef(0);
 
   useEffect(() => {
@@ -223,7 +226,6 @@ export default function PlayQuizPage() {
   }
 
   useEffect(() => () => stopSpeaking(), []);
-  useEffect(() => setZoom(100), [current]);
   useEffect(() => setHintError(""), [current]);
   // Không tự đọc câu hỏi — em bấm nút loa khi muốn nghe. Chuyển câu khác thì tắt tiếng ngay.
   useEffect(() => stopSpeaking(), [current]);
@@ -390,11 +392,13 @@ export default function PlayQuizPage() {
     }
   }
 
+  const choiceImgs = hasChoiceImages(question);
+
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       {/* Top bar: lùi 1 cấp về bài học, tên môn · lớp, điểm tích luỹ, thời gian */}
       <div className="relative z-30 shrink-0 bg-gradient-to-r from-sky-400 via-blue-500 to-violet-500 px-4 py-2.5 shadow-[0_8px_24px_-12px_rgba(59,130,246,0.7)]">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 sm:px-2 xl:max-w-none xl:px-6 2xl:px-12">
+        <div className="mx-auto flex max-w-[92rem] lg:px-8 items-center gap-3 sm:px-2">
           <Link
             to={meta?.lessonId ? `/bai/${meta.lessonId}` : "/"}
             title="Quay lại bài học"
@@ -420,7 +424,7 @@ export default function PlayQuizPage() {
         </div>
       </div>
 
-      <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 pb-2 pt-3 sm:px-6 xl:max-w-none xl:px-10 2xl:px-16">
+      <div className="mx-auto flex min-h-0 w-full max-w-[92rem] lg:px-8 flex-1 flex-col px-4 pb-2 pt-3 sm:px-6">
         {/* Lộ trình làm bài: bấm để xem lại / nhảy tới câu */}
         <div className="mb-3 flex shrink-0 items-center gap-2 rounded-2xl bg-white p-2 shadow-elevation-1">
           <div className="flex flex-1 flex-wrap gap-1.5">
@@ -456,32 +460,31 @@ export default function PlayQuizPage() {
           </div>
         </div>
 
-        {isStudent && record && (
-          <div className="mb-3 flex shrink-0 items-start gap-2 rounded-2xl bg-amber-50 px-4 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
-            <Gem className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-            <p>
-              {record.attempts > 0 ? (
-                <>
-                  Kỷ lục của em ở bài này: <b>{record.best} câu đúng</b>. Mỗi câu đúng <b>vượt kỷ lục</b> được +{POINTS_PER_CORRECT} 💎
-                  {!record.hadPerfect && <>, đúng hết thêm +{PERFECT_BONUS} 💎</>}. Điểm được cộng khi em bấm “Hoàn thành”.
-                </>
-              ) : (
-                <>
-                  Lần đầu làm bài này: mỗi câu đúng +{POINTS_PER_CORRECT} 💎, đúng hết thêm +{PERFECT_BONUS} 💎. Điểm được cộng khi em bấm “Hoàn thành”.
-                </>
-              )}
-            </p>
-          </div>
-        )}
-
-        {resumed && (
-          <div className="mb-3 flex shrink-0 flex-wrap items-center gap-2 rounded-2xl bg-amber-50 px-4 py-2 text-sm text-amber-800 ring-1 ring-amber-200">
-            <span className="flex-1">
-              Em đang làm tiếp lộ trình dở: đã xong {checkedCount}/{questions.length} câu, tích luỹ {runningPoints} điểm.
-            </span>
-            <button type="button" onClick={restart} className="flex items-center gap-1 font-bold hover:underline">
-              <RotateCcw className="h-4 w-4" /> Làm lại từ đầu
-            </button>
+        {/* Một dòng gọn: điểm thưởng của lượt + làm dở (gộp lại để dành chỗ cho câu hỏi) */}
+        {((isStudent && record) || resumed) && (
+          <div className="mb-2 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-amber-50 px-3 py-1.5 text-sm text-amber-900 ring-1 ring-amber-200">
+            {isStudent && record && (
+              <span className="flex min-w-0 items-center gap-1.5">
+                <Gem className="h-4 w-4 shrink-0 text-amber-500" />
+                {record.attempts > 0 ? (
+                  <span>
+                    Kỷ lục <b>{record.best} câu</b> · vượt kỷ lục +{POINTS_PER_CORRECT}/câu{!record.hadPerfect && <> · đúng hết +{PERFECT_BONUS}</>}
+                  </span>
+                ) : (
+                  <span>
+                    Mỗi câu đúng +{POINTS_PER_CORRECT} điểm · đúng hết +{PERFECT_BONUS}
+                  </span>
+                )}
+              </span>
+            )}
+            {resumed && (
+              <span className="flex items-center gap-2 sm:ml-auto">
+                Đang làm dở {checkedCount}/{questions.length} câu
+                <button type="button" onClick={restart} className="flex items-center gap-1 font-bold hover:underline">
+                  <RotateCcw className="h-4 w-4" /> Làm lại từ đầu
+                </button>
+              </span>
+            )}
           </div>
         )}
 
@@ -495,8 +498,11 @@ export default function PlayQuizPage() {
             className="absolute -right-3 -top-5 flex h-14 w-14 items-center justify-center rounded-full bg-violet-100 shadow-elevation-2 ring-4 ring-white transition hover:bg-violet-200 disabled:opacity-70 sm:-right-5"
           >
             <OwlMascot className="h-12 w-12" animated shake={hintLoading} />
+            <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-violet-500 px-2 py-0.5 text-[11px] font-black leading-none text-white shadow">
+              Gợi ý
+            </span>
           </button>
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-3xl bg-white p-4 shadow-elevation-2 sm:p-6">
+          <div ref={questionBoxRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-3xl bg-white p-4 shadow-elevation-2 sm:p-6">
 
           <div className="flex items-center justify-between pr-12">
             <span className="flex items-center gap-2">
@@ -522,48 +528,29 @@ export default function PlayQuizPage() {
             </div>
           )}
 
-          {question.imageUrl && (
-            <div className="mt-3 flex min-h-[5rem] flex-1 flex-col">
-              <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto rounded-xl bg-slate-50 p-2">
-                <QuestionImage src={question.imageUrl} zoom={zoom} />
-              </div>
-              <div className="mt-1.5 flex shrink-0 items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setZoom((z) => Math.max(50, z - 25))}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:border-primary/40 hover:text-primary"
-                >
-                  <Minus className="h-3.5 w-3.5" />
-                </button>
-                <span className="w-12 text-center text-caption font-semibold text-slate-500">{zoom}%</span>
-                <button
-                  type="button"
-                  onClick={() => setZoom((z) => Math.min(200, z + 25))}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:border-primary/40 hover:text-primary"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {!isFillQuestion && <p className="mt-3 shrink-0 whitespace-pre-line text-xl font-semibold leading-snug text-slate-800 sm:text-2xl">{question.text}</p>}
-          {isMulti && <p className="mt-2 inline-block rounded-full bg-violet-100 px-3 py-1 text-sm font-bold text-violet-700">Chọn tất cả đáp án đúng (có thể nhiều hơn 1)</p>}
-
-          {(question.type === "listen_choice" || question.type === "listen_fill") && (
-            <button
-              type="button"
-              onClick={() => speakQuestionText(question.audioText || question.text)}
-              className="mt-3 flex items-center gap-2 rounded-full bg-secondary/10 px-4 py-2 text-sm font-bold text-secondary hover:bg-secondary/20"
-            >
-              <Ear className="h-4 w-4" /> Nghe lại câu hỏi
-            </button>
-          )}
-
-          {isFillQuestion ? (
-            <FillBlankPrompt text={question.text} value={selected || ""} onChange={setTextAnswer} disabled={isLocked} />
-          ) : question.type === "true_false" ? (
-            <div className="mt-3 grid shrink-0 grid-cols-2 gap-2.5">
+          <QuestionStage
+            className="mt-3"
+            imageUrl={question.imageUrl}
+            hasChoiceImages={choiceImgs}
+            prompt={
+              <>
+                {!isFillQuestion && <p className="whitespace-pre-line text-2xl font-semibold leading-snug text-slate-800 sm:text-3xl">{question.text}</p>}
+                {isMulti && <p className="mt-2 inline-block rounded-full bg-violet-100 px-3 py-1 text-sm font-bold text-violet-700">Chọn tất cả đáp án đúng (có thể nhiều hơn 1)</p>}
+                {(question.type === "listen_choice" || question.type === "listen_fill") && (
+                  <button
+                    type="button"
+                    onClick={() => speakQuestionText(question.audioText || question.text)}
+                    className="mt-3 flex items-center gap-2 rounded-full bg-secondary/10 px-4 py-2 text-sm font-bold text-secondary hover:bg-secondary/20"
+                  >
+                    <Ear className="h-4 w-4" /> Nghe lại câu hỏi
+                  </button>
+                )}
+                {isFillQuestion && <FillBlankPrompt text={question.text} value={selected || ""} onChange={setTextAnswer} disabled={isLocked} />}
+              </>
+            }
+            choices={
+              isFillQuestion ? null : question.type === "true_false" ? (
+            <div className="grid grid-cols-2 gap-3">
               {question.choices.map((choice, idx) => {
                 const isTrueOption = /^đúng$/i.test(choice.trim());
                 const isCorrectChoice = isLocked && idx === currentResult.correctIndex;
@@ -592,19 +579,20 @@ export default function PlayQuizPage() {
                 );
               })}
             </div>
-          ) : (
-            <div className="mt-3 grid shrink-0 grid-cols-2 gap-2.5">
+              ) : (
+            <div className={choiceGridClass(choiceImgs, question.choices.length)}>
               {question.choices.map((choice, idx) => {
                 const isCorrectChoice = isLocked && (isMulti ? (currentResult.correctIndexes || []).includes(idx) : idx === currentResult.correctIndex);
                 const isWrongPick = isLocked && isPicked(idx) && !isCorrectChoice;
                 return (
-                  <div key={idx} className="relative">
+                  <div key={idx} className={cn("relative", choiceImgs && "min-h-0")}>
                     <button
                       type="button"
                       disabled={isLocked}
                       onClick={() => selectChoice(idx)}
                       className={cn(
-                        "flex min-h-[3rem] w-full flex-col items-center justify-center gap-1 rounded-2xl px-12 py-1.5 text-center text-lg font-bold ring-2 transition",
+                        "flex min-h-[3.5rem] w-full flex-col items-center justify-center gap-1 rounded-2xl px-12 py-2 text-center text-xl font-bold ring-2 transition",
+                        choiceImgs && "h-full px-3 pb-2 pt-11",
                         isCorrectChoice && "border-primary bg-primary/10 text-primary",
                         isWrongPick && "border-red-400 bg-red-50 text-red-600",
                         !isLocked &&
@@ -631,7 +619,7 @@ export default function PlayQuizPage() {
                           )}
                         </span>
                       )}
-                      {question.choiceImages?.[idx] && <img src={question.choiceImages[idx]} alt="" className="mb-1 max-h-28 w-auto max-w-full rounded-xl object-contain" />}
+                      {question.choiceImages?.[idx] && <ChoiceImage src={question.choiceImages[idx]} />}
                       {choice}
                     </button>
                     {!isLocked && (
@@ -648,7 +636,9 @@ export default function PlayQuizPage() {
                 );
               })}
             </div>
-          )}
+              )
+            }
+          />
           </div>
         </div>
 
@@ -662,7 +652,7 @@ export default function PlayQuizPage() {
           >
             <OwlMascot className="h-10 w-10 shrink-0" animated={false} covering={!currentResult.correct} />
             <p className={cn("flex-1 font-display font-bold", currentResult.correct ? "text-emerald-700" : "text-rose-600")}>
-              {currentResult.correct ? "Em đã trả lời đúng câu này! 🎉" : "Câu này em trả lời chưa đúng."}
+              {currentResult.correct ? "Em đã trả lời đúng câu này!" : "Câu này em trả lời chưa đúng."}
             </p>
             {!currentResult.correct && (
               <button
@@ -690,7 +680,7 @@ export default function PlayQuizPage() {
               allChecked
                 ? submitting
                   ? "Đang nộp bài..."
-                  : `Hoàn thành & nhận ${runningPoints} 💎`
+                  : `Hoàn thành & nhận ${runningPoints} điểm`
                 : nextUnchecked !== -1
                 ? "Câu tiếp theo"
                 : "Làm câu còn lại"
@@ -706,7 +696,7 @@ export default function PlayQuizPage() {
           <div className="mt-3 shrink-0">
             {allChecked ? (
               <Button onClick={handleSubmit} disabled={submitting} className="rounded-full px-8">
-                <Send className="h-4 w-4" /> {submitting ? "Đang nộp bài..." : `Hoàn thành & nhận ${runningPoints} 💎`}
+                <Send className="h-4 w-4" /> {submitting ? "Đang nộp bài..." : `Hoàn thành & nhận ${runningPoints} điểm`}
               </Button>
             ) : (
               <Button onClick={() => goTo(nextUnchecked !== -1 ? nextUnchecked : firstUnchecked)} className="rounded-full px-8">
@@ -720,7 +710,7 @@ export default function PlayQuizPage() {
 
         {/* Điều hướng: Câu trước · Kiểm tra (giữa) · Câu sau — thanh cố định cuối khung; trang vừa khít màn hình nên không cần cuộn */}
         <div className="z-30 shrink-0 border-t border-slate-200/70 bg-white/90 backdrop-blur">
-          <div className="mx-auto grid max-w-6xl grid-cols-3 items-center gap-3 px-4 py-2.5 sm:px-6 xl:max-w-none xl:px-10 2xl:px-16">
+          <div className="mx-auto grid max-w-[92rem] lg:px-8 grid-cols-3 items-center gap-3 px-4 py-2.5 sm:px-6">
           <div>
             <Button variant="outline" disabled={current === 0} onClick={() => goTo(current - 1)} className="rounded-full px-5">
               <ChevronLeft className="h-4 w-4" /> Câu trước

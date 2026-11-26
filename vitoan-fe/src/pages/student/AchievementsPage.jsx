@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Trophy, Award, Medal } from "../../components/ui/icons.jsx";
+import { Trophy, Award } from "../../components/ui/icons.jsx";
 import { badgeService } from "../../api/services";
 import Spinner from "../../components/ui/Spinner.jsx";
 import { cn } from "../../lib/utils";
-import PageHeader, { HeaderStat } from "../../components/ui/PageHeader.jsx";
+import PageHeader from "../../components/ui/PageHeader.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
 
 // Hình 3D & màu huy chương theo loại điều kiện
@@ -51,7 +51,7 @@ function BadgeCard({ badge, earnedAt, progressValue }) {
       <p className="relative mt-1 text-sm font-semibold text-slate-500">{badge.description || CONDITION_LABEL[badge.conditionType]?.(badge.conditionValue)}</p>
 
       {earned ? (
-        <p className="relative mt-auto pt-3 text-sm font-black text-amber-600">🎉 Đạt ngày {new Date(earnedAt).toLocaleDateString("vi-VN")}</p>
+        <p className="relative mt-auto pt-3 text-sm font-black text-amber-600"> Đạt ngày {new Date(earnedAt).toLocaleDateString("vi-VN")}</p>
       ) : (
         <div className="relative mt-auto w-full pt-4">
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
@@ -104,8 +104,7 @@ export default function AchievementsPage() {
           icon={Trophy}
           tone="amber"
           title="Thành tích"
-          subtitle="Hoàn thành bài học để mở khoá huy hiệu mới"
-          right={<HeaderStat icon={Medal} value={`${earnedCount}/${badges.length}`} label="huy hiệu đã đạt" />}
+          subtitle="Học bài, luyện tập và học đều mỗi ngày để mở khoá huy hiệu mới"
         />
 
         {badges.length === 0 ? (

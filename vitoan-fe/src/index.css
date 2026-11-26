@@ -16,6 +16,26 @@ html {
   scrollbar-width: thin;
   scrollbar-color: #c7cdf5 transparent;
 }
+/* Giao diện to dần theo màn hình: mọi cỡ chữ, nút, thẻ dùng rem nên phóng theo cỡ chữ gốc.
+   Màn hình rộng → chữ và hình lớn hơn cho các bé dễ nhìn, nội dung lấp gần kín bề ngang. */
+html {
+  font-size: 16px;
+}
+@media (min-width: 1600px) {
+  html {
+    font-size: 17px;
+  }
+}
+@media (min-width: 1800px) {
+  html {
+    font-size: 18px;
+  }
+}
+@media (min-width: 2200px) {
+  html {
+    font-size: 20px;
+  }
+}
 html {
   overflow-x: clip;
   /* Luôn chừa chỗ cho thanh cuộn: trang ngắn/dài đều không bị dịch ngang khi chuyển trang. */
@@ -57,7 +77,7 @@ body {
    lề đều, không để khoảng trống thừa trên/dưới. */
 @layer components {
   .page {
-    @apply mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 xl:max-w-none xl:px-10 2xl:px-16;
+    @apply mx-auto w-full max-w-[92rem] lg:px-8 px-4 py-5 sm:px-6;
   }
   .page-title {
     @apply font-display text-h2 text-slate-800;

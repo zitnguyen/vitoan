@@ -102,7 +102,6 @@ export default function CustomQuestionPanel({ customs, onAdd, onUpdate, onRemove
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-display font-bold text-slate-800">Câu hỏi riêng của đề ({customs.length})</p>
-          <p className="text-caption text-slate-500">Tự soạn câu hỏi mới cho đề này — không cần thuộc chương hay bài học nào.</p>
         </div>
         {!draft && (
           <Button type="button" onClick={() => { setError(""); setDraft({ ...EMPTY }); }} className="bg-violet-600 hover:bg-violet-700">

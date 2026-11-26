@@ -12,7 +12,7 @@ function StepRow({ Icon, title, done, percent, detail, sub, action }) {
           done ? "bg-green-500 text-white" : percent > 0 ? "bg-amber-100 text-amber-600" : "bg-white text-slate-400 ring-1 ring-slate-200"
         )}
       >
-        {done ? <CheckCircle2 className="h-6 w-6" /> : <Icon className="h-6 w-6" />}
+        {done ? <CheckCircle2 className="h-6 w-6 text-white" /> : <Icon className="h-6 w-6 text-current" />}
       </span>
       <div className="min-w-0 flex-1">
         <p className="font-bold text-slate-800">{title}</p>
@@ -53,12 +53,22 @@ export default function LearningProgress({ learning, practiceTo, onGoTheory, onG
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-display text-h3 text-slate-800">
-            {completed ? "Em đã học xong bài này! 🎉" : percent > 0 ? `Em đã học được ${percent}% bài này` : "Bắt đầu học bài này nhé!"}
+            {completed
+              ? percent >= 100
+                ? "Em đã học xong bài này!"
+                : "Em đã qua bài này!"
+              : percent > 0
+              ? `Em đã học được ${percent}% bài này`
+              : "Bắt đầu học bài này nhé!"}
           </p>
           <p className="text-slate-500">
             {completed
-              ? "Có thể xem lại video hoặc luyện tập thêm để nhớ lâu hơn."
-              : `Xem video, đọc kiến thức cần nhớ rồi luyện tập đạt từ ${passPercent}% để hoàn thành bài.`}
+              ? percent >= 100
+                ? "Có thể xem lại video hoặc luyện tập thêm để nhớ lâu hơn."
+                : "Xem hết video và đọc kiến thức cần nhớ để đạt 100% nhé."
+              : passPercent > 0
+              ? `Xem video, đọc kiến thức cần nhớ rồi luyện tập đạt từ ${passPercent}% để hoàn thành bài.`
+              : "Xem video, đọc kiến thức cần nhớ rồi làm hết bài luyện tập để hoàn thành bài."}
           </p>
         </div>
       </div>

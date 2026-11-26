@@ -4,6 +4,8 @@
 //   esms     — cần ESMS_API_KEY, ESMS_SECRET_KEY (+ ESMS_SMS_TYPE, ESMS_BRANDNAME, ESMS_SANDBOX=1 để test không gửi thật)
 //   twilio   — cần TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN và TWILIO_FROM (số gửi) hoặc TWILIO_MESSAGING_SERVICE_SID.
 //              Gửi được số quốc tế; tài khoản dùng thử chỉ gửi tới số đã xác thực trên Twilio.
+//   vonage   — cần VONAGE_API_KEY, VONAGE_API_SECRET (+ tuỳ chọn VONAGE_FROM, mặc định "ViToan").
+//              Gửi được số quốc tế, không cần mua số; tài khoản dùng thử chỉ gửi tới số đã thêm làm Test number.
 // Nội dung tin nhắn viết không dấu để không bị đổi sang tin Unicode (tốn gấp nhiều lần).
 
 const { toE164 } = require("../utils/phone");
@@ -22,8 +24,9 @@ function getProvider() {
   ) {
     return "twilio";
   }
+  if (provider === "vonage" && process.env.VONAGE_API_KEY && process.env.VONAGE_API_SECRET) return "vonage";
   if (provider !== "console") {
-    console.warn(`[smsService] SMS_PROVIDER="${provider}" không hợp lệ hoặc thiếu khóa API (chỉ nhận console | speedsms | esms | twilio) — dùng chế độ console`);
+    console.warn(`[smsService] SMS_PROVIDER="${provider}" không hợp lệ hoặc thiếu khóa API (chỉ nhận console | speedsms | esms | twilio | vonage) — dùng chế độ console`);
   }
   return "console";
 }
@@ -45,6 +48,21 @@ async function sendViaTwilio(to, text) {
   const data = await res.json().catch(() => ({}));
   if (res.status === 201 || res.status === 200) return { sent: true };
   return { sent: false, error: `${data.message || "twilio_failed"}${data.code ? ` (code ${data.code})` : ""}` };
+}
+
+// Vonage SMS API: số nhận dạng E.164 bỏ dấu "+"; status "0" là gửi thành công.
+async function sendViaVonage(to, text) {
+  const from = String(process.env.VONAGE_FROM || "ViToan").trim();
+  const data = await postJson("https://rest.nexmo.com/sms/json", {
+    api_key: process.env.VONAGE_API_KEY,
+    api_secret: process.env.VONAGE_API_SECRET,
+    from,
+    to: toE164(to).replace(/^\+/, ""),
+    text,
+  });
+  const msg = Array.isArray(data.messages) ? data.messages[0] : null;
+  if (msg && String(msg.status) === "0") return { sent: true };
+  return { sent: false, error: msg ? `${msg["error-text"] || "vonage_failed"} (status ${msg.status})` : data.raw || "vonage_failed" };
 }
 
 // SpeedSMS chỉ cho gửi nội dung khớp mẫu đã đăng ký của hệ thống, nên dùng đúng mẫu
@@ -110,7 +128,7 @@ async function sendSms({ to, text }) {
     return { provider, sent: true };
   }
   try {
-    const senders = { speedsms: sendViaSpeedSms, esms: sendViaEsms, twilio: sendViaTwilio };
+    const senders = { speedsms: sendViaSpeedSms, esms: sendViaEsms, twilio: sendViaTwilio, vonage: sendViaVonage };
     const result = await senders[provider](to, text);
     if (!result.sent) console.error(`[smsService] ${provider} gửi thất bại:`, result.error);
     return { provider, ...result };

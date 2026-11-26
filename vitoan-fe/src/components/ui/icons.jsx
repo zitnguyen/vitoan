@@ -1,24 +1,24 @@
 /* eslint-disable react-refresh/only-export-components */
-// Bộ icon của ViToan — thay cho icon nét mảnh của lucide-react ở các trang học sinh.
-// • Icon MANG Ý NGHĨA (sách, cúp, quà, lửa, mục tiêu…) → hình 3D Fluent Emoji (xem lib/icons3d.jsx),
-//   giữ nguyên tên như lucide nên chỉ cần đổi dòng import: from "…/components/ui/icons.jsx".
-// • Icon ĐIỀU KHIỂN (×, mũi tên, tìm kiếm, mắt, thùng rác, +…) vẫn là lucide — đúng chuẩn giao diện, dễ bấm.
-import { icon3d } from "../../lib/icons3d.jsx";
+// Bộ icon của ViToan.
+// • Icon MANG Ý NGHĨA (sách, cúp, quà, lửa, mục tiêu…) → Phosphor 2 tông có màu (xem lib/icons3d.jsx),
+//   giữ nguyên tên như lucide nên chỉ cần import từ "…/components/ui/icons.jsx".
+// • Icon ĐIỀU KHIỂN (×, mũi tên, tìm kiếm, mắt, thùng rác, +…) vẫn là lucide nét mảnh.
+import { Img3D } from "../../lib/icons3d.jsx";
 
 export * from "lucide-react";
 
-// Icon 3D nhận cùng props với lucide (className, style…); bỏ qua strokeWidth/fill.
-// Lớp "fill-white/…" (sao rỗng ở trang kết quả) → hiện mờ xám để vẫn phân biệt được trạng thái.
+// Nhận cùng props với lucide (className, style…); bỏ qua strokeWidth/fill.
+// Lớp "fill-white/…" (sao rỗng ở trang kết quả) → hiện mờ để vẫn phân biệt được trạng thái.
 function make3D(key, displayName) {
   function Icon3D({ className = "", style, title, "aria-label": ariaLabel }) {
-    const dim = /\bfill-white\/|\btext-white\/\d/.test(className);
+    const dim = /\bfill-white\//.test(className);
+    // Icon nhỏ (≤ h-5) nằm trong chữ/nút → theo màu chữ như icon thường; icon lớn → màu riêng của icon.
+    const inline = /(^|\s)h-(3|3\.5|4|4\.5|5)(\s|$)/.test(className);
     return (
-      <img
-        src={icon3d(key)}
+      <Img3D
+        name={key}
         alt={ariaLabel || title || ""}
-        title={title}
-        draggable={false}
-        className={`inline-block shrink-0 select-none object-contain align-middle ${className} ${dim ? "opacity-40 grayscale" : ""}`}
+        className={`align-middle ${inline ? "text-current" : ""} ${className} ${dim ? "opacity-40" : ""}`}
         style={style}
       />
     );

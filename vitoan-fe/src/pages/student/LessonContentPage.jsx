@@ -340,7 +340,7 @@ export default function LessonContentPage() {
     <div className={cn("transition-opacity", loading && "opacity-60")}>
       {/* ===== Thanh lùi 1 cấp + vị trí hiện tại ===== */}
       <div className="border-b border-slate-100 bg-white">
-        <div className="mx-auto flex max-w-6xl xl:max-w-none xl:px-10 2xl:px-16 items-center gap-3 px-4 py-2 sm:px-6">
+        <div className="mx-auto flex max-w-[92rem] lg:px-8 items-center gap-3 px-4 py-2 sm:px-6">
           <Link
             to={backTo}
             className="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-600 hover:bg-primary/10 hover:text-primary"

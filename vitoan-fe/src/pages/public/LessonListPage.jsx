@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ChevronRight,
@@ -42,7 +42,6 @@ const SUBJECT_STYLES = {
     ring: "ring-orange-300",
   },
 };
-const PASS_PERCENT = 80;
 
 // Trạng thái + % đã học của 1 bài (xem video, đọc lý thuyết, luyện tập).
 function LessonStatusPill({ status, learnPercent = 0 }) {
@@ -197,6 +196,8 @@ export default function LessonListPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gradeSlug, subjectSlug, isStudent]);
 
+  const lessonsPanelRef = useRef(null);
+
   // Chủ đề đang chọn lấy từ URL (?chu-de=) để nút "quay lại" từ bài học/kiểm tra về đúng chủ đề.
   const activeChapter = useMemo(() => {
     const fromParam = chapters.find((c) => c._id === chapterParam);
@@ -226,6 +227,14 @@ export default function LessonListPage() {
 
   function selectChapter(id) {
     setSearchParams({ "chu-de": id }, { replace: true });
+    // Đổi chủ đề khi đang cuộn ở dưới → đưa danh sách bài của chủ đề mới về đầu.
+    requestAnimationFrame(() => {
+      const el = lessonsPanelRef.current;
+      if (!el) return;
+      const headerH = document.querySelector("header")?.offsetHeight || 0;
+      const top = el.getBoundingClientRect().top + window.scrollY - headerH - 16;
+      if (window.scrollY > top) window.scrollTo({ top, behavior: "smooth" });
+    });
   }
 
   function selectSemester(sem) {
@@ -261,7 +270,7 @@ export default function LessonListPage() {
 
   return (
     <div className="min-h-[70vh]">
-      <div className="mx-auto max-w-6xl xl:max-w-none xl:px-10 2xl:px-16 px-4 pb-10 pt-5">
+      <div className="mx-auto max-w-[92rem] lg:px-8 px-4 pb-10 pt-5">
         {/* ===== Đầu trang theo môn: lớp + đổi lớp, chuyển môn, tiến độ cả môn, hình 3D lớn ===== */}
         <section className="relative overflow-clip rounded-[2rem] px-6 py-6 sm:px-8" style={{ background: subjectUi.hero }}>
           <div aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/45 blur-2xl" />
@@ -297,7 +306,7 @@ export default function LessonListPage() {
                         active ? cn("bg-gradient-to-r text-white shadow-md", st.active) : "text-slate-500 hover:text-slate-800"
                       )}
                     >
-                      <Img3D name={st.icon} className="h-6 w-6" /> {st.label}
+                      <Img3D name={st.icon} className="h-6 w-6 text-current" /> {st.label}
                     </Link>
                   );
                 })}
@@ -310,13 +319,13 @@ export default function LessonListPage() {
                   <p className="font-display text-2xl font-black text-[#0b2340]">
                     {lessons.filter((l) => completedLessonIds.has(l._id)).length}/{lessons.length}
                   </p>
-                  <p className="text-sm font-bold text-slate-500">bài đã học cả môn</p>
+                  <p className="text-sm font-bold text-slate-500">bài đã học môn {subjectUi.label || "này"}</p>
                 </div>
               </div>
             )}
             <div className="relative hidden h-28 w-28 shrink-0 sm:block">
               <span aria-hidden className="absolute inset-2 rounded-full bg-white/60 blur-md" />
-              <Img3D name={subjectUi.art || "books"} className="relative h-full w-full animate-[float-soft_4s_ease-in-out_infinite] drop-shadow-[0_10px_14px_rgba(11,35,64,0.18)]" />
+              <Img3D name={subjectUi.art || "books"} className="relative h-full w-full drop-shadow-[0_10px_14px_rgba(11,35,64,0.18)]" />
             </div>
           </div>
         </section>
@@ -329,7 +338,7 @@ export default function LessonListPage() {
               to={continueItem?.to || (activeChapter ? `/lop/${gradeSlug}/${subjectSlug}?chu-de=${activeChapter._id}` : "#")}
               className="group flex items-center gap-4 rounded-[1.5rem] bg-gradient-to-r from-primary to-emerald-500 p-4 text-white shadow-[0_14px_30px_-16px_rgba(0,177,79,0.8)] transition hover:-translate-y-0.5"
             >
-              <Img3D name="rocket" className="h-14 w-14 shrink-0 transition group-hover:-translate-y-1 group-hover:rotate-6" />
+              <Img3D name="rocket" className="h-14 w-14 shrink-0 text-white transition group-hover:-translate-y-1 group-hover:rotate-6" />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-black uppercase tracking-wide text-white/80">{continueItem ? continueItem.sub : "Bắt đầu học"}</p>
                 <p className="truncate font-display text-lg font-black">
@@ -385,9 +394,6 @@ export default function LessonListPage() {
                   </button>
                 ))}
               </div>
-              <p className="px-4 pt-2 text-xs font-semibold text-slate-400">
-                Em có thể học lần lượt theo thứ tự gợi ý hoặc chọn chủ đề bất kỳ trong lớp mình.
-              </p>
               <div className="px-3 pt-3">
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-300" />
@@ -473,7 +479,7 @@ export default function LessonListPage() {
             </div>
 
             {/* ── Cột phải: bài học của chủ đề ── */}
-            <div className="rounded-[1.75rem] bg-white p-4 shadow-elevation-2 sm:p-6">
+            <div ref={lessonsPanelRef} className="rounded-[1.75rem] bg-white p-4 shadow-elevation-2 sm:p-6">
               {!activeChapter ? (
                 <p className="py-10 text-center text-sm text-slate-400">Chọn một chủ đề bên trái để xem chi tiết.</p>
               ) : (
@@ -501,11 +507,6 @@ export default function LessonListPage() {
                       </div>
                     </div>
                   </div>
-                  {isStudent && (
-                    <p className="mt-3 text-xs font-semibold text-slate-400">
-                      Bài học được đánh dấu <b className="text-green-600">Đã học</b> khi em đạt từ {PASS_PERCENT}% bài luyện tập trở lên.
-                    </p>
-                  )}
 
                   <div className="mt-4 space-y-2.5">
                     {chapterLessons.map((lesson, idx) => {

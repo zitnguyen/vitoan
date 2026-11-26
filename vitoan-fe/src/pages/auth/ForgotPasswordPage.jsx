@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { User, KeyRound, Lock, CheckCircle2, AlertCircle } from "../../components/ui/icons.jsx";
 import { authService } from "../../api/services";
@@ -60,6 +60,9 @@ export default function ForgotPasswordPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const [step, setStep] = useState(1);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [step]);
   const [identifier, setIdentifier] = useState("");
   const [sent, setSent] = useState({ channel: "email", maskedTarget: "" });
   const [devCode, setDevCode] = useState("");
@@ -158,9 +161,6 @@ export default function ForgotPasswordPage() {
         <div className="grid w-full grid-cols-1 overflow-clip rounded-[2rem] bg-white shadow-[0_30px_70px_-30px_rgba(11,35,64,0.45)] md:grid-cols-2">
           <div className="relative hidden flex-col items-center justify-center overflow-clip p-10 text-center md:flex" style={{ background: "linear-gradient(150deg,#d7f5e3 0%,#e6f7d4 55%,#fff6d6 100%)" }}>
             <div aria-hidden className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/50 blur-2xl" />
-            <Img3D name="key" className="absolute left-8 top-10 h-14 w-14 animate-[float-soft_4s_ease-in-out_infinite]" />
-            <Img3D name="shield" className="absolute right-10 top-16 h-12 w-12 animate-[float-soft_5s_ease-in-out_infinite]" />
-            <Img3D name="sparkles" className="absolute bottom-12 left-12 h-10 w-10 animate-[float-soft_4.5s_ease-in-out_infinite]" />
             <OwlMascot className="relative h-44 w-44 drop-shadow-[0_16px_20px_rgba(11,35,64,0.18)]" covering={passwordFocused} shake={shake} />
             <h2 className="relative mt-4 font-display text-3xl font-black text-[#0b2340]">Quên mật khẩu?</h2>
             <p className="relative mt-2 max-w-xs font-semibold text-slate-600">Đừng lo, chỉ mất một phút để lấy lại mật khẩu qua số điện thoại hoặc email.</p>

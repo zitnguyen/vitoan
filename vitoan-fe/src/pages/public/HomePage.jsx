@@ -88,7 +88,7 @@ function Hero({ user, stats }) {
   const streak = stats?.streak || 0;
   const say =
     today >= DAILY_GOAL
-      ? "Em đã hoàn thành mục tiêu hôm nay rồi, giỏi quá! 🎉"
+      ? "Em đã hoàn thành mục tiêu hôm nay rồi, giỏi quá!"
       : streak >= 2
       ? `Em đã học ${streak} ngày liên tiếp — giữ lửa nhé!`
       : `Mỗi ngày ${DAILY_GOAL} bài luyện tập nhỏ, em sẽ tiến bộ rất nhanh!`;
@@ -96,14 +96,13 @@ function Hero({ user, stats }) {
   return (
     <section className="relative overflow-clip rounded-[2.25rem] px-5 py-6 sm:px-8" style={{ background: "linear-gradient(120deg,#c9ecff 0%,#e7dcff 55%,#ffe1f0 100%)" }}>
       <div aria-hidden className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/40 blur-2xl" />
-      <Img3D name="sparkles" className="absolute right-[38%] top-4 hidden h-8 w-8 opacity-80 md:block" />
       <div className="relative flex flex-col items-center gap-6 lg:flex-row">
         <div className="flex flex-1 flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
           <OwlMascot className="h-32 w-32 shrink-0 sm:h-36 sm:w-36" />
           <div className="min-w-0">
             <p className="font-bold text-slate-500">{hi},</p>
             <h1 className="font-display text-3xl font-black leading-tight sm:text-4xl" style={{ color: NAVY }}>
-              {firstName} ơi! 👋
+              {firstName} ơi!
             </h1>
             <p className="mt-2 max-w-md font-semibold text-slate-600">{say}</p>
             {/* Diện mạo đang dùng (quà đã đổi) */}
@@ -151,7 +150,7 @@ function Hero({ user, stats }) {
                   <b>
                     {Math.min(today, DAILY_GOAL)}/{DAILY_GOAL}
                   </b>
-                  {today >= DAILY_GOAL ? " — xong rồi, giỏi quá! 🎉" : `, còn ${DAILY_GOAL - today} lượt nữa.`}
+                  {today >= DAILY_GOAL ? " — xong rồi, giỏi quá!" : `, còn ${DAILY_GOAL - today} lượt nữa.`}
                 </p>
                 <p className="mt-3 text-xs font-black uppercase tracking-wide text-slate-400">Đổi mục tiêu mỗi ngày</p>
                 <div className="mt-1.5 grid grid-cols-3 gap-1.5">
@@ -188,7 +187,7 @@ function ContinueCard({ item, fallbackTo }) {
       className="group relative flex items-center gap-4 overflow-clip rounded-[1.75rem] bg-gradient-to-r from-primary to-emerald-500 p-5 text-white shadow-[0_16px_36px_-16px_rgba(0,177,79,0.7)] transition hover:-translate-y-0.5"
     >
       <div aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15" />
-      <Img3D name="rocket" className="relative h-16 w-16 shrink-0 transition group-hover:-translate-y-1 group-hover:rotate-6 sm:h-20 sm:w-20" />
+      <Img3D name="rocket" className="relative h-16 w-16 text-white shrink-0 transition group-hover:-translate-y-1 group-hover:rotate-6 sm:h-20 sm:w-20" />
       <div className="relative min-w-0 flex-1">
         <p className="text-sm font-black uppercase tracking-wide text-white/80">{item ? item.sub : "Bắt đầu hành trình"}</p>
         <p className="truncate font-display text-xl font-black sm:text-2xl">{item ? item.title : "Chọn chủ đề đầu tiên và học ngay!"}</p>
@@ -211,7 +210,7 @@ function ReviewCard({ due }) {
   if (!due) return null;
   return (
     <Link to="/on-lai-cau-sai" className="group flex items-center gap-4 rounded-[1.75rem] bg-gradient-to-r from-violet-500 to-fuchsia-500 p-5 text-white shadow-[0_16px_36px_-16px_rgba(139,92,246,0.7)] transition hover:-translate-y-0.5">
-      <Img3D name="brain" className="h-14 w-14 shrink-0 transition group-hover:scale-110 sm:h-16 sm:w-16" />
+      <Img3D name="brain" className="h-14 w-14 text-white shrink-0 transition group-hover:scale-110 sm:h-16 sm:w-16" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-black uppercase tracking-wide text-white/80">Ôn thông minh · 5 phút</p>
         <p className="font-display text-xl font-black sm:text-2xl">Em có {due} câu cần ôn lại</p>
@@ -230,7 +229,7 @@ function QuickTiles({ gradeSlug }) {
     { to: gradeSlug ? `${base}/tieng-viet` : base, icon: "letters", label: "Tiếng Việt", tint: "from-orange-100 to-amber-200" },
     { to: "/kiem-tra", icon: "clipboard", label: "Kiểm tra", tint: "from-violet-100 to-violet-200" },
     { to: "/on-tap", icon: "brain", label: "Ôn tập", tint: "from-pink-100 to-pink-200" },
-    { to: "/ban-dong-hanh", icon: "chat", label: "Hỏi cú AI", tint: "from-emerald-100 to-emerald-200" },
+    { to: "/ban-dong-hanh", icon: "chat", label: "Bạn đồng hành", tint: "from-emerald-100 to-emerald-200" },
     { to: "/doi-qua", icon: "gift", label: "Đổi quà", tint: "from-yellow-100 to-amber-200" },
   ];
   return (
@@ -269,7 +268,6 @@ function useIsNarrow() {
   return narrow;
 }
 
-const DECOR = ["sunflower", "star", "books", "blossom", "pencil", "glowStar", "ruler", "puzzle"];
 const MAP_TOP = 96; // chừa chỗ cho cú đứng trên trạm đầu
 
 function AdventureMap({ user, subjects: rawSubjects, onCurrent }) {
@@ -369,9 +367,6 @@ function AdventureMap({ user, subjects: rawSubjects, onCurrent }) {
             ))}
           </div>
         )}
-        <p className="mt-3 text-sm font-semibold text-slate-400">
-          Học lần lượt theo bản đồ (có “Học tiếp nè!” gợi ý) hoặc bấm chủ đề bất kỳ để học — cùng một danh sách bài với mục Vào học.
-        </p>
         <div className={cn("relative mt-4 overflow-clip rounded-[1.5rem] px-2", ui.soft)} style={{ height: mapH }}>
           {/* đường đi chấm nối các trạm */}
           <svg aria-hidden className="absolute inset-0 h-full w-full" viewBox={`0 0 100 ${mapH}`} preserveAspectRatio="none">
@@ -382,15 +377,8 @@ function AdventureMap({ user, subjects: rawSubjects, onCurrent }) {
             const isDone = n.total > 0 && n.completed >= n.total;
             const isCurrent = n.idx === globalCurrent;
             const labelLeft = !narrow && x > 50; // nhãn nằm phía đối diện để không tràn
-            // hình trang trí ở phía còn trống của hàng
-            const decorX = x === 76 ? 10 : x === 24 ? 90 : 12;
             return (
               <div key={n._id}>
-                <Img3D
-                  name={DECOR[n.idx % DECOR.length]}
-                  className="absolute hidden h-10 w-10 -translate-x-1/2 -translate-y-1/2 opacity-90 sm:block"
-                  style={{ left: `${decorX}%`, top: y + (i % 2 ? 18 : -14), animation: `float-soft ${4 + (i % 3)}s ease-in-out infinite` }}
-                />
                 <Link
                   to={`/lop/${user.grade.slug}/${subjectSlug}?chu-de=${n._id}`}
                   className="group absolute -translate-x-1/2 -translate-y-1/2"
@@ -509,6 +497,9 @@ function WeekActivity({ stats }) {
       <SectionTitle icon="calendar" to="/thong-ke" linkText="Thống kê">
         Tuần này của em
       </SectionTitle>
+      {!days.some((d) => d.attempts) && (
+        <p className="-mt-1 mb-2 text-sm font-semibold text-slate-500">Tuần này em chưa luyện tập bài nào.</p>
+      )}
       <div className="flex h-32 items-end justify-between gap-2">
         {days.map((d, i) => {
           const isToday = i === days.length - 1;
@@ -633,7 +624,7 @@ function StudentHome({ user }) {
   const fallbackTo = user.grade?.slug ? `/lop/${user.grade.slug}/toan` : "/chon-lop";
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-6 sm:px-6 xl:max-w-none xl:px-10 2xl:px-16">
+    <div className="mx-auto max-w-[92rem] lg:px-8 space-y-6 px-4 pb-16 pt-6 sm:px-6">
       {!user.onboarded && <OnboardingModal />}
       <Hero user={user} stats={stats} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">

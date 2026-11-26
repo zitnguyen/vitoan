@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, BookOpen, ListChecks, Dumbbell } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, BookOpen, ListChecks, Dumbbell, Image } from "lucide-react";
 import { chapterService, lessonService } from "../../api/services";
 import IdBadge from "../common/IdBadge.jsx";
 import { contentUrl } from "./AdminIdLookup.jsx";
@@ -10,10 +10,11 @@ const TABS = [
   { key: "on-tap", label: "Lý thuyết & video", Icon: BookOpen },
   { key: "cau-hoi", label: "Câu hỏi", Icon: ListChecks },
   { key: "luyen-tap", label: "Bài luyện tập", Icon: Dumbbell },
+  { key: "anh", label: "Ảnh", Icon: Image },
 ];
 
 // Đầu trang chung cho mọi trang con của 1 bài học: đường dẫn, chuyển bài học trước/sau,
-// và tab chuyển qua lại giữa Lý thuyết – Câu hỏi – Bài luyện tập (không phải quay về cây).
+// và tab chuyển qua lại giữa Lý thuyết – Câu hỏi – Bài luyện tập – Ảnh (không phải quay về cây).
 // `version` đổi → tải lại số liệu (sau khi thêm/xoá câu hỏi...).
 export default function AdminLessonHeader({ lesson, active, version = 0 }) {
   const [chapter, setChapter] = useState(null);
@@ -44,6 +45,7 @@ export default function AdminLessonHeader({ lesson, active, version = 0 }) {
     "on-tap": me ? (me.hasContent || me.hasVideo ? "✓" : "chưa có") : "",
     "cau-hoi": me ? String(me.questionCount) : "",
     "luyen-tap": me ? String(me.practiceSetCount) : "",
+    anh: "",
   };
   const backTo = contentUrl({
     subject: lesson.subject,

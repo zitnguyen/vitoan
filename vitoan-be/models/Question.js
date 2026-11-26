@@ -85,6 +85,8 @@ const questionSchema = new mongoose.Schema(
       note: { type: String, default: "", trim: true },
     },
     order: { type: Number, default: 0 },
+    // Loại riêng câu này khỏi Đấu trường (vd câu cần đọc bài dài, không hợp thi tính giờ).
+    arenaExcluded: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

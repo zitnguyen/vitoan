@@ -25,10 +25,10 @@ import { Img3D } from "../../lib/icons3d.jsx";
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
 function getTier(percent) {
-  if (percent >= 90) return { stars: 3, message: "Xuất sắc lắm! Em thật giỏi! 🎉", covering: false };
-  if (percent >= 70) return { stars: 2, message: "Giỏi lắm! Cố thêm chút nữa nhé! 👏", covering: false };
-  if (percent >= 40) return { stars: 1, message: "Em làm tốt rồi, luyện thêm sẽ giỏi hơn! 💪", covering: false };
-  return { stars: 0, message: "Đừng buồn nhé, mình cùng luyện lại nào! 🌟", covering: true };
+  if (percent >= 90) return { stars: 3, message: "Xuất sắc lắm! Em thật giỏi!", covering: false };
+  if (percent >= 70) return { stars: 2, message: "Giỏi lắm! Cố thêm chút nữa nhé!", covering: false };
+  if (percent >= 40) return { stars: 1, message: "Em làm tốt rồi, luyện thêm sẽ giỏi hơn!", covering: false };
+  return { stars: 0, message: "Đừng buồn nhé, mình cùng luyện lại nào!", covering: true };
 }
 
 function ActionButtons({ guest, backTo, backLabel, retryTo }) {
@@ -135,8 +135,8 @@ function FeedbackPanel({ feedback }) {
           )}
         >
           {feedback.passed
-            ? `Đạt từ ${feedback.passPercent}% — bài học được đánh dấu "Đã học".`
-            : `Cần đạt từ ${feedback.passPercent}% để bài học được đánh dấu "Đã học".`}
+            ? "Đã hoàn thành bài học"
+            : `Cần đạt từ ${feedback.passPercent}% để hoàn thành bài học`}
         </p>
       )}
       <ul className="mt-2 space-y-1.5">
@@ -265,7 +265,7 @@ function ReviewCard({ answer }) {
         </span>
       </div>
       <p className="mt-1.5 pl-9 text-xs font-semibold text-slate-400">{TYPE_TAG[q.type] || "Trắc nghiệm"}</p>
-      {q.imageUrl && <img src={q.imageUrl} alt="" className="mt-3 h-auto max-w-full rounded-xl" />}
+      {q.imageUrl && <img src={q.imageUrl} alt="" className="mt-3 h-56 w-full rounded-xl bg-slate-50 object-contain p-2 sm:h-64" />}
       {isFillType ? (
         <div className="mt-3 space-y-1.5 text-sm">
           <div
@@ -312,7 +312,7 @@ function ReviewCard({ answer }) {
                   {LETTERS[choiceIdx] ?? choiceIdx + 1}
                 </span>
                 <span className="flex flex-1 flex-col items-start gap-1">
-                  {q.choiceImages?.[choiceIdx] && <img src={q.choiceImages[choiceIdx]} alt="" className="max-h-20 w-auto max-w-full rounded-lg object-contain" />}
+                  {q.choiceImages?.[choiceIdx] && <img src={q.choiceImages[choiceIdx]} alt="" className="h-24 w-full rounded-lg object-contain" />}
                   {choice}
                 </span>
                 {missed && <span className="shrink-0 text-xs font-bold">(em chưa chọn)</span>}
@@ -324,7 +324,7 @@ function ReviewCard({ answer }) {
           })}
         </div>
       )}
-      {q.explanation && <p className="mt-3 rounded-xl bg-secondary/5 px-3 py-2 text-caption text-slate-600">💡 Giải thích: {q.explanation}</p>}
+      {q.explanation && <p className="mt-3 rounded-xl bg-secondary/5 px-3 py-2 text-caption text-slate-600">Giải thích: {q.explanation}</p>}
     </div>
   );
 }
@@ -371,7 +371,6 @@ export default function QuizResultView({
           }}
         >
           <div aria-hidden className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/20 blur-2xl" />
-          <Img3D name={tier.stars >= 2 ? "party" : "sparkles"} className="absolute left-5 top-5 h-10 w-10 animate-[float-soft_4s_ease-in-out_infinite]" />
 
           <div className="relative flex flex-col items-center">
             <OwlMascot className="h-28 w-28 drop-shadow-lg" covering={tier.covering} />
@@ -417,8 +416,7 @@ export default function QuizResultView({
             {!guest && !pointsEarned && typeof previousBest === "number" && (
               <span className="mt-3 max-w-md rounded-2xl bg-white/15 px-4 py-2 text-center text-sm font-bold">
                 <Gem className="mb-0.5 mr-1 inline h-4 w-4 text-amber-300" />
-                Lần này chưa được cộng 💎 vì em chưa vượt kỷ lục cũ ({previousBest} câu đúng). Đúng nhiều hơn {previousBest} câu là được cộng
-                điểm nhé!
+                Chưa vượt kỷ lục ({previousBest} câu đúng)
               </span>
             )}
           </div>

@@ -16,7 +16,7 @@ const MEDAL_BG = ["bg-amber-300 text-amber-900", "bg-slate-200 text-slate-700", 
 function PodiumPerson({ r, first }) {
   return (
     <div className="flex flex-col items-center text-center">
-      {first && <Img3D name="crown" className="-mb-1 h-11 w-11 animate-[float-soft_4s_ease-in-out_infinite]" />}
+      {first && <Img3D name="crown" className="-mb-1 h-11 w-11" />}
       <div className={cn("relative rounded-full bg-white p-1.5 shadow-lg", r.isMe && "ring-4 ring-primary")}>
         <UserAvatar user={r} size={first ? "h-24 w-24" : "h-20 w-20"} decoSize="text-sm" />
         <span className={cn("absolute -bottom-2 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full text-sm font-black ring-4 ring-white", MEDAL_BG[r.rank - 1] || MEDAL_BG[2])}>
@@ -59,7 +59,7 @@ export default function LeaderboardPage() {
           icon={Trophy}
           tone="amber"
           title="Bảng xếp hạng lớp"
-          subtitle="Thi đua cùng các bạn trong lớp — ai chăm chỉ nhất sẽ đứng trên bục vàng!"
+          subtitle="Thi đua cùng các bạn trong lớp"
           right={me && <HeaderStat icon={Medal} value={`#${me.rank}`} label={`${me.score} điểm học tập`} />}
         />
 
@@ -71,10 +71,6 @@ export default function LeaderboardPage() {
               </button>
             ))}
           </div>
-          <p className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-500 shadow-sm">
-            <Img3D name="info" className="h-5 w-5" />
-            Điểm = số câu đúng ở lần làm tốt nhất của mỗi bộ luyện tập
-          </p>
         </div>
 
         {loading ? (
@@ -90,8 +86,6 @@ export default function LeaderboardPage() {
           <>
             {/* Bục vinh danh */}
             <section className="relative mt-6 overflow-hidden rounded-[2rem] px-4 pb-6 pt-10 sm:px-8" style={{ background: "linear-gradient(180deg,#3b9cf2 0%,#5fb2f6 50%,#8fcbfa 100%)" }}>
-              <Img3D name="cloud" className="absolute left-[4%] top-6 hidden w-28 opacity-90 sm:block" />
-              <Img3D name="cloud" className="absolute right-[5%] top-16 hidden w-36 opacity-80 sm:block" />
               {top.length === 0 ? (
                 <div className="relative py-8 text-center">
                   <Img3D name="trophy" className="mx-auto h-20 w-20" />

@@ -139,12 +139,19 @@ export default function AIChatPage() {
                     activeId === c._id ? "bg-primary/10 text-primary font-bold" : "text-slate-600 hover:bg-slate-50"
                   )}
                 >
-                  <button type="button" onClick={() => openConversation(c._id)} className="flex-1 truncate text-left">
-                    {c.title}
+                  <button type="button" onClick={() => openConversation(c._id)} className="min-w-0 flex-1 text-left">
+                    <span className="block truncate">{c.title}</span>
+                    {(c.updatedAt || c.createdAt) && (
+                      <span className="block text-xs font-semibold text-slate-400">
+                        {new Date(c.updatedAt || c.createdAt).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}
+                      </span>
+                    )}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(c._id)}
+                    title="Xoá cuộc trò chuyện"
+                    aria-label="Xoá cuộc trò chuyện"
                     className="shrink-0 text-slate-300 opacity-0 hover:text-red-500 group-hover:opacity-100"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -168,8 +175,8 @@ export default function AIChatPage() {
             {messages.length === 0 && (
               <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
                 <OwlMascot className="h-28 w-28" />
-                <p className="font-display text-2xl font-black text-[#0b2340]">Chào em! Cú ViToan đây 👋</p>
-                <p className="max-w-sm font-semibold text-slate-500">Em chưa hiểu bài nào? Hỏi cú nhé — hoặc bấm thử một câu dưới đây:</p>
+                <p className="font-display text-2xl font-black text-[#0b2340]">Chào em! Cú ViToan đây</p>
+                <p className="max-w-sm font-semibold text-slate-500">Em muốn hỏi gì nào?</p>
                 <div className="mt-2 flex max-w-lg flex-wrap justify-center gap-2">
                   {[
                     "Phép cộng có nhớ là gì?",

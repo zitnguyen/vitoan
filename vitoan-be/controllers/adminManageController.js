@@ -2,6 +2,7 @@ const Grade = require("../models/Grade");
 const Subject = require("../models/Subject");
 const Chapter = require("../models/Chapter");
 const Lesson = require("../models/Lesson");
+const Question = require("../models/Question");
 const Comment = require("../models/Comment");
 const Reward = require("../models/Reward");
 const RewardRedemption = require("../models/RewardRedemption");
@@ -10,6 +11,9 @@ const Broadcast = require("../models/Broadcast");
 const User = require("../models/User");
 const ArenaChallenge = require("../models/ArenaChallenge");
 const ArenaRun = require("../models/ArenaRun");
+const ArenaSettlement = require("../models/ArenaSettlement");
+const ArenaConfig = require("../models/ArenaConfig");
+const { getArenaConfig, clearArenaConfigCache, sanitizeArenaConfig } = require("../utils/arenaConfig");
 
 const PAGE = 20;
 const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -136,7 +140,7 @@ async function updateRedemption(req, res, next) {
       await r.save();
     }
     if (status === "done" && r.reward?.type === "other") {
-      await Notification.create({ user: r.student, type: "gift", icon: "🎁", title: `Quà “${r.reward.name}” đã sẵn sàng!`, body: "Thầy cô đã xử lý đơn đổi quà của em.", link: "/doi-diem" });
+      await Notification.create({ user: r.student, type: "gift", icon: "gift", title: `Quà “${r.reward.name}” đã sẵn sàng`, body: "Thầy cô đã duyệt đơn đổi quà của em.", link: "/doi-qua" });
     }
     res.json({ success: true, data: r });
   } catch (err) {
@@ -159,7 +163,8 @@ async function sendBroadcast(req, res, next) {
     const title = String(req.body.title || "").trim();
     if (!title) return res.status(400).json({ success: false, message: "Nhập tiêu đề thông báo" });
     const body = String(req.body.body || "").trim().slice(0, 500);
-    const icon = String(req.body.icon || "📢").slice(0, 8);
+    const ICON_KEYS = ["megaphone", "party", "gift", "books", "swords", "star", "trophy", "clock"];
+    const icon = ICON_KEYS.includes(req.body.icon) ? req.body.icon : "megaphone";
     let link = String(req.body.link || "").trim();
     if (link && !link.startsWith("/")) return res.status(400).json({ success: false, message: "Liên kết phải là đường dẫn trong web, bắt đầu bằng “/” (vd /dau-truong)" });
     link = link.slice(0, 200);
@@ -176,39 +181,95 @@ async function sendBroadcast(req, res, next) {
 }
 
 // ---------- Đấu trường ----------
+const STATUS_LABEL = {
+  waiting: "Người thách đang chơi",
+  open: "Chờ bạn nhận lời",
+  accepted: "Đang đấu",
+  done: "Đã có kết quả",
+  declined: "Bị từ chối",
+  expired: "Hết hạn",
+  cancelled: "Đã huỷ",
+};
+
 async function arenaOverview(req, res, next) {
   try {
+    const arena = require("./arenaController");
+    const cfg = await getArenaConfig();
     const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-    const [byStatus, runs7, players7, recent, topRaw] = await Promise.all([
-      ArenaChallenge.aggregate([{ $group: { _id: "$status", n: { $sum: 1 } } }]),
+    const wk = arena.weekStartKey();
+    const { start, end } = arena.weekRange(wk);
+
+    const [byStatus, runs7, players7, recent, grades, settlements] = await Promise.all([
+      ArenaChallenge.aggregate([{ $match: { live: { $ne: true } } }, { $group: { _id: "$status", n: { $sum: 1 } } }]),
       ArenaRun.countDocuments({ createdAt: { $gte: since }, status: { $ne: "playing" } }),
-      ArenaRun.distinct("student", { createdAt: { $gte: since } }),
-      ArenaChallenge.find().sort({ createdAt: -1 }).limit(15).populate("creator opponent winner", "fullName").populate("subject", "name").lean(),
-      ArenaRun.aggregate([
-        { $match: { createdAt: { $gte: since }, status: { $ne: "playing" } } },
-        { $group: { _id: "$student", runs: { $sum: 1 }, best: { $max: "$score" }, total: { $sum: "$score" } } },
-        { $sort: { total: -1 } },
-        { $limit: 10 },
-      ]),
+      ArenaRun.distinct("student", { createdAt: { $gte: since }, status: { $ne: "playing" } }),
+      ArenaChallenge.find({ status: { $ne: "waiting" } })
+        .sort({ updatedAt: -1 })
+        .limit(20)
+        .populate("creator opponent winner", "fullName")
+        .populate("subject", "name")
+        .populate("grade", "name")
+        .lean(),
+      Grade.find().sort({ order: 1 }).select("name").lean(),
+      ArenaSettlement.find()
+        .sort({ weekKey: -1, createdAt: -1 })
+        .limit(30)
+        .populate("grade", "name order")
+        .populate("winners.student", "fullName")
+        .populate("winners.subject", "name")
+        .lean(),
     ]);
-    const users = await User.find({ _id: { $in: topRaw.map((t) => t._id) } }).select("fullName username").lean();
-    const um = new Map(users.map((u) => [String(u._id), u]));
+
+    // Bảng xếp hạng tạm thời tuần này của từng lớp × môn (đúng cách tính sẽ dùng khi chốt giải).
+    const subjects = await Subject.find().select("name").lean();
+    const live = [];
+    for (const g of grades) {
+      const subs = await ArenaRun.distinct("subject", { grade: g._id, createdAt: { $gte: start, $lt: end }, status: { $ne: "playing" } });
+      for (const sub of subs) {
+        const { top } = await arena.boardFor({ grade: g._id, subject: sub, from: start, to: end, limit: 1000 });
+        const eligible = top.filter((r) => r.runs >= cfg.weeklyMinRuns);
+        live.push({
+          grade: g.name,
+          subject: subjects.find((x) => String(x._id) === String(sub))?.name || "?",
+          players: top.length,
+          eligible: eligible.length,
+          top: eligible.slice(0, 3).map((r, i) => ({ rank: i + 1, name: r.name, score: r.score, totalQuestions: r.totalQuestions, durationSeconds: r.durationSeconds, runs: r.runs, reward: cfg.weeklyRewards[i] || 0 })),
+        });
+      }
+    }
+
     res.json({
       success: true,
       data: {
+        config: cfg,
+        week: { weekKey: wk, label: arena.weekLabel(wk), startsAt: start, endsAt: end },
         challenges: Object.fromEntries(byStatus.map((x) => [x._id, x.n])),
         runs7,
         players7: players7.length,
+        standings: live,
+        history: settlements.map((d) => ({
+          _id: d._id,
+          weekKey: d.weekKey,
+          label: arena.weekLabel(d.weekKey),
+          grade: d.grade?.name || "(chưa rõ lớp)",
+          skipped: !!d.skipped,
+          settledAt: d.createdAt,
+          winners: d.winners.map((w) => ({ rank: w.rank, reward: w.reward, name: w.student?.fullName || "?", subject: w.subject?.name || "?", score: w.score, totalQuestions: w.totalQuestions })),
+        })),
         recent: recent.map((c) => ({
           _id: c._id,
           status: c.status,
+          statusLabel: c.forfeit ? "Có kết quả (một bên bỏ dở)" : STATUS_LABEL[c.status] || c.status,
+          live: !!c.live,
           createdAt: c.createdAt,
+          updatedAt: c.updatedAt,
+          expiresAt: c.expiresAt,
+          grade: c.grade?.name,
           subject: c.subject?.name,
           creator: c.creator?.fullName,
           opponent: c.opponent?.fullName || "Cả lớp",
-          winner: c.draw ? "Hoà" : c.winner?.fullName || "",
+          winner: c.status !== "done" ? "" : c.draw ? "Hoà" : c.winner?.fullName || "",
         })),
-        top: topRaw.map((t) => ({ ...t, name: um.get(String(t._id))?.fullName || "?", username: um.get(String(t._id))?.username })),
       },
     });
   } catch (err) {
@@ -216,4 +277,169 @@ async function arenaOverview(req, res, next) {
   }
 }
 
-module.exports = { catalog, listComments, bulkDeleteComments, listRedemptions, updateRedemption, listBroadcasts, sendBroadcast, arenaOverview };
+// ---------- Câu hỏi đấu trường ----------
+const DIFF_LABEL = { easy: "Dễ", medium: "Trung bình", hard: "Khó" };
+
+// GET /admin/arena/pool?grade=&subject= — các chủ đề/bài của lớp + môn, số câu dùng được cho đấu trường.
+async function arenaPoolOverview(req, res, next) {
+  try {
+    const arena = require("./arenaController");
+    const { grade, subject } = req.query;
+    if (!grade || !subject) return res.status(400).json({ success: false, message: "Thiếu lớp hoặc môn" });
+    const cfg = await getArenaConfig();
+    const types = cfg.includeListening ? arena.CHOICE_TYPES : arena.CHOICE_TYPES.filter((t) => t !== "listen_choice");
+    const [chapters, lessons] = await Promise.all([
+      Chapter.find({ grade, subject }).sort({ semester: 1, order: 1 }).select("title order semester").lean(),
+      Lesson.find({ grade, subject }).sort({ order: 1 }).select("title chapter order isPublished arenaEnabled").lean(),
+    ]);
+    const ids = lessons.map((l) => l._id);
+    const counts = await Question.aggregate([
+      { $match: { lesson: { $in: ids } } },
+      {
+        $group: {
+          _id: "$lesson",
+          total: { $sum: 1 },
+          usable: { $sum: { $cond: [{ $and: [{ $in: ["$type", types] }, { $ne: ["$arenaExcluded", true] }] }, 1, 0] } },
+          excluded: { $sum: { $cond: [{ $eq: ["$arenaExcluded", true] }, 1, 0] } },
+          easy: { $sum: { $cond: [{ $and: [{ $in: ["$type", types] }, { $ne: ["$arenaExcluded", true] }, { $eq: ["$difficulty", "easy"] }] }, 1, 0] } },
+          medium: { $sum: { $cond: [{ $and: [{ $in: ["$type", types] }, { $ne: ["$arenaExcluded", true] }, { $eq: ["$difficulty", "medium"] }] }, 1, 0] } },
+          hard: { $sum: { $cond: [{ $and: [{ $in: ["$type", types] }, { $ne: ["$arenaExcluded", true] }, { $eq: ["$difficulty", "hard"] }] }, 1, 0] } },
+        },
+      },
+    ]);
+    const C = new Map(counts.map((c) => [String(c._id), c]));
+    const pool = await arena.arenaPool(grade, subject, cfg);
+    const by = { easy: 0, medium: 0, hard: 0 };
+    pool.forEach((q) => (by[q.difficulty] = (by[q.difficulty] || 0) + 1));
+    const lessonRow = (l) => {
+      const c = C.get(String(l._id)) || {};
+      return { _id: l._id, title: l.title, isPublished: l.isPublished !== false, arenaEnabled: l.arenaEnabled !== false, total: c.total || 0, usable: c.usable || 0, excluded: c.excluded || 0, easy: c.easy || 0, medium: c.medium || 0, hard: c.hard || 0 };
+    };
+    const groups = chapters.map((ch) => ({ _id: ch._id, title: ch.title, semester: ch.semester, lessons: lessons.filter((l) => String(l.chapter) === String(ch._id)).map(lessonRow) }));
+    const loose = lessons.filter((l) => !l.chapter || !chapters.some((ch) => String(ch._id) === String(l.chapter)));
+    if (loose.length) groups.push({ _id: "none", title: "Bài chưa thuộc chủ đề", lessons: loose.map(lessonRow) });
+    res.json({
+      success: true,
+      data: {
+        groups,
+        pool: { total: pool.length, ...by },
+        mix: { easy: cfg.mixEasy, medium: cfg.mixMedium, hard: cfg.mixHard },
+        includeListening: cfg.includeListening,
+        enough: pool.length >= 10,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /admin/arena/pool/questions?lesson= — câu hỏi của một bài, kèm trạng thái dùng cho đấu trường.
+async function arenaPoolQuestions(req, res, next) {
+  try {
+    const arena = require("./arenaController");
+    const cfg = await getArenaConfig();
+    const types = cfg.includeListening ? arena.CHOICE_TYPES : arena.CHOICE_TYPES.filter((t) => t !== "listen_choice");
+    const qs = await Question.find({ lesson: req.query.lesson }).sort({ order: 1, createdAt: 1 }).lean();
+    res.json({
+      success: true,
+      data: qs.map((q) => ({
+        _id: q._id,
+        text: q.text,
+        type: q.type,
+        difficulty: q.difficulty,
+        difficultyLabel: DIFF_LABEL[q.difficulty] || "Dễ",
+        imageUrl: q.imageUrl,
+        choices: q.choices,
+        correctIndex: q.correctIndex,
+        correctText: q.correctText,
+        arenaExcluded: !!q.arenaExcluded,
+        typeOk: types.includes(q.type),
+        reason: types.includes(q.type) ? "" : q.type === "listen_choice" ? "Câu nghe (đang tắt trong cấu hình)" : "Câu điền / chọn nhiều không dùng cho đấu trường",
+      })),
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// PUT /admin/arena/pool/lessons { ids: [], enabled: bool } — bật/tắt nhiều bài cùng lúc.
+async function setArenaLessons(req, res, next) {
+  try {
+    const ids = Array.isArray(req.body.ids) ? req.body.ids : [];
+    if (!ids.length) return res.status(400).json({ success: false, message: "Chưa chọn bài nào" });
+    const r = await Lesson.updateMany({ _id: { $in: ids } }, { $set: { arenaEnabled: !!req.body.enabled } });
+    res.json({ success: true, data: { modified: r.modifiedCount } });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// PUT /admin/arena/pool/questions/:id { excluded: bool } — loại / dùng lại một câu.
+async function setArenaQuestion(req, res, next) {
+  try {
+    const q = await Question.findByIdAndUpdate(req.params.id, { $set: { arenaExcluded: !!req.body.excluded } }, { returnDocument: "after" }).select("arenaExcluded");
+    if (!q) return res.status(404).json({ success: false, message: "Không tìm thấy câu hỏi" });
+    res.json({ success: true, data: q });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /admin/arena/pool/sample?grade=&subject= — bốc thử một đề đúng như khi học sinh vào thi.
+async function arenaSample(req, res, next) {
+  try {
+    const arena = require("./arenaController");
+    const qs = await arena.pickQuestions(req.query.grade, req.query.subject);
+    if (!qs) return res.status(400).json({ success: false, message: "Chưa đủ 10 câu dùng được để tạo đề" });
+    const lessons = new Map((await Lesson.find({ _id: { $in: qs.map((q) => q.lesson) } }).select("title").lean()).map((l) => [String(l._id), l.title]));
+    res.json({
+      success: true,
+      data: qs.map((q) => ({ _id: q._id, text: q.text, imageUrl: q.imageUrl, choices: q.choices, correctIndex: q.correctIndex, difficultyLabel: DIFF_LABEL[q.difficulty] || "Dễ", lesson: lessons.get(String(q.lesson)) || "", lessonId: q.lesson })),
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// PUT /admin/arena/config — chỉnh thời hạn thách đấu, giải tuần…
+async function updateArenaConfig(req, res, next) {
+  try {
+    const { value, error } = sanitizeArenaConfig(req.body);
+    if (error) return res.status(400).json({ success: false, message: error });
+    const doc = await ArenaConfig.findOneAndUpdate({ key: "main" }, { $set: { ...value, updatedBy: req.user._id } }, { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }).lean();
+    clearArenaConfigCache();
+    res.json({ success: true, data: doc, message: "Đã lưu cấu hình Đấu trường" });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// POST /admin/arena/settle — chốt ngay giải tuần trước cho mọi lớp chưa chốt (bình thường hệ thống tự chốt).
+async function settleArenaNow(req, res, next) {
+  try {
+    const arena = require("./arenaController");
+    await arena.sweepChallenges({ force: true });
+    await arena.settleAllGrades();
+    res.json({ success: true, data: null, message: "Đã chốt giải tuần trước cho tất cả các lớp" });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = {
+  catalog,
+  listComments,
+  bulkDeleteComments,
+  listRedemptions,
+  updateRedemption,
+  listBroadcasts,
+  sendBroadcast,
+  arenaOverview,
+  updateArenaConfig,
+  settleArenaNow,
+  arenaPoolOverview,
+  arenaPoolQuestions,
+  setArenaLessons,
+  setArenaQuestion,
+  arenaSample,
+};

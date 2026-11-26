@@ -5,17 +5,17 @@ import Button from "../../components/ui/Button.jsx";
 import Spinner from "../../components/ui/Spinner.jsx";
 import { AdminHeader, Card, Field, adminPageClass, inputClass } from "../../components/admin/adminUi.jsx";
 import { useDialog } from "../../context/DialogContext.jsx";
+import { BROADCAST_ICONS, NoticeIcon } from "../../components/notifications/NoticeItem.jsx";
 
-const ICONS = ["📢", "🎉", "🎁", "📚", "⚔️", "⭐", "🏆", "⏰"];
 const LINKS = [
   { v: "", label: "Không kèm liên kết" },
   { v: "/dau-truong", label: "Đấu trường" },
   { v: "/kiem-tra", label: "Bài kiểm tra" },
-  { v: "/doi-diem", label: "Đổi quà" },
+  { v: "/doi-qua", label: "Đổi quà" },
   { v: "/nhiem-vu", label: "Nhiệm vụ" },
   { v: "/tin-tuc", label: "Tin tức" },
 ];
-const EMPTY = { title: "", body: "", icon: "📢", link: "", grade: "" };
+const EMPTY = { title: "", body: "", icon: "megaphone", link: "", grade: "" };
 
 // Gửi thông báo cho học sinh (tất cả hoặc một lớp): hiện ở chuông thông báo; có lịch sử đã gửi.
 export default function AdminBroadcastPage() {
@@ -68,8 +68,8 @@ export default function AdminBroadcastPage() {
             <Field label="Nội dung (tuỳ chọn)"><textarea className={inputClass} rows={3} maxLength={500} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} /></Field>
             <Field label="Biểu tượng">
               <div className="flex flex-wrap gap-2">
-                {ICONS.map((i) => (
-                  <button key={i} type="button" onClick={() => setForm({ ...form, icon: i })} className={`h-10 w-10 rounded-xl text-xl ring-1 ${form.icon === i ? "bg-primary/10 ring-primary" : "ring-slate-200 hover:bg-slate-50"}`}>{i}</button>
+                {BROADCAST_ICONS.map((i) => (
+                  <button key={i.key} type="button" title={i.label} aria-label={i.label} onClick={() => setForm({ ...form, icon: i.key })} className={`rounded-xl p-1 ring-2 ${form.icon === i.key ? "ring-primary" : "ring-transparent hover:ring-slate-200"}`}><NoticeIcon icon={i.key} /></button>
                 ))}
               </div>
             </Field>
@@ -88,7 +88,7 @@ export default function AdminBroadcastPage() {
             <ul className="divide-y divide-slate-100">
               {history.map((b) => (
                 <li key={b._id} className="flex gap-3 py-3">
-                  <span className="text-2xl">{b.icon}</span>
+                  <NoticeIcon icon={b.icon} />
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-slate-800">{b.title}</p>
                     {b.body && <p className="text-sm text-slate-600">{b.body}</p>}

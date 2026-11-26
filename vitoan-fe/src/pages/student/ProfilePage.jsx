@@ -206,8 +206,6 @@ export default function ProfilePage() {
       {/* Header */}
       <div className="relative overflow-clip rounded-[2rem] p-6 sm:p-8" style={{ background: "linear-gradient(120deg,#d4ecff 0%,#e7dcff 55%,#ffdcee 100%)" }}>
         <div aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/45 blur-2xl" />
-        <Img3D name="star" className="pointer-events-none absolute right-8 top-6 hidden h-12 w-12 animate-[float-soft_4s_ease-in-out_infinite] sm:block" />
-        <Img3D name="cap" className="pointer-events-none absolute bottom-5 right-24 hidden h-14 w-14 rotate-12 sm:block" />
         <div className="relative flex items-center gap-5">
           <div className="relative shrink-0 rounded-full bg-white p-1.5 shadow-lg">
             <UserAvatar user={user} size="h-24 w-24" decoSize="text-2xl" />
@@ -255,7 +253,7 @@ export default function ProfilePage() {
       {user?.role === "Student" && (
         <div className="mt-6 rounded-3xl bg-white p-6 shadow-elevation-1 sm:p-8">
           <h2 className="font-display text-xl font-black text-slate-800">Chọn cú đại diện của em</h2>
-          <p className="mt-1 text-slate-500">Em có thể dùng cú dễ thương dưới đây, hoặc bấm máy ảnh ở trên để tải ảnh của mình.</p>
+          <p className="mt-1 text-slate-500">Chọn một chú cú hoặc tải ảnh của em lên.</p>
           <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-8">
             {OWLS.map((o, i) => {
               const selected = user.avatarUrl === `owl:${i}` || (!user.avatarUrl && owlIndexFor(user) === i);

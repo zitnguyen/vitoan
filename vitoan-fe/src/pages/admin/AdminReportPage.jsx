@@ -131,7 +131,7 @@ export default function AdminReportPage() {
               <AlertTriangle className="h-5 w-5 text-amber-500" /> Bài học cả lớp hay sai
             </h2>
             {data.weakLessons.length === 0 ? (
-              <p className="mt-2 text-sm text-slate-500">Chưa đủ dữ liệu (cần ít nhất 20 câu đã làm ở một bài) hoặc chưa có bài nào sai nhiều.</p>
+              <p className="mt-2 text-sm text-slate-500">Chưa có dữ liệu.</p>
             ) : (
               <ul className="mt-3 space-y-2">
                 {data.weakLessons.map((l) => (
@@ -147,7 +147,6 @@ export default function AdminReportPage() {
                 ))}
               </ul>
             )}
-            <p className="mt-3 text-xs text-slate-400">Gợi ý: bài sai nhiều có thể do đáp án nhập nhầm, câu hỏi mơ hồ hoặc phần lý thuyết chưa đủ rõ — mở bài để xem lại.</p>
           </Card>
 
           <Card className="mt-5 overflow-clip">

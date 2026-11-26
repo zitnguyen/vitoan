@@ -3,7 +3,6 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Home,
   ChevronDown,
-  ChevronLeft,
   User,
   History,
   ShieldCheck,
@@ -331,7 +330,7 @@ function MobileMenu({ user, onLogout, onClose }) {
 export default function SiteHeader() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const { pathname, key: locationKey } = useLocation();
+  const { pathname } = useLocation();
   const guestLanding = !user && pathname === "/";
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -357,7 +356,7 @@ export default function SiteHeader() {
     >
       {/* ===== Top utility bar (chỉ khi đã đăng nhập) ===== */}
       <div className="hidden">
-        <div className="mx-auto flex max-w-6xl xl:max-w-none xl:px-10 2xl:px-16 items-center justify-between px-4 py-1.5 sm:px-6 text-caption text-slate-500">
+        <div className="mx-auto flex max-w-[92rem] lg:px-8 items-center justify-between px-4 py-1.5 sm:px-6 text-caption text-slate-500">
           <div className="flex items-center gap-5">
             <a href="mailto:support@vitoan.edu.vn" className="flex items-center gap-1.5 hover:text-primary">
               <Mail className="h-3.5 w-3.5" /> support@vitoan.edu.vn
@@ -384,25 +383,9 @@ export default function SiteHeader() {
           "mx-auto flex items-center justify-between gap-2 px-3 py-2 sm:gap-5 sm:px-6",
           !user
             ? "max-w-7xl rounded-full border border-white/60 bg-white/60 shadow-[0_8px_30px_-12px_rgba(11,35,64,0.3)] backdrop-blur-xl backdrop-saturate-150"
-            : "max-w-6xl xl:max-w-none xl:px-10 2xl:px-16"
+            : "max-w-[92rem] lg:px-8"
         )}
       >
-        {/* Luôn giữ chỗ cho nút lùi (ẩn ở trang chủ) để thanh menu không bị dịch khi đổi trang */}
-        <button
-          type="button"
-          // key "default" = trang mở thẳng (không có trang trước trong ứng dụng) → về trang chủ, không thoát ra trang web khác.
-          onClick={() => (locationKey !== "default" ? navigate(-1) : navigate("/"))}
-          title="Quay lại trang trước"
-          aria-label="Quay lại trang trước"
-          tabIndex={pathname === "/" ? -1 : 0}
-          aria-hidden={pathname === "/"}
-          className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/70 text-slate-600 transition hover:bg-primary/10 hover:text-primary active:scale-95",
-            pathname === "/" && "invisible"
-          )}
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
         <Link to="/" className="group flex shrink-0 items-center gap-2">
           <OwlMascot
             className="h-10 w-10 shrink-0 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"
@@ -412,7 +395,7 @@ export default function SiteHeader() {
             <span className="font-display text-2xl font-black text-ink">
               Vi<span className="text-primary">Toan</span>
             </span>
-            <span className="mt-0.5 hidden text-xs font-extrabold tracking-wide text-secondary min-[1900px]:block">Toán &amp; Tiếng Việt cho bé ✏️</span>
+            <span className="mt-0.5 hidden text-xs font-extrabold tracking-wide text-secondary min-[1900px]:block">Toán &amp; Tiếng Việt cho bé</span>
           </span>
         </Link>
 
@@ -478,14 +461,18 @@ export default function SiteHeader() {
       {/* ===== Hàng menu đầy đủ (đã đăng nhập, máy tính): mọi mục đều hiện, chữ lớn, không gom vào "Thêm" ===== */}
       {user && (
         <div className="hidden border-t border-white/50 xl:block">
-          <nav className="mx-auto flex max-w-6xl items-center justify-center gap-1 px-4 py-1.5 text-base xl:max-w-none xl:px-10 2xl:gap-2 2xl:px-16 2xl:text-[17px]">
+          <nav className="mx-auto flex max-w-[92rem] lg:px-8 items-center justify-center gap-1 px-4 py-1.5 text-base 2xl:gap-2 2xl:text-[17px]">
             <NavLink to="/" end className={({ isActive }) => navItemClass(isActive)}>
               {NAV_LINKS[0].label}
             </NavLink>
             <GradesDropdown activeGrade={user?.grade} />
             {TOP_NAV_ITEMS.map((item) => (
               <NavLink key={item.to} to={item.to} className={({ isActive }) => navItemClass(isActive)}>
-                <item.Icon className="hidden h-6 w-6 shrink-0 min-[1500px]:block" /> {item.label}
+                {({ isActive }) => (
+                  <>
+                    <item.Icon className={cn("hidden h-6 w-6 shrink-0 min-[1500px]:block", isActive ? "text-white" : item.color)} /> {item.label}
+                  </>
+                )}
               </NavLink>
             ))}
           </nav>

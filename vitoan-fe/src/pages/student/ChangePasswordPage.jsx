@@ -6,6 +6,7 @@ import { useToast } from "../../context/ToastContext.jsx";
 import Button from "../../components/ui/Button.jsx";
 import PasswordInput from "../../components/ui/PasswordInput.jsx";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
+import { Img3D } from "../../lib/icons3d.jsx";
 import PageHeader, { HeaderStat } from "../../components/ui/PageHeader.jsx";
 
 function FieldError({ message }) {
@@ -118,10 +119,10 @@ export default function ChangePasswordPage() {
         <section className="rounded-3xl bg-white p-6 shadow-elevation-1">
           <h2 className="font-display text-xl font-black text-[#0b2340]">Mật khẩu an toàn</h2>
           <ul className="mt-3 space-y-2.5 text-[15px] font-semibold text-slate-600">
-            <li className="flex gap-2"><span>✅</span> Từ 8 ký tự trở lên</li>
-            <li className="flex gap-2"><span>✅</span> Có cả chữ và số</li>
-            <li className="flex gap-2"><span>✅</span> Không dùng ngày sinh hay tên của em</li>
-            <li className="flex gap-2"><span>✅</span> Không nói mật khẩu cho bạn bè</li>
+            <li className="flex gap-2"><Img3D name="check" className="h-5 w-5" /> Từ 8 ký tự trở lên</li>
+            <li className="flex gap-2"><Img3D name="check" className="h-5 w-5" /> Có cả chữ và số</li>
+            <li className="flex gap-2"><Img3D name="check" className="h-5 w-5" /> Không dùng ngày sinh hay tên của em</li>
+            <li className="flex gap-2"><Img3D name="check" className="h-5 w-5" /> Không nói mật khẩu cho bạn bè</li>
           </ul>
         </section>
         <section className="flex items-center gap-4 rounded-3xl bg-gradient-to-br from-sky-50 to-violet-50 p-6 shadow-elevation-1">

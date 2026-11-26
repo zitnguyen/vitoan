@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import useLockScroll from "../../lib/useLockScroll.js";
 import { Link } from "react-router-dom";
-import { RotateCcw, Gem, Volume2 } from "../../components/ui/icons.jsx";
+import { RotateCcw, Gem, Volume2, ChevronLeft } from "../../components/ui/icons.jsx";
 import { reviewSessionService } from "../../api/services";
 import { useAuth } from "../../context/AuthContext.jsx";
 import Spinner from "../../components/ui/Spinner.jsx";
@@ -8,44 +9,14 @@ import Button from "../../components/ui/Button.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
 import FillBlankPrompt from "../../components/quiz/FillBlankPrompt.jsx";
-import QuestionImage from "../../components/quiz/QuestionImage.jsx";
-import { Img3D } from "../../lib/icons3d.jsx";
+import { ChoiceImage } from "../../components/quiz/QuestionImage.jsx";
+import QuestionStage, { choiceGridClass, hasChoiceImages } from "../../components/quiz/QuestionStage.jsx";
 import { playCorrectSound, playWrongSound } from "../../lib/sound.js";
 import { speakQuestionText, stopSpeaking, FILL_TYPES } from "../../lib/speech.js";
 import { cn } from "../../lib/utils";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const TWO_COL = "grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_380px]";
-
-const STEPS = [
-  { icon: "target", title: "ViToan chọn câu em hay sai", text: "Mỗi lượt gồm 10 câu em sai nhiều nhất." },
-  { icon: "brain", title: "Em trả lời lại", text: "Có giải thích ngay sau mỗi câu để hiểu vì sao." },
-  { icon: "star", title: "Đúng 2 lần liên tiếp = nhớ chắc", text: "Câu đã nhớ sẽ không xuất hiện nữa." },
-  { icon: "gem", title: "Nhận điểm thưởng", text: "+2 điểm cho mỗi câu đúng, tối đa 10 câu mỗi ngày." },
-];
-
-function HowItWorks() {
-  return (
-    <section className="rounded-[1.75rem] bg-white p-6 shadow-elevation-1">
-      <h2 className="font-display text-xl font-black text-[#0b2340]">Ôn thông minh hoạt động thế nào?</h2>
-      <ol className="mt-4 space-y-3">
-        {STEPS.map((s, i) => (
-          <li key={s.title} className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-50 to-sky-50">
-              <Img3D name={s.icon} className="h-7 w-7" />
-            </span>
-            <span>
-              <span className="block font-black text-slate-800">
-                {i + 1}. {s.title}
-              </span>
-              <span className="block text-sm font-semibold text-slate-500">{s.text}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
 
 // "Ôn lại câu sai": ViToan chọn các câu em hay sai nhất; đúng 2 lần liên tiếp thì câu đó được coi là đã nhớ
 // (lặp lại ngắt quãng — cách học giúp nhớ lâu hơn việc làm lại cả bài).
@@ -61,6 +32,11 @@ export default function ReviewMistakesPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [finished, setFinished] = useState(false);
+  useLockScroll(!!questions && !finished && questions.length > 0);
+  // Bắt đầu / kết thúc lượt ôn / sang câu mới: về đầu trang.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [questions, finished, idx]);
 
   const due = summary?.due ?? null;
   const loadSummary = useCallback(() => reviewSessionService.summary().then((r) => setSummary(r.data)).catch(() => setSummary({ due: 0, byLesson: [] })), []);
@@ -163,7 +139,6 @@ export default function ReviewMistakesPage() {
         </div>
         {due !== null && <p className="mt-4 text-center text-sm font-semibold text-slate-500">Còn <b className="text-slate-700">{due}</b> câu cần ôn trong tổng số</p>}
       </section>
-      <HowItWorks />
     </aside>
   );
 
@@ -174,7 +149,7 @@ export default function ReviewMistakesPage() {
         <div className={TWO_COL}>
           <section className="rounded-[2rem] bg-white p-8 text-center shadow-elevation-2 sm:p-10">
             <OwlMascot className="mx-auto h-32 w-32" />
-            <p className="mt-3 font-display text-4xl font-black text-slate-800">Ôn xong rồi! 🎉</p>
+            <p className="mt-3 font-display text-4xl font-black text-slate-800">Ôn xong rồi!</p>
             <p className="mt-2 text-lg font-semibold text-slate-500">
               Đúng {stats.right}/{questions.length} câu · đã nhớ chắc <b className="text-primary">{stats.mastered}</b> câu
             </p>
@@ -199,13 +174,26 @@ export default function ReviewMistakesPage() {
     );
   }
 
-  // ===== Đang ôn =====
+  // ===== Đang ôn — toàn màn hình, vừa khít một màn (không phải cuộn) =====
   if (q) {
+    const choiceImgs = hasChoiceImages(q);
     return (
-      <div className="page">
-        <div className={TWO_COL}>
-          <section className="rounded-[2rem] bg-white p-6 shadow-elevation-2 sm:p-8">
-            <div className="flex items-center gap-3">
+      <div className="fixed inset-0 z-40 flex flex-col bg-gradient-to-b from-violet-50 to-sky-50">
+        <div className="mx-auto flex min-h-0 w-full max-w-[92rem] flex-1 flex-col p-3 sm:p-4 lg:px-8">
+          <section className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-[2rem] bg-white p-4 shadow-elevation-2 sm:p-6">
+            <div className="flex shrink-0 items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setQuestions(null);
+                  setFeedback(null);
+                  loadSummary();
+                }}
+                title="Dừng ôn"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
               <p className="font-display text-xl font-black text-slate-800">
                 Câu {idx + 1}/{questions.length}
               </p>
@@ -216,27 +204,31 @@ export default function ReviewMistakesPage() {
               </div>
             </div>
 
-            {q.imageUrl && (
-              <div className="mt-4 flex justify-center rounded-2xl bg-slate-50 p-3">
-                <QuestionImage src={q.imageUrl} zoom={100} />
-              </div>
-            )}
-            {!isFill && <p className="mt-5 whitespace-pre-line text-2xl font-bold leading-relaxed text-slate-800 sm:text-3xl">{q.text}</p>}
-            {(q.type === "listen_choice" || q.type === "listen_fill") && (
-              <button type="button" onClick={() => speakQuestionText(q.audioText || q.text)} className="mt-3 flex items-center gap-2 rounded-full bg-sky-100 px-5 py-2 font-display text-lg font-black text-sky-700">
-                <Volume2 className="h-5 w-5" /> Nghe câu hỏi
-              </button>
-            )}
-
-            {isFill ? (
-              <>
-                <FillBlankPrompt text={q.text} value={value} onChange={setValue} disabled={!!feedback} />
-                {!feedback && (
-                  <Button onClick={() => submit()} disabled={!value.trim() || busy} className="mt-5 rounded-full px-8">Kiểm tra</Button>
-                )}
-              </>
-            ) : (
-              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <QuestionStage
+              className="mt-4"
+              imageUrl={q.imageUrl}
+              hasChoiceImages={choiceImgs}
+              prompt={
+                <>
+                  {!isFill && <p className="whitespace-pre-line text-2xl font-bold leading-snug text-slate-800 sm:text-3xl">{q.text}</p>}
+                  {(q.type === "listen_choice" || q.type === "listen_fill") && (
+                    <button type="button" onClick={() => speakQuestionText(q.audioText || q.text)} className="mt-3 flex items-center gap-2 rounded-full bg-sky-100 px-5 py-2 font-display text-lg font-black text-sky-700">
+                      <Volume2 className="h-5 w-5" /> Nghe câu hỏi
+                    </button>
+                  )}
+                  {isFill && (
+                    <>
+                      <FillBlankPrompt text={q.text} value={value} onChange={setValue} disabled={!!feedback} />
+                      {!feedback && (
+                        <Button onClick={() => submit()} disabled={!value.trim() || busy} className="mt-5 rounded-full px-8">Kiểm tra</Button>
+                      )}
+                    </>
+                  )}
+                </>
+              }
+              choices={
+                isFill ? null : (
+                  <div className={choiceGridClass(choiceImgs, q.choices.length)}>
                 {q.choices.map((c, i) => {
                   const right = feedback && i === feedback.correctIndex;
                   const wrong = feedback && feedback.picked === i && !feedback.correct;
@@ -247,35 +239,40 @@ export default function ReviewMistakesPage() {
                       disabled={!!feedback || busy}
                       onClick={() => submit(i)}
                       className={cn(
-                        "relative min-h-[4.5rem] rounded-2xl px-12 py-3 text-center text-xl font-bold ring-2 transition",
+                        "relative flex min-h-[4.5rem] flex-col items-center justify-center gap-1 rounded-2xl px-12 py-3 text-center text-xl font-bold ring-2 transition sm:text-2xl",
+                        choiceImgs && "h-full min-h-0 px-3 pb-2 pt-10",
                         right && "bg-emerald-50 text-emerald-700 ring-emerald-400",
                         wrong && "bg-rose-50 text-rose-600 ring-rose-400",
                         !feedback && "bg-white text-slate-700 shadow-[0_4px_0_0_#e2e8f0] ring-slate-200 hover:-translate-y-0.5 hover:ring-sky-300",
                         feedback && !right && !wrong && "bg-white text-slate-400 ring-slate-100"
                       )}
                     >
-                      <span className="absolute left-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-slate-100 text-sm font-black text-slate-500">{LETTERS[i]}</span>
-                      {q.choiceImages?.[i] && <img src={q.choiceImages[i]} alt="" className="mx-auto mb-1 max-h-28 w-auto max-w-full rounded-xl object-contain" />}
+                      <span className={cn("absolute left-3 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-sm font-black text-slate-500", choiceImgs ? "top-2" : "top-1/2 -translate-y-1/2")}>{LETTERS[i]}</span>
+                      {q.choiceImages?.[i] && <ChoiceImage src={q.choiceImages[i]} />}
                       {c}
                     </button>
                   );
                 })}
-              </div>
-            )}
+                  </div>
+                )
+              }
+            />
 
             {feedback && (
-              <div className={cn("mt-6 rounded-2xl px-5 py-4", feedback.correct ? "bg-emerald-50" : "bg-rose-50")}>
+              <div className={cn("mt-3 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl px-5 py-3", feedback.correct ? "bg-emerald-50" : "bg-rose-50")}>
+                <div className="min-w-0 flex-1">
                 <p className={cn("font-display text-xl font-black", feedback.correct ? "text-emerald-700" : "text-rose-600")}>
-                  {feedback.correct ? (feedback.mastered ? "Đúng rồi — câu này em đã nhớ chắc! 🌟" : `Đúng rồi! Thêm ${feedback.needMore} lần đúng nữa là nhớ chắc 💪`) : "Chưa đúng — mình xem lại nhé"}
+                  {feedback.correct ? (feedback.mastered ? "Đúng rồi — câu này em đã nhớ chắc!" : `Đúng rồi! Thêm ${feedback.needMore} lần đúng nữa là nhớ chắc`) : "Chưa đúng — mình xem lại nhé"}
                 </p>
                 {!feedback.correct && isFill && <p className="mt-1 font-bold text-slate-700">Đáp án đúng: {feedback.correctText}</p>}
-                {feedback.explanation && <p className="mt-1 font-semibold text-slate-600">💡 {feedback.explanation}</p>}
-                <Button onClick={next} className="mt-4 rounded-full px-8">{idx + 1 >= questions.length ? "Xong" : "Câu tiếp theo"}</Button>
+                {feedback.explanation && <p className="mt-1 font-semibold text-slate-600">Giải thích: {feedback.explanation}</p>}
+                </div>
+                <Button onClick={next} className="ml-auto rounded-full px-8">{idx + 1 >= questions.length ? "Xong" : "Câu tiếp theo"}</Button>
               </div>
             )}
             {error && <p className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
+            {error && <p className="mt-3 shrink-0 text-sm font-semibold text-red-600">{error}</p>}
           </section>
-          {sidebar}
         </div>
       </div>
     );
@@ -284,16 +281,16 @@ export default function ReviewMistakesPage() {
   // ===== Màn giới thiệu =====
   return (
     <div className="page">
-      <PageHeader icon={RotateCcw} tone="violet" title="Ôn lại câu sai" subtitle="ViToan nhắc em ôn đúng những câu hay sai — đúng 2 lần liên tiếp là nhớ chắc" />
-      <div className={cn("mt-5", TWO_COL)}>
+      <PageHeader icon={RotateCcw} tone="violet" title="Ôn lại câu sai" subtitle="Ôn lại những câu em hay làm sai" />
+      <div className="mt-5">
         <section className="rounded-[2rem] bg-white p-8 shadow-elevation-1 sm:p-10">
           {due === null ? (
             <div className="py-12"><Spinner /></div>
           ) : due === 0 ? (
             <div className="text-center">
               <OwlMascot className="mx-auto h-32 w-32" />
-              <p className="mt-3 font-display text-3xl font-black text-slate-800">Em chưa có câu nào cần ôn 🎉</p>
-              <p className="mt-2 text-lg text-slate-500">Khi làm bài và gặp câu sai, ViToan sẽ lưu lại ở đây để em ôn sau.</p>
+              <p className="mt-3 font-display text-3xl font-black text-slate-800">Em chưa có câu nào cần ôn</p>
+              <p className="mt-2 text-lg text-slate-500">Các câu em làm sai sẽ hiện ở đây.</p>
               <Link to="/" className="mt-6 inline-block rounded-full bg-primary px-8 py-3 text-lg font-black text-white shadow-[0_4px_0_0_#049245]">Đi học tiếp</Link>
             </div>
           ) : (
@@ -303,7 +300,7 @@ export default function ReviewMistakesPage() {
                 <p className="mt-2 font-display text-xl font-black text-slate-800">câu em cần ôn lại</p>
               </div>
               <div>
-                <p className="text-lg font-semibold text-slate-600">Mỗi lượt ôn 10 câu — ưu tiên câu sai nhiều nhất. Trả lời đúng được +2 điểm thưởng (tối đa 10 câu mỗi ngày).</p>
+                <p className="text-lg font-semibold text-slate-600">Mỗi lượt 10 câu · +2 điểm mỗi câu đúng</p>
                 {error && <p className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
                 <Button onClick={start} disabled={busy} className="mt-5 rounded-full px-10 py-3 text-lg">{busy ? "Đang chuẩn bị..." : "Bắt đầu ôn"}</Button>
               </div>
@@ -326,7 +323,6 @@ export default function ReviewMistakesPage() {
             </div>
           )}
         </section>
-        <HowItWorks />
       </div>
     </div>
   );

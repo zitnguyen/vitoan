@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import OwlMascot from "../illustrations/OwlMascot.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
@@ -30,9 +30,12 @@ export default function SiteFooter() {
   const { user } = useAuth();
   const isStudent = user?.role === "Student";
   const learnTo = user?.grade?.slug ? `/lop/${user.grade.slug}` : user ? "/chon-lop" : "/#chon-lop";
+  const { pathname } = useLocation();
+  // Đang ở trang học rồi thì không mời "Vào học ngay" nữa (bấm vào chỉ quay về chính trang này).
+  const showCta = !(user && /^\/(lop|bai|luyen-tap)\b/.test(pathname));
 
   return (
-    <footer className="relative mt-16">
+    <footer className="relative mt-8">
       {/* sóng chuyển tiếp từ nền trang xuống chân trang */}
       <svg aria-hidden viewBox="0 0 1440 80" preserveAspectRatio="none" className="block h-12 w-full sm:h-16">
         <path d="M0 80V40C240 0 480 0 720 30s480 50 720 10v40z" fill="#0b2340" />
@@ -41,10 +44,10 @@ export default function SiteFooter() {
         <div aria-hidden className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-primary/15 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-sky-500/15 blur-3xl" />
 
-        <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-4 sm:px-6 xl:max-w-none xl:px-10 2xl:px-16">
+        <div className="relative mx-auto max-w-[92rem] lg:px-8 px-4 pb-8 pt-4 sm:px-6">
           {/* Thẻ kêu gọi */}
+          {showCta && (
           <div className="relative -mt-2 flex flex-col items-center gap-5 overflow-clip rounded-[2rem] bg-gradient-to-r from-primary to-emerald-500 px-6 py-6 text-center shadow-[0_20px_50px_-20px_rgba(0,177,79,0.7)] sm:flex-row sm:px-8 sm:text-left">
-            <Img3D name="sparkles" className="absolute right-[30%] top-3 hidden h-7 w-7 opacity-80 md:block" />
             <OwlMascot className="h-20 w-20 shrink-0" />
             <div className="flex-1">
               <p className="font-display text-2xl font-black text-white">{isStudent ? "Hôm nay mình học gì nhỉ?" : "Cùng cú ViToan học mỗi ngày!"}</p>
@@ -59,6 +62,7 @@ export default function SiteFooter() {
               {user ? "Vào học ngay" : "Học thử miễn phí"}
             </Link>
           </div>
+          )}
 
           {/* Các cột */}
           <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
@@ -101,7 +105,7 @@ export default function SiteFooter() {
               <FooterLink to="/thanh-tich">Huy hiệu & thành tích</FooterLink>
               <FooterLink to="/xep-hang">Bảng xếp hạng</FooterLink>
               <FooterLink to="/doi-qua">Đổi quà</FooterLink>
-              <FooterLink to="/ban-dong-hanh">Hỏi cú AI</FooterLink>
+              <FooterLink to="/ban-dong-hanh">Bạn đồng hành (hỏi cú AI)</FooterLink>
             </FooterCol>
 
             <FooterCol title="Tài khoản & hỗ trợ">
@@ -121,7 +125,7 @@ export default function SiteFooter() {
               <FooterLink to="/tin-tuc">Tin tức giáo dục</FooterLink>
               <li>
                 <a href="mailto:support@vitoan.edu.vn" className="inline-flex items-center gap-2 font-semibold text-slate-300 transition hover:text-white">
-                  <Img3D name="mail" className="h-5 w-5" /> support@vitoan.edu.vn
+                  <Img3D name="mail" className="h-5 w-5 text-current" /> support@vitoan.edu.vn
                 </a>
               </li>
             </FooterCol>
@@ -133,11 +137,11 @@ export default function SiteFooter() {
             <details className="group max-w-xl md:text-right">
               <summary className="cursor-pointer list-none font-semibold text-slate-400 hover:text-slate-200">Ghi nguồn hình ảnh ▾</summary>
               <p className="mt-2 leading-relaxed">
-                Hình 3D:{" "}
-                <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noreferrer" className="underline hover:text-slate-300">
-                  Fluent Emoji
+                Icon:{" "}
+                <a href="https://phosphoricons.com" target="_blank" rel="noreferrer" className="underline hover:text-slate-300">
+                  Phosphor Icons
                 </a>{" "}
-                © Microsoft (MIT). Avatar: "Big Smile" bởi Ashley Seo qua{" "}
+                (MIT). Avatar: "Big Smile" bởi Ashley Seo qua{" "}
                 <a href="https://www.dicebear.com" target="_blank" rel="noreferrer" className="underline hover:text-slate-300">
                   DiceBear
                 </a>{" "}

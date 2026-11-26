@@ -1,5 +1,4 @@
 import { cn } from "../../lib/utils";
-import { Img3D } from "../../lib/icons3d.jsx";
 
 // Tiêu đề trang dùng chung cho mọi trang học sinh — phong cách hiện đại giống trang chủ:
 // dải gradient pastel theo khu vực (tone), tiêu đề đậm, hình 3D cỡ lớn bay nhẹ ở góc phải.
@@ -27,25 +26,19 @@ export function HeaderStat({ value, label, icon: Icon }) {
 export default function PageHeader({ icon: Icon, title, subtitle, tone = "green", right, className }) {
   return (
     <div
-      className={cn("relative flex flex-wrap items-center gap-x-6 gap-y-4 overflow-clip rounded-[2rem] px-6 py-6 sm:px-8 sm:py-7", className)}
+      className={cn("relative flex flex-wrap items-center gap-x-5 gap-y-4 overflow-clip rounded-[1.75rem] px-5 py-5 sm:px-7", className)}
       style={{ background: TONES[tone] || TONES.green }}
     >
-      <div aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/45 blur-2xl" />
-      <Img3D name="sparkles" className="pointer-events-none absolute left-[46%] top-3 hidden h-7 w-7 opacity-70 md:block" />
-
-      <div className="relative min-w-[14rem] flex-1">
-        <h1 className="font-display text-3xl font-black leading-tight text-[#0b2340] sm:text-[2.4rem]">{title}</h1>
-        {subtitle && <p className="mt-2 max-w-xl font-semibold text-slate-600">{subtitle}</p>}
-      </div>
-
-      {right && <div className="relative flex w-full flex-wrap gap-3 sm:w-auto">{right}</div>}
-
       {Icon && (
-        <div className="relative hidden h-24 w-24 shrink-0 items-center justify-center sm:flex">
-          <span aria-hidden className="absolute inset-1 rounded-full bg-white/60 blur-md" />
-          <Icon className="relative h-20 w-20 animate-[float-soft_4s_ease-in-out_infinite] drop-shadow-[0_10px_14px_rgba(11,35,64,0.18)]" />
-        </div>
+        <span className="hidden h-16 w-16 shrink-0 items-center justify-center sm:flex">
+          <Icon className="h-16 w-16" />
+        </span>
       )}
+      <div className="relative min-w-[14rem] flex-1">
+        <h1 className="font-display text-2xl font-black leading-tight text-[#0b2340] sm:text-3xl">{title}</h1>
+        {subtitle && <p className="mt-1 max-w-2xl font-semibold text-slate-600">{subtitle}</p>}
+      </div>
+      {right && <div className="relative flex w-full flex-wrap gap-3 sm:w-auto">{right}</div>}
     </div>
   );
 }

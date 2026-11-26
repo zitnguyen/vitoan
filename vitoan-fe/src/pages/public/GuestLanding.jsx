@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Play, Monitor, Smartphone, Tablet } from "../../components/ui/icons.jsx";
 import { gradeService, userService } from "../../api/services";
 import { cn } from "../../lib/utils";
-import { icon3d } from "../../lib/icons3d.jsx";
+import { Img3D } from "../../lib/icons3d.jsx";
 import { CountUp, Reveal } from "../../components/landing/LandingFx.jsx";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
 import UserAvatar from "../../components/common/UserAvatar.jsx";
@@ -11,14 +11,10 @@ import FloatingIsland from "../../components/common/FloatingIsland.jsx";
 
 // Trang chủ cho khách (chưa đăng nhập) — bố cục tham khảo trang chủ VioEdu: hero bầu trời + linh vật lớn trên đồi hoa,
 // thẻ số liệu đè mép hero, chương trình học, bảng vàng trên "đảo nổi", lộ trình 3 bước, học trên mọi thiết bị,
-// "vì sao chọn" theo đối tượng. Nội dung, số liệu là của ViToan; hình 3D từ Fluent Emoji (MIT, xem lib/icons3d.js).
+// "vì sao chọn" theo đối tượng. Nội dung, số liệu là của ViToan; icon Phosphor (MIT, xem lib/icons3d.jsx).
 
 const NAVY = "#0b2340";
 const CARD_SHADOW = "shadow-[0_18px_50px_-20px_rgba(11,35,64,0.28)]";
-
-function Img3D({ name, className, style, alt = "" }) {
-  return <img src={icon3d(name)} alt={alt} draggable={false} loading="lazy" className={cn("pointer-events-none select-none object-contain", className)} style={style} />;
-}
 
 // ---------- Trang trí: mây ----------
 function Cloud({ className, style }) {
@@ -71,17 +67,6 @@ function FlowerHill() {
         <path d="M0 160C60 70 180 30 300 40s240 40 300 120z" fill="url(#hill)" />
         <path d="M60 160c50-60 130-90 240-86s190 30 250 86z" fill="#65c466" opacity="0.6" />
       </svg>
-      {[
-        ["sunflower", "left-[18%] top-[18%] h-12 w-12", 0],
-        ["blossom", "left-[30%] top-[6%] h-9 w-9", 1.2],
-        ["sunflower", "left-[62%] top-[4%] h-14 w-14", 0.6],
-        ["blossom", "left-[74%] top-[20%] h-10 w-10", 1.8],
-        ["sunflower", "left-[44%] top-[22%] h-10 w-10", 2.4],
-      ].map(([n, pos, d], i) => (
-        <span key={i} className={cn("absolute", pos)}>
-          <Img3D name={n} className="h-full w-full animate-[float-soft_5s_ease-in-out_infinite]" style={{ animationDelay: `${d}s` }} />
-        </span>
-      ))}
     </div>
   );
 }
@@ -286,7 +271,7 @@ const MEDALS = ["bg-amber-300 text-amber-900", "bg-slate-200 text-slate-700", "b
 function PodiumPerson({ row, first }) {
   return (
     <div className="flex flex-col items-center text-center">
-      {first && <Img3D name="crown" className="-mb-1 h-10 w-10 animate-[float-soft_4s_ease-in-out_infinite]" />}
+      {first && <Img3D name="crown" className="-mb-1 h-10 w-10" />}
       <div className="relative rounded-full bg-white p-1.5 shadow-lg">
         <UserAvatar user={{ avatarUrl: row.avatarUrl, fullName: row.name }} size={first ? "h-24 w-24" : "h-20 w-20"} />
         <span className={cn("absolute -bottom-2 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full text-sm font-black ring-4 ring-white", MEDALS[row.rank - 1] || MEDALS[2])}>
@@ -330,10 +315,6 @@ function HallOfFame() {
   return (
     <section id="vinh-danh" className="relative scroll-mt-24 overflow-clip pb-36 pt-32" style={{ background: "linear-gradient(180deg,#3b9cf2 0%,#5fb2f6 45%,#8fcbfa 100%)" }}>
       <CloudBand flip className="top-0" color="#fbfdff" />
-      <Img3D name="cloud" className="absolute left-[4%] top-40 hidden w-32 opacity-90 sm:block" />
-      <Img3D name="cloud" className="absolute right-[6%] top-56 hidden w-40 opacity-80 sm:block" />
-      <Img3D name="trophy" className="absolute bottom-40 left-[8%] hidden w-20 rotate-[-8deg] opacity-90 lg:block" />
-      <Img3D name="medal" className="absolute bottom-48 right-[9%] hidden w-16 rotate-12 opacity-90 lg:block" />
       <div className="relative mx-auto max-w-5xl px-4 sm:px-6">
         <h2 className="text-center font-display text-3xl font-black text-white [text-shadow:0_3px_10px_rgba(11,35,64,0.25)] sm:text-[2.5rem]">Vinh danh Bảng vàng ViToan</h2>
         <p className="mt-3 text-center font-bold text-white/90">Những bạn nhỏ chăm chỉ nhất theo từng lớp</p>

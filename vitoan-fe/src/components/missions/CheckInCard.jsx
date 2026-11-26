@@ -129,7 +129,7 @@ export default function CheckInCard({ compact = false, onCheckedIn }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className={cn("font-display font-black text-[#0b2340]", compact ? "text-xl" : "text-2xl")}>Điểm danh nhận quà</h2>
-          <p className="mt-0.5 text-sm font-semibold text-slate-500">Vào học mỗi ngày — ngày thứ 7 liên tiếp nhận hộp quà lớn!</p>
+          <p className="mt-0.5 text-sm font-semibold text-slate-500">Điểm danh 7 ngày liên tiếp nhận hộp quà lớn</p>
         </div>
         <span className="flex items-center gap-1.5 rounded-full bg-orange-50 px-3.5 py-1.5 text-sm font-black text-orange-500">
           <Img3D name="fire" className="h-5 w-5" /> {st.activeStreak ?? st.streak} ngày liên tiếp
@@ -150,8 +150,7 @@ export default function CheckInCard({ compact = false, onCheckedIn }) {
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-semibold text-slate-400">
-          {st.checkedToday ? "Mai quay lại để giữ chuỗi nhé!" : "Bỏ lỡ 1 ngày là chuỗi quay về ngày 1."}
-          {!compact && ` · Kỷ lục ${st.bestStreak} ngày · Tổng ${st.totalDays} ngày`}
+          {!compact && `Kỷ lục ${st.bestStreak} ngày · Tổng ${st.totalDays} ngày`}
         </p>
         {st.checkedToday ? (
           <span className="flex items-center gap-2 rounded-full bg-slate-100 px-5 py-2.5 text-sm font-black text-slate-500">

@@ -48,7 +48,7 @@ export default function OnboardingModal() {
         <div className="px-6 pb-6 pt-4">
           {step === 0 && (
             <div className="text-center">
-              <p className="font-display text-3xl font-black text-slate-800">Chào {firstName}! 👋</p>
+              <p className="font-display text-3xl font-black text-slate-800">Chào {firstName}!</p>
               <p className="mt-2 text-lg font-semibold text-slate-600">Mình là cú ViToan. Mình sẽ đồng hành cùng em học Toán và Tiếng Việt mỗi ngày thật vui!</p>
               <button type="button" onClick={() => setStep(1)} className="mt-6 w-full rounded-full bg-primary py-3 font-display text-lg font-black text-white shadow-[0_4px_0_0_#049245] transition hover:-translate-y-0.5">
                 Bắt đầu thôi

@@ -17,7 +17,7 @@ async function liveReminders(user) {
     Attempt.countDocuments({ student: user._id, createdAt: { $gte: new Date(dayStart(vnDayKey())) } }),
   ]);
   if (streak >= 2 && today === 0) {
-    out.push({ _id: "live-streak", live: true, icon: "🔥", title: `Giữ chuỗi ${streak} ngày học!`, body: "Hôm nay em chưa học bài nào — làm 1 bài luyện tập để không mất chuỗi nhé.", link: "/" });
+    out.push({ _id: "live-streak", live: true, icon: "fire", title: `Giữ chuỗi ${streak} ngày học`, body: "Hôm nay em chưa luyện tập bài nào.", link: "/" });
   }
   const missions = await Mission.find({ isActive: true }).lean();
   let ready = 0;
@@ -26,7 +26,7 @@ async function liveReminders(user) {
     const [progress, claim] = await Promise.all([computeMissionProgress(user._id, m, now), MissionClaim.exists({ student: user._id, mission: m._id, periodKey })]);
     if (progress >= m.goalValue && !claim) ready += 1;
   }
-  if (ready > 0) out.push({ _id: "live-missions", live: true, icon: "🎁", title: `${ready} nhiệm vụ đã xong — nhận thưởng thôi!`, body: "Bấm để nhận điểm thưởng.", link: "/nhiem-vu" });
+  if (ready > 0) out.push({ _id: "live-missions", live: true, icon: "gift", title: `${ready} nhiệm vụ chờ nhận thưởng`, body: "Vào trang Nhiệm vụ để nhận điểm thưởng.", link: "/nhiem-vu" });
   return out;
 }
 

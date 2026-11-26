@@ -63,9 +63,6 @@ export default function LoginPage() {
         <div className="grid w-full grid-cols-1 overflow-clip rounded-[2rem] bg-white shadow-[0_30px_70px_-30px_rgba(11,35,64,0.45)] md:grid-cols-2">
           <div className="relative hidden flex-col items-center justify-center overflow-clip p-10 text-center md:flex" style={{ background: "linear-gradient(150deg,#d4ecff 0%,#e7dcff 55%,#ffdcee 100%)" }}>
             <div aria-hidden className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/50 blur-2xl" />
-            <Img3D name="star" className="absolute left-8 top-10 h-14 w-14 animate-[float-soft_4s_ease-in-out_infinite]" />
-            <Img3D name="books" className="absolute right-10 top-16 h-12 w-12 animate-[float-soft_5s_ease-in-out_infinite]" />
-            <Img3D name="pencil" className="absolute bottom-12 left-12 h-10 w-10 animate-[float-soft_4.5s_ease-in-out_infinite]" />
             <OwlMascot className="relative h-44 w-44 drop-shadow-[0_16px_20px_rgba(11,35,64,0.18)]" covering={passwordFocused} shake={shake} />
             <h2 className="relative mt-4 font-display text-3xl font-black text-[#0b2340]">Chào mừng trở lại!</h2>
             <p className="relative mt-2 max-w-xs font-semibold text-slate-600">Cùng tiếp tục luyện tập Toán &amp; Tiếng Việt hôm nay nhé.</p>

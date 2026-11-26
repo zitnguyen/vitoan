@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { History, Inbox, ChevronRight, Award, ClipboardCheck, BookOpen, CheckCircle2, XCircle, TrendingUp, MessageSquareQuote } from "../../components/ui/icons.jsx";
-import { attemptService, badgeService, testAttemptService } from "../../api/services";
+import { History, Inbox, ChevronRight, ClipboardCheck, BookOpen, CheckCircle2, XCircle, TrendingUp, MessageSquareQuote } from "../../components/ui/icons.jsx";
+import { attemptService, testAttemptService } from "../../api/services";
 import Spinner from "../../components/ui/Spinner.jsx";
 import { cn } from "../../lib/utils";
 import PageHeader, { HeaderStat } from "../../components/ui/PageHeader.jsx";
-import { Img3D } from "../../lib/icons3d.jsx";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
 
 function EmptyState({ text }) {
@@ -153,16 +152,14 @@ export default function HistoryPage() {
   const [attempts, setAttempts] = useState([]);
   const [testAttempts, setTestAttempts] = useState([]);
   const [totals, setTotals] = useState({ practice: 0, tests: 0 });
-  const [badges, setBadges] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     attemptService.practiceSummary().then((r) => setSummary(r.data)).catch(() => {});
-    Promise.all([attemptService.myHistory(), badgeService.myBadges(), testAttemptService.myHistory()]).then(
-      ([historyRes, badgesRes, testHistoryRes]) => {
+    Promise.all([attemptService.myHistory(), testAttemptService.myHistory()]).then(
+      ([historyRes, testHistoryRes]) => {
         setAttempts(historyRes.data);
         setTotals({ practice: historyRes.total ?? historyRes.data.length, tests: testHistoryRes.total ?? testHistoryRes.data.length });
-        setBadges(badgesRes.data);
         setTestAttempts(testHistoryRes.data);
         setLoading(false);
       }
@@ -189,38 +186,9 @@ export default function HistoryPage() {
             <>
               <HeaderStat icon={BookOpen} value={totals.practice} label="luyện tập" />
               <HeaderStat icon={ClipboardCheck} value={totals.tests} label="kiểm tra" />
-              <HeaderStat icon={Award} value={badges.length} label="huy hiệu" />
             </>
           }
         />
-
-        <section className="mt-5">
-          <h2 className="section-title">
-            <Award className="h-5 w-5 text-amber-500" /> Huy hiệu của em
-          </h2>
-          {badges.length === 0 ? (
-            <Link to="/thanh-tich" className="mt-3 flex items-center gap-3 rounded-2xl bg-white px-5 py-3 font-semibold text-slate-500 shadow-elevation-1 transition hover:-translate-y-0.5">
-              <Img3D name="lock" className="h-9 w-9" /> Chưa có huy hiệu nào — hoàn thành bài học để mở khoá nhé! <span className="ml-auto font-black text-primary">Xem huy hiệu →</span>
-            </Link>
-          ) : (
-            <div className="mt-3 flex flex-wrap gap-3">
-              {badges.map((sb) => (
-                <div
-                  key={sb._id}
-                  className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-elevation-1 ring-1 ring-amber-100"
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-400 text-white">
-                    <Award className="h-4.5 w-4.5" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-slate-800">{sb.badge?.name}</p>
-                    {sb.badge?.description && <p className="text-caption text-slate-500">{sb.badge.description}</p>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
 
         <PracticeSummary summary={summary} />
 

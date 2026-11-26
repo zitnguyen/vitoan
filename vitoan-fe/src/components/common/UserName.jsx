@@ -1,4 +1,5 @@
 import { cn } from "../../lib/utils";
+import { Img3D } from "../../lib/icons3d.jsx";
 import { isVip } from "./UserAvatar.jsx";
 
 // Màu tên đổi được ở trang Đổi quà.
@@ -29,7 +30,7 @@ export function TitleChip({ title, className }) {
         className
       )}
     >
-      🏅 {title}
+      <Img3D name="medal" className="h-3.5 w-3.5 text-amber-600" /> {title}
     </span>
   );
 }
