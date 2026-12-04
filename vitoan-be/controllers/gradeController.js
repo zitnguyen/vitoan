@@ -1,45 +1,10 @@
-const Grade = require("../models/Grade");
-const Chapter = require("../models/Chapter");
-const { isStaff } = require("../utils/rbac");
+// Controller lớp học: nhận request → gọi catalogService → trả JSON.
+const catalog = require("../services/catalogService");
+const handle = require("../utils/asyncHandler");
 
-async function list(req, res, next) {
-  try {
-    const isAdmin = isStaff(req.user);
-    const grades = await Grade.find(isAdmin ? {} : { isPublished: { $ne: false } }).sort({ order: 1 });
-    res.json({ success: true, data: grades });
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function create(req, res, next) {
-  try {
-    const grade = await Grade.create(req.body);
-    res.status(201).json({ success: true, data: grade });
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function update(req, res, next) {
-  try {
-    const grade = await Grade.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true });
-    if (!grade) return res.status(404).json({ success: false, message: "Không tìm thấy lớp" });
-    res.json({ success: true, data: grade });
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function remove(req, res, next) {
-  try {
-    const used = await Chapter.countDocuments({ grade: req.params.id });
-    if (used) return res.status(400).json({ success: false, message: `Lớp này còn ${used} chương học, hãy xoá hoặc chuyển chương trước. Muốn ẩn khỏi học sinh thì tắt “Hiển thị”.` });
-    await Grade.findByIdAndDelete(req.params.id);
-    res.json({ success: true, data: null });
-  } catch (err) {
-    next(err);
-  }
-}
+const list = handle(async (req, res) => res.json({ success: true, data: await catalog.listGrades(req.user) }));
+const create = handle(async (req, res) => res.status(201).json({ success: true, data: await catalog.createGrade(req.body) }));
+const update = handle(async (req, res) => res.json({ success: true, data: await catalog.updateGrade(req.params.id, req.body) }));
+const remove = handle(async (req, res) => res.json({ success: true, data: await catalog.removeGrade(req.params.id) }));
 
 module.exports = { list, create, update, remove };

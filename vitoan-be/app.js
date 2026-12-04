@@ -4,12 +4,12 @@ const cors = require("cors");
 const helmet = require("helmet");
 const compression = require("compression");
 const cookieParser = require("cookie-parser");
-const rateLimit = require("express-rate-limit");
 const mongoSanitizeExpress5 = require("./middleware/mongoSanitizeExpress5");
 const hpp = require("hpp");
 
 const { getAllowedOrigins } = require("./config/corsOrigins");
 const errorHandler = require("./middleware/errorHandler");
+const { apiLimiter, authLimiter, AUTH_PATHS, otpSendLimiter, OTP_SEND_PATHS } = require("./middleware/rateLimiters");
 
 const authRoutes = require("./routes/authRoutes");
 const gradeRoutes = require("./routes/gradeRoutes");
@@ -59,46 +59,9 @@ app.use(
 app.use(helmet());
 app.use(compression());
 
-const isProduction = process.env.NODE_ENV === "production";
-const RATE_LIMIT_MESSAGE = { success: false, message: "Quá nhiều yêu cầu, vui lòng thử lại sau ít phút" };
-
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: isProduction ? 500 : 10000,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: RATE_LIMIT_MESSAGE,
-});
 app.use("/api", apiLimiter);
-
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: isProduction ? 20 : 500,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: "Quá nhiều yêu cầu, vui lòng thử lại sau ít phút" },
-});
-app.use(
-  [
-    "/api/auth/login",
-    "/api/auth/register",
-    "/api/auth/verify-register",
-    "/api/auth/resend-register",
-    "/api/auth/forgot-password",
-    "/api/auth/verify-reset-code",
-    "/api/auth/reset-password",
-  ],
-  authLimiter
-);
-
-const otpSendLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  max: isProduction ? 10 : 200,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: "Bạn đã yêu cầu gửi mã quá nhiều lần, vui lòng thử lại sau" },
-});
-app.use(["/api/auth/register", "/api/auth/resend-register", "/api/auth/forgot-password", "/api/auth/phone/send"], otpSendLimiter);
+app.use(AUTH_PATHS, authLimiter);
+app.use(OTP_SEND_PATHS, otpSendLimiter);
 
 const smallJson = express.json({ limit: "2mb" });
 const bigJson = express.json({ limit: "30mb" }); // riêng cho khôi phục sao lưu

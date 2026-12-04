@@ -1,67 +1,22 @@
-const Comment = require("../models/Comment");
-const { isStaff } = require("../utils/rbac");
+// Controller bình luận: nhận request → gọi commentService → trả JSON.
+const commentService = require("../services/commentService");
+const handle = require("../utils/asyncHandler");
 
-async function listByLesson(req, res, next) {
-  try {
-    const { page = 1, limit = 10 } = req.query;
-    const skip = (Number(page) - 1) * Number(limit);
-    const [comments, total] = await Promise.all([
-      Comment.find({ lesson: req.params.lessonId })
-        .populate({ path: "user", select: "fullName avatarUrl role grade equippedFrame equippedTitle nameColor vipUntil", populate: { path: "grade", select: "name" } })
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(Number(limit)),
-      Comment.countDocuments({ lesson: req.params.lessonId }),
-    ]);
-    res.json({ success: true, data: comments, total });
-  } catch (err) {
-    next(err);
-  }
-}
+const listByLesson = handle(async (req, res) => {
+  const { comments, total } = await commentService.listByLesson(req.params.lessonId, req.query);
+  res.json({ success: true, data: comments, total });
+});
 
-async function create(req, res, next) {
-  try {
-    const { lesson, text } = req.body;
-    if (!text || !text.trim()) {
-      return res.status(400).json({ success: false, message: "Nội dung bình luận không được để trống" });
-    }
-    const comment = await Comment.create({ lesson, user: req.user._id, text: text.trim() });
-    await comment.populate({ path: "user", select: "fullName avatarUrl role grade equippedFrame equippedTitle nameColor vipUntil", populate: { path: "grade", select: "name" } });
-    res.status(201).json({ success: true, data: comment });
-  } catch (err) {
-    next(err);
-  }
-}
+const create = handle(async (req, res) => {
+  res.status(201).json({ success: true, data: await commentService.createComment(req.user._id, req.body) });
+});
 
-async function toggleLike(req, res, next) {
-  try {
-    const comment = await Comment.findById(req.params.id);
-    if (!comment) return res.status(404).json({ success: false, message: "Không tìm thấy bình luận" });
-    const userId = req.user._id.toString();
-    const idx = comment.likes.findIndex((id) => id.toString() === userId);
-    if (idx >= 0) comment.likes.splice(idx, 1);
-    else comment.likes.push(req.user._id);
-    await comment.save();
-    res.json({ success: true, data: { likeCount: comment.likes.length, liked: idx < 0 } });
-  } catch (err) {
-    next(err);
-  }
-}
+const toggleLike = handle(async (req, res) => {
+  res.json({ success: true, data: await commentService.toggleLike(req.user._id, req.params.id) });
+});
 
-async function remove(req, res, next) {
-  try {
-    const comment = await Comment.findById(req.params.id);
-    if (!comment) return res.status(404).json({ success: false, message: "Không tìm thấy bình luận" });
-    const isOwner = comment.user.toString() === req.user._id.toString();
-    const isAdmin = isStaff(req.user);
-    if (!isOwner && !isAdmin) {
-      return res.status(403).json({ success: false, message: "Không có quyền xoá bình luận này" });
-    }
-    await comment.deleteOne();
-    res.json({ success: true, data: null });
-  } catch (err) {
-    next(err);
-  }
-}
+const remove = handle(async (req, res) => {
+  res.json({ success: true, data: await commentService.removeComment(req.user, req.params.id) });
+});
 
 module.exports = { listByLesson, create, toggleLike, remove };

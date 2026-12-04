@@ -56,7 +56,7 @@ export default function TestLockedView({ lock, message, backTo = "/kiem-tra" }) 
                 <h2 className="flex items-center gap-2 font-display text-2xl font-black text-[#0b2340]">
                   <Img3D name="books" className="h-8 w-8" /> Các bài em cần học ({lock.missing.length})
                 </h2>
-                <p className="mt-1 font-semibold text-slate-500">Bấm “Học” để xem video và kiến thức, “Luyện tập” để làm bài và đạt từ 80%.</p>
+                <p className="mt-1 font-semibold text-slate-500">Bấm “Học” để xem video và kiến thức, “Luyện tập” để làm xong bài luyện tập.</p>
                 <ul className="mt-4 grid grid-cols-1 gap-3 2xl:grid-cols-2">
                   {lock.missing.map((l, i) => (
                     <li key={l._id} className="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3 transition hover:bg-slate-100">

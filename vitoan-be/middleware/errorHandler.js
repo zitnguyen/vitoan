@@ -24,7 +24,6 @@ function describeValidation(err) {
 }
 
 function errorHandler(err, req, res, next) {
-  console.error(err);
   let status = err.status || 500;
   let message = err.message;
   if (err.name === "ValidationError") {
@@ -38,9 +37,12 @@ function errorHandler(err, req, res, next) {
     message = "Dữ liệu này đã tồn tại";
   }
   const isClientError = status >= 400 && status < 500;
+  const showMessage = isClientError || err.expose; // HttpError do service ném: thông báo viết cho người dùng
+  if (!showMessage) console.error(err); // chỉ in lỗi máy chủ bất ngờ
   res.status(status).json({
     success: false,
-    message: isClientError ? message || "Yêu cầu không hợp lệ" : "Lỗi máy chủ, vui lòng thử lại sau",
+    message: showMessage ? message || "Yêu cầu không hợp lệ" : "Lỗi máy chủ, vui lòng thử lại sau",
+    ...(showMessage && err.extra ? err.extra : {}), // dữ liệu kèm lỗi (HttpError.extra)
   });
 }
 

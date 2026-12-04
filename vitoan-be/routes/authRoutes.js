@@ -20,7 +20,7 @@ const {
   me,
 } = require("../controllers/authController");
 const { protect } = require("../middleware/authMiddleware");
-const uploadAvatarMiddleware = require("../middleware/uploadAvatar");
+const { avatarUpload } = require("../middleware/uploadAvatar");
 
 const router = express.Router();
 
@@ -37,17 +37,7 @@ router.post("/phone/verify", protect, verifyPhoneCode);
 router.post("/grade", protect, setGrade);
 router.put("/profile", protect, updateProfile);
 router.put("/preferences", protect, updatePreferences);
-router.post("/avatar", protect, (req, res, next) => {
-  uploadAvatarMiddleware.single("avatar")(req, res, (err) => {
-    if (err) {
-      return res.status(400).json({
-        success: false,
-        message: err.code === "LIMIT_FILE_SIZE" ? "Ảnh không được vượt quá 5MB" : err.message || "Tải ảnh thất bại",
-      });
-    }
-    next();
-  });
-}, uploadAvatar);
+router.post("/avatar", protect, avatarUpload, uploadAvatar);
 router.put("/change-password", protect, changePassword);
 router.post("/refresh", refresh);
 router.post("/logout", logout);

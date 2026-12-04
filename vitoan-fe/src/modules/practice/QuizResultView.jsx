@@ -127,7 +127,7 @@ function FeedbackPanel({ feedback }) {
           <span className="rounded-full bg-secondary/10 px-2.5 py-0.5 text-xs font-bold text-secondary">{feedback.level}</span>
         )}
       </p>
-      {feedback.passPercent && (
+      {feedback.passPercent > 0 && (
         <p
           className={cn(
             "mt-2 rounded-xl px-3 py-2 text-sm font-semibold",

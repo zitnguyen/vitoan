@@ -1,69 +1,9 @@
-const Notification = require("../models/Notification");
-const Mission = require("../models/Mission");
-const MissionClaim = require("../models/MissionClaim");
-const Attempt = require("../models/Attempt");
-const { getPeriodRange, computeMissionProgress } = require("../utils/missionStats");
-const { computeStreak } = require("../utils/badgeStats");
-const { vnDayKey } = require("../utils/checkin");
+// Controller thông báo: nhận request → gọi notificationService → trả JSON.
+const notificationService = require("../services/notificationService");
+const handle = require("../utils/asyncHandler");
 
-const dayStart = (key) => new Date(`${key}T00:00:00Z`).getTime() - 7 * 3600 * 1000;
-
-async function liveReminders(user) {
-  const out = [];
-  const now = new Date();
-  const [streak, today] = await Promise.all([
-    computeStreak(user._id),
-    Attempt.countDocuments({ student: user._id, createdAt: { $gte: new Date(dayStart(vnDayKey())) } }),
-  ]);
-  if (streak >= 2 && today === 0) {
-    out.push({ _id: "live-streak", live: true, icon: "fire", title: `Giữ chuỗi ${streak} ngày học`, body: "Hôm nay em chưa luyện tập bài nào.", link: "/" });
-  }
-  const missions = await Mission.find({ isActive: true }).lean();
-  let ready = 0;
-  for (const m of missions) {
-    const { periodKey } = getPeriodRange(m.type, now);
-    const [progress, claim] = await Promise.all([computeMissionProgress(user._id, m, now), MissionClaim.exists({ student: user._id, mission: m._id, periodKey })]);
-    if (progress >= m.goalValue && !claim) ready += 1;
-  }
-  if (ready > 0) out.push({ _id: "live-missions", live: true, icon: "gift", title: `${ready} nhiệm vụ chờ nhận thưởng`, body: "Vào trang Nhiệm vụ để nhận điểm thưởng.", link: "/nhiem-vu" });
-  return out;
-}
-
-async function list(req, res, next) {
-  try {
-    const [stored, unreadStored, live] = await Promise.all([
-      Notification.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(20).lean(),
-      Notification.countDocuments({ user: req.user._id, readAt: { $exists: false } }),
-      liveReminders(req.user),
-    ]);
-    res.json({
-      success: true,
-      data: {
-        items: [...live, ...stored.map((n) => ({ ...n, read: !!n.readAt }))],
-        unread: unreadStored + live.length,
-      },
-    });
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function markRead(req, res, next) {
-  try {
-    await Notification.updateOne({ _id: req.params.id, user: req.user._id }, { $set: { readAt: new Date() } });
-    res.json({ success: true, data: null });
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function markAllRead(req, res, next) {
-  try {
-    await Notification.updateMany({ user: req.user._id, readAt: { $exists: false } }, { $set: { readAt: new Date() } });
-    res.json({ success: true, data: null });
-  } catch (err) {
-    next(err);
-  }
-}
+const list = handle(async (req, res) => res.json({ success: true, data: await notificationService.listNotifications(req.user) }));
+const markRead = handle(async (req, res) => res.json({ success: true, data: await notificationService.markRead(req.user._id, req.params.id) }));
+const markAllRead = handle(async (req, res) => res.json({ success: true, data: await notificationService.markAllRead(req.user._id) }));
 
 module.exports = { list, markRead, markAllRead };

@@ -27,8 +27,20 @@ function fileFilter(req, file, cb) {
   cb(null, true);
 }
 
-module.exports = multer({
-  storage,
-  fileFilter,
-  limits: { fileSize: 5 * 1024 * 1024 },
-});
+const upload = multer({ storage, fileFilter, limits: { fileSize: 5 * 1024 * 1024 } });
+
+// Middleware dùng trong route: nhận trường "image", lỗi thì trả 400 kèm lý do.
+function imageUpload(req, res, next) {
+  upload.single("image")(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({
+        success: false,
+        message: err.code === "LIMIT_FILE_SIZE" ? "Ảnh không được vượt quá 5MB" : err.message || "Tải ảnh thất bại",
+      });
+    }
+    next();
+  });
+}
+
+module.exports = upload;
+module.exports.imageUpload = imageUpload;

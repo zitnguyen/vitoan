@@ -1,44 +1,8 @@
-const Question = require("../models/Question");
-const Lesson = require("../models/Lesson");
-const { chatCompletion } = require("../services/ai/gemini");
+// Controller gợi ý AI: nhận request → gọi aiAssistService → trả JSON.
+const aiAssistService = require("../services/aiAssistService");
+const handle = require("../utils/asyncHandler");
 
-const cache = new Map(); // questionId -> hint string
-
-async function requestHint(question) {
-  const choicesText = question.choices?.length ? `Các lựa chọn: ${question.choices.join(", ")}.` : "";
-  const prompt = `Học sinh tiểu học đang làm câu hỏi luyện tập: "${question.text}". ${choicesText}
-Hãy đưa ra một gợi ý NGẮN GỌN (1-2 câu), thân thiện, giúp em suy nghĩ đúng hướng để tự tìm ra đáp án.
-Tuyệt đối KHÔNG được nói ra đáp án đúng hoặc gợi ý trực tiếp phương án nào đúng. Dùng tiếng Việt, giọng điệu vui vẻ, khích lệ, phù hợp với trẻ em.`;
-
-  const hint = await chatCompletion([{ role: "user", content: prompt }], { maxTokens: 120 });
-  return hint || "Xin lỗi, hiện AI chưa nghĩ ra gợi ý cho câu này.";
-}
-
-async function getHint(req, res, next) {
-  try {
-    if (!process.env.GEMINI_API_KEY) {
-      return res.status(503).json({ success: false, message: "Tính năng gợi ý AI chưa được cấu hình" });
-    }
-
-    const question = await Question.findById(req.params.id);
-    if (!question) return res.status(404).json({ success: false, message: "Không tìm thấy câu hỏi" });
-
-    const lesson = await Lesson.findById(question.lesson).select("isTrial");
-    if (!req.user && !lesson?.isTrial) {
-      return res.status(401).json({ success: false, message: "Vui lòng đăng nhập để dùng gợi ý AI" });
-    }
-
-    const key = String(question._id);
-    if (!cache.has(key)) {
-      const hint = await requestHint(question);
-      if (cache.size > 500) cache.clear();
-      cache.set(key, hint);
-    }
-
-    res.json({ success: true, data: { hint: cache.get(key) } });
-  } catch (err) {
-    next(err);
-  }
-}
+// POST /questions/:id/hint
+const getHint = handle(async (req, res) => res.json({ success: true, data: await aiAssistService.getHint(req.user, req.params.id) }));
 
 module.exports = { getHint };

@@ -1,9 +1,9 @@
 const ArenaSettlement = require("../../models/ArenaSettlement");
 const ArenaChallenge = require("../../models/ArenaChallenge");
 const ArenaRun = require("../../models/ArenaRun");
-const { sweepChallenges, settleAllGrades } = require("../../controllers/arena");
-
-const EVERY_MS = 5 * 60 * 1000; // 5 phút
+const { sweepChallenges } = require("./cleanupService");
+const { settleAllGrades } = require("./leaderboardService");
+const { JOB_EVERY_MS: EVERY_MS } = require("./constants"); // 5 phút
 
 async function migrateLegacySettlements() {
   const legacy = await ArenaSettlement.find({ $or: [{ grade: { $exists: false } }, { grade: null }] });

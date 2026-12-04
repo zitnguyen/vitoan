@@ -1,68 +1,13 @@
-const MAX_CHUNK = 190;
-const cache = new Map();
+// Controller đọc chữ thành tiếng: nhận request → gọi aiAssistService → trả file mp3.
+const aiAssistService = require("../services/aiAssistService");
+const handle = require("../utils/asyncHandler");
 
-function splitIntoChunks(text) {
-  const sentences = text.split(/(?<=[.!?,])\s+/);
-  const chunks = [];
-  let current = "";
-  for (const sentence of sentences) {
-    if ((current + " " + sentence).trim().length > MAX_CHUNK) {
-      if (current) chunks.push(current.trim());
-      current = sentence;
-      while (current.length > MAX_CHUNK) {
-        chunks.push(current.slice(0, MAX_CHUNK));
-        current = current.slice(MAX_CHUNK);
-      }
-    } else {
-      current = (current + " " + sentence).trim();
-    }
-  }
-  if (current) chunks.push(current.trim());
-  return chunks.length ? chunks : [text.slice(0, MAX_CHUNK)];
-}
-
-async function fetchChunkAudio(chunk, idx, total) {
-  const url =
-    "https://translate.google.com/translate_tts" +
-    `?ie=UTF-8&client=tw-ob&tl=vi&q=${encodeURIComponent(chunk)}&total=${total}&idx=${idx}&textlen=${chunk.length}`;
-  const res = await fetch(url, {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
-      Referer: "https://translate.google.com/",
-    },
-  });
-  if (!res.ok) throw new Error(`TTS upstream trả về ${res.status}`);
-  return Buffer.from(await res.arrayBuffer());
-}
-
-async function speak(req, res, next) {
-  try {
-    const text = String(req.query.text || "").trim();
-    if (!text) return res.status(400).json({ success: false, message: "Thiếu tham số text" });
-    const key = text.slice(0, 500);
-
-    if (cache.has(key)) {
-      res.set("Content-Type", "audio/mpeg");
-      res.set("Cache-Control", "public, max-age=86400");
-      return res.send(cache.get(key));
-    }
-
-    const chunks = splitIntoChunks(key);
-    const buffers = [];
-    for (let i = 0; i < chunks.length; i++) {
-      buffers.push(await fetchChunkAudio(chunks[i], i, chunks.length));
-    }
-    const audio = Buffer.concat(buffers);
-
-    if (cache.size > 500) cache.clear();
-    cache.set(key, audio);
-
-    res.set("Content-Type", "audio/mpeg");
-    res.set("Cache-Control", "public, max-age=86400");
-    res.send(audio);
-  } catch (err) {
-    next(err);
-  }
-}
+// GET /tts?text=
+const speak = handle(async (req, res) => {
+  const audio = await aiAssistService.speech(req.query.text);
+  res.set("Content-Type", "audio/mpeg");
+  res.set("Cache-Control", "public, max-age=86400"); // trình duyệt giữ 1 ngày
+  res.send(audio);
+});
 
 module.exports = { speak };

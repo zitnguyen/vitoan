@@ -299,7 +299,7 @@ export default function ArenaPage() {
   }, [phase, run, idx]);
 
   // ---- vào trận ----
-  function beginRun(data) {
+  function beginRun(data) { // [ĐT] vào trận: đặt lại trạng thái, bắt đầu đếm giờ
     setRun(data);
     setIdx(0);
     setPicked(null);
@@ -400,7 +400,7 @@ export default function ArenaPage() {
     return () => clearInterval(t);
   }, [phase, result, liveFinal, refreshUser]);
 
-  async function startSolo() {
+  async function startSolo() { // [ĐT] nút Chơi ngay
     setError("");
     setBusy(true);
     try {
@@ -455,7 +455,7 @@ export default function ArenaPage() {
       const ms = Math.min(Date.now() - qStart.current, (run.secondsPerQuestion + 2) * 1000);
       setPicked(selectedIndex);
       try {
-        const res = (await arenaService.answer(run.runId, { question: q._id, selectedIndex, ms })).data;
+        const res = (await arenaService.answer(run.runId, { question: q._id, selectedIndex, ms })).data; // [ĐT] gửi đáp án lên server chấm
         setFeedback(res);
         setCombo(res.combo);
         setScore(res.score);
@@ -475,7 +475,7 @@ export default function ArenaPage() {
     const t = setInterval(() => {
       const left = run.secondsPerQuestion - (Date.now() - qStart.current) / 1000;
       setRemaining(Math.max(0, left));
-      if (left <= 0) submitAnswer(-1);
+      if (left <= 0) submitAnswer(-1); // [ĐT] hết 30 giây → tự gửi -1 (tính sai)
     }, 100);
     return () => clearInterval(t);
   }, [phase, feedback, run, submitAnswer]);
@@ -495,7 +495,7 @@ export default function ArenaPage() {
     }
     setBusy(true);
     try {
-      const res = (await arenaService.finish(run.runId)).data;
+      const res = (await arenaService.finish(run.runId)).data; // [ĐT] xong câu 10 → kết thúc lượt
       setResult(res);
       setPhase("result");
       refreshUser?.().catch?.(() => {});
@@ -508,7 +508,7 @@ export default function ArenaPage() {
     }
   }, [run, idx, refreshUser, loadOverview]);
 
-  async function quitRun() {
+  async function quitRun() { // [ĐT] nút Thoát → gọi finish, câu chưa làm tính sai
     const msg = live
       ? "Thoát trận đấu trực tiếp? Các câu chưa làm tính là sai, nếu đối thủ chơi xong em sẽ bị tính thua."
       : run?.challengeId
@@ -563,7 +563,7 @@ export default function ArenaPage() {
   async function useFifty() {
     if (lifeUsed || feedback || !run) return;
     try {
-      const res = (await arenaService.fifty(run.runId, run.questions[idx]._id)).data;
+      const res = (await arenaService.fifty(run.runId, run.questions[idx]._id)).data; // [ĐT] nút 50:50
       setHidden(res.hide);
       setLifeUsed(true);
     } catch (e) {

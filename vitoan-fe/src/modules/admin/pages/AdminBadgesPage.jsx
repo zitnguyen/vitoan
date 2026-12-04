@@ -9,7 +9,7 @@ import { useDialog } from "../../../context/DialogContext.jsx";
 
 // Điều kiện đạt huy hiệu (khớp utils/badgeStats.js ở backend).
 const CONDITIONS = {
-  lessons_completed: { label: "Số bài học đã học xong (đạt từ 80%)", unit: "bài" },
+  lessons_completed: { label: "Số bài học đã học xong (đã làm xong bài luyện tập)", unit: "bài" },
   perfect_score: { label: "Số lần đạt điểm tuyệt đối", unit: "lần" },
   streak: { label: "Số ngày học liên tiếp", unit: "ngày" },
 };

@@ -1,6 +1,6 @@
-const solo = require("./soloController");
-const challenge = require("./challengeController");
-const live = require("./liveController");
-const service = require("../../services/arena/arenaService");
-
-module.exports = { ...solo, ...challenge, ...live, ...service };
+// Gom các controller đấu trường cho routes/arenaRoutes.js.
+module.exports = {
+  ...require("./soloController"),
+  ...require("./challengeController"),
+  ...require("./liveController"),
+};

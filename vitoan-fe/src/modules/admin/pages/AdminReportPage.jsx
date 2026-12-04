@@ -103,7 +103,7 @@ export default function AdminReportPage() {
         <ul className="mt-1.5 space-y-1 text-sm text-slate-600">
           <li>• <b>Số lượt làm bài</b>: số lần học sinh nộp bài luyện tập; phần “… bài kiểm tra” là số lần nộp bài kiểm tra (chủ đề, giữa kỳ, cuối kỳ).</li>
           <li>• <b>% câu đúng TB</b>: tổng số câu đúng chia tổng số câu đã làm (gộp luyện tập và kiểm tra), không phải điểm trung bình các lượt.</li>
-          <li>• <b>Bài đã đạt</b>: số bài học đạt từ 80% ở bài luyện tập trở lên nên được đánh dấu “Đã học”.</li>
+          <li>• <b>Bài đã đạt</b>: số bài học đã làm xong bài luyện tập (hoặc được admin đánh dấu) nên được tính là “Đã học”.</li>
           <li>• <b>Học lần cuối</b>: lần gần nhất có nộp bài; quá 7 ngày hoặc chưa học bị tính là “cần nhắc nhở”.</li>
           <li>• Bấm vào một học sinh để xem nhận xét tự động và các bài/câu em hay sai, nhóm theo bài học.</li>
         </ul>
