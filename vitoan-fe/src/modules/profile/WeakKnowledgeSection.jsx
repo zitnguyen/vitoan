@@ -106,9 +106,9 @@ export default function WeakKnowledgeSection() {
               )}
             </div>
             {ai.status === "loading" && weak.totalAnswered > 0 && (
-              <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-violet-600">
+              <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-violet-600">
                 <Spinner className="h-4 w-4 border-2" /> AI đang đọc thống kê bài làm của em…
-              </p>
+              </div>
             )}
             <ul className="mt-2 space-y-1.5">
               {(ai.status === "ok" ? ai.lines : ai.status === "loading" && weak.totalAnswered > 0 ? [] : weak.remarks).map((r, i) => (
@@ -126,8 +126,8 @@ export default function WeakKnowledgeSection() {
                 {weakLessons.slice(0, 10).map((g) => (
                   <div key={g.lesson} className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
                     <div className="min-w-0 flex-1 basis-full sm:basis-auto">
-                      <p className="truncate font-bold text-slate-800">{g.title}</p>
-                      <p className="truncate text-xs text-slate-400">
+                      <p className="max-sm:break-words sm:truncate font-bold text-slate-800">{g.title}</p>
+                      <p className="max-sm:break-words sm:truncate text-xs text-slate-400">
                         {[g.subject?.name, g.grade?.name, g.chapter?.title].filter(Boolean).join(" · ")}
                       </p>
                     </div>
@@ -157,7 +157,7 @@ export default function WeakKnowledgeSection() {
               <div className="mt-3 space-y-2">
                 {weak.chapters.map((c) => (
                   <div key={c.chapter} className="flex items-center gap-3">
-                    <span className="w-1/2 truncate text-sm font-semibold text-slate-700">{c.title}</span>
+                    <span className="w-1/2 max-sm:break-words sm:truncate text-sm font-semibold text-slate-700">{c.title}</span>
                     <div className="flex-1">
                       <WrongBar percent={c.wrongPercent} />
                     </div>

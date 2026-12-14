@@ -5,6 +5,8 @@ const Attempt = require("../models/Attempt");
 const CheckIn = require("../models/CheckIn");
 const Badge = require("../models/Badge");
 const StudentBadge = require("../models/StudentBadge");
+const User = require("../models/User");
+const RewardRedemption = require("../models/RewardRedemption");
 const { passedLessonIds } = require("./learningService");
 const { vnDayKey, prevDayKey } = require("../utils/vnDate");
 const { isStaff } = require("../utils/rbac");
@@ -28,14 +30,24 @@ async function computeStreak(studentId) {
   return streak;
 }
 
-// Ba chỉ số để xét huy hiệu.
+// Điểm tích luỹ = điểm đang có + điểm đã tiêu để đổi quà (đơn bị huỷ đã được hoàn lại).
+async function earnedPoints(studentId) {
+  const [user, spent] = await Promise.all([
+    User.findById(studentId).select("points").lean(),
+    RewardRedemption.find({ student: studentId, status: { $ne: "cancelled" } }).select("pointsSpent").lean(),
+  ]);
+  return (user?.points || 0) + spent.reduce((sum, r) => sum + (r.pointsSpent || 0), 0);
+}
+
+// Bốn chỉ số để xét huy hiệu.
 async function computeBadgeStats(studentId) {
-  const [passedLessons, perfectCount, streak] = await Promise.all([
+  const [passedLessons, perfectCount, streak, points] = await Promise.all([
     passedLessonIds(studentId), // bài đã học xong (đạt PASS_PERCENT hoặc admin đánh dấu)
     Attempt.countDocuments({ student: studentId, $expr: { $eq: ["$score", "$totalQuestions"] } }), // số lần đạt tuyệt đối
     computeStreak(studentId),
+    earnedPoints(studentId),
   ]);
-  return { lessons_completed: passedLessons.length, perfect_score: perfectCount, streak };
+  return { lessons_completed: passedLessons.length, perfect_score: perfectCount, streak, points_reached: points };
 }
 
 // Sau mỗi lần nộp bài: trao các huy hiệu vừa đủ điều kiện, trả về danh sách huy hiệu mới.
@@ -57,6 +69,12 @@ async function checkAndAwardBadges(studentId) {
   return awarded;
 }
 
+
+// Trang Thành tích: trao huy hiệu vừa đủ điều kiện rồi trả về các chỉ số.
+async function refreshBadgeStats(studentId) {
+  await checkAndAwardBadges(studentId);
+  return computeBadgeStats(studentId);
+}
 
 // ----- Trang huy hiệu & quản trị -----
 
@@ -94,4 +112,4 @@ async function awardBadge(badgeId, studentId) {
   return StudentBadge.create({ student: studentId, badge: badge._id });
 }
 
-module.exports = { computeStreak, computeBadgeStats, checkAndAwardBadges, listBadges, myBadges, createBadge, updateBadge, removeBadge, awardBadge };
+module.exports = { computeStreak, computeBadgeStats, refreshBadgeStats, checkAndAwardBadges, listBadges, myBadges, createBadge, updateBadge, removeBadge, awardBadge };

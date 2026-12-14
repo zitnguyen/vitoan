@@ -5,6 +5,7 @@ import Spinner from "../../components/ui/Spinner.jsx";
 import WeakKnowledgeSection from "./WeakKnowledgeSection.jsx";
 import { cn } from "../../lib/utils";
 import PageHeader, { HeaderStat } from "../../components/ui/PageHeader.jsx";
+import LoadError from "../../components/ui/LoadError.jsx";
 
 function StatCard({ icon: Icon, label, value, color }) {
   return (
@@ -57,13 +58,16 @@ function SubjectBar({ item }) {
 export default function StatsPage() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadFail, setLoadFail] = useState("");
 
   useEffect(() => {
     attemptService.stats().then((res) => {
       setStats(res.data);
       setLoading(false);
-    });
+    }).catch((err) => setLoadFail(err.apiMessage || "Không thể tải dữ liệu"));
   }, []);
+
+  if (loadFail) return <LoadError message={loadFail} />;
 
   if (loading) {
     return (

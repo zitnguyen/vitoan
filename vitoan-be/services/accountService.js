@@ -7,7 +7,6 @@ const Attempt = require("../models/Attempt");
 const Lesson = require("../models/Lesson");
 const LessonProgress = require("../models/LessonProgress");
 const { escapeRegExp } = require("../utils/regex");
-const { normalizePhone } = require("../utils/phone");
 const { ROLE_NAMES, canAssign, canManage, assignableRoles, permissionsOf } = require("../utils/rbac");
 const { badRequest, forbidden, notFound, conflict } = require("../utils/httpError");
 const { lessonProgressMap } = require("./learningService");
@@ -24,7 +23,6 @@ const toAccountView = (user) => ({
   fullName: user.fullName,
   username: user.username,
   email: user.email,
-  phone: user.phone,
   role: user.role,
   grade: user.grade,
   status: user.status,
@@ -73,7 +71,7 @@ async function listAccounts(actor, query) {
   if (query.status) filter.status = query.status;
   if (query.search) {
     const regex = new RegExp(escapeRegExp(query.search.trim()), "i");
-    filter.$and = [{ $or: [{ fullName: regex }, { email: regex }, { username: regex }, { phone: regex }] }];
+    filter.$and = [{ $or: [{ fullName: regex }, { email: regex }, { username: regex }] }];
   }
   return (await User.find(filter).populate("grade", "name").sort({ createdAt: -1 })).map(toAccountView);
 }
@@ -95,14 +93,10 @@ async function createAccount(actor, body) {
   const password = body.password || "";
   const role = body.role || "Student";
   if (!canAssign(actor, role)) throw forbidden("Bạn không có quyền tạo tài khoản với vai trò này");
-  const phoneInput = (body.phone || "").trim();
-  const phone = phoneInput ? normalizePhone(phoneInput) : null;
 
   if (!fullName || !password) throw badRequest("Thiếu họ tên hoặc mật khẩu");
   if (password.length < MIN_PASSWORD) throw badRequest("Mật khẩu phải có ít nhất 6 ký tự");
   if (email && !EMAIL_REGEX.test(email)) throw badRequest("Email không đúng định dạng");
-  if (phoneInput && !phone) throw badRequest("Số điện thoại không đúng định dạng");
-  if (phone && (await User.findOne({ phone, phoneVerified: true }))) throw conflict("Số điện thoại đã được sử dụng");
 
   let username = (body.username || "").trim().toLowerCase();
   if (!username) {
@@ -120,8 +114,6 @@ async function createAccount(actor, body) {
     username,
     email: email || undefined,
     password,
-    phone: phone || undefined,
-    phoneVerified: !!phone,
     role,
     grade: role === "Student" ? body.grade || undefined : undefined,
     isActive: true,
@@ -153,12 +145,6 @@ async function updateAccount(actor, id, body) {
   user.fullName = fullName;
   if (email) user.email = email;
 
-  const phoneInput = (body.phone || "").trim();
-  const phone = phoneInput ? normalizePhone(phoneInput) : null;
-  if (phoneInput && !phone) throw badRequest("Số điện thoại không đúng định dạng");
-  if (phone && phone !== user.phone && (await User.findOne({ phone, phoneVerified: true, _id: { $ne: user._id } }))) throw conflict("Số điện thoại đã được sử dụng");
-  if (phone !== (user.phone || null)) user.phoneVerified = !!phone;
-  user.phone = phone || undefined;
 
   if (body.role && body.role !== user.role) {
     if (isSelf) throw badRequest("Không thể tự đổi vai trò của chính mình");

@@ -243,6 +243,14 @@ test("admin: câu hỏi riêng của đề (không thuộc bài học) tạo/l�
   assert.equal((await call("DELETE", `/questions/${id}`, admin)).status, 200);
 });
 
+test("admin: không xoá được câu hỏi đang nằm trong đề kiểm tra", async () => {
+  const used = await mongoose.connection.db.collection("tests").findOne({ "questions.0": { $exists: true } });
+  if (!used) return;
+  const qid = String(used.questions[0]);
+  assert.equal((await call("DELETE", `/questions/${qid}`, admin)).status, 400);
+  assert.ok(await mongoose.connection.db.collection("questions").findOne({ _id: used.questions[0] }));
+});
+
 test("RBAC phân cấp: Admin tạo Quản lý; Quản lý chỉ quản lý được học sinh, không đụng được Admin/backup", async () => {
   const MGR = { username: "qa_manager_tmp", password: "QaManager@12345" };
   const MGR2 = { username: "qa_manager2_tmp", password: "QaManager@12345" };
@@ -286,5 +294,74 @@ test("RBAC phân cấp: Admin tạo Quản lý; Quản lý chỉ quản lý đư
     assert.equal((await call("GET", "/admin/stats", student)).status, 403);
   } finally {
     await User.deleteMany({ username: { $in: [MGR.username, MGR2.username, STU.username] } });
+  }
+});
+
+test("đăng ký: kiểm tra dữ liệu, sai mã OTP bị từ chối, đúng mã thì kích hoạt", async () => {
+  const username = "qa_register_tmp";
+  const email = "qa_register_tmp@vitoan.test";
+  const body = { fullName: "QA Đăng Ký", username, email, password: "QaReg@12345", confirmPassword: "QaReg@12345" };
+  const cleanup = async () => {
+    const u = await User.findOne({ username });
+    if (u) await mongoose.connection.db.collection("verificationcodes").deleteMany({ user: u._id });
+    await User.deleteOne({ username });
+  };
+  await cleanup();
+  try {
+    assert.equal((await call("POST", "/auth/register", null, { ...body, fullName: "" })).status, 400);
+    assert.equal((await call("POST", "/auth/register", null, { ...body, password: "123", confirmPassword: "123" })).status, 400);
+    assert.equal((await call("POST", "/auth/register", null, { ...body, confirmPassword: "khac123456" })).status, 400);
+    const r = await call("POST", "/auth/register", null, body);
+    assert.equal(r.status, 201);
+    // mã thật chỉ gửi qua email nên gài mã đã biết vào bản ghi để thử
+    const code = "123456";
+    const u = await User.findOne({ username });
+    await mongoose.connection.db.collection("verificationcodes").updateOne({ user: u._id }, { $set: { codeHash: require("crypto").createHash("sha256").update(code).digest("hex") } });
+    assert.equal((await call("POST", "/auth/login", null, { username, password: body.password })).status === 200, false, "chưa xác thực thì chưa vào được");
+    assert.equal((await call("POST", "/auth/verify-register", null, { username, code: "000000" })).status, 400);
+    assert.equal((await call("POST", "/auth/verify-register", null, { username, code })).status, 200);
+    await login(username, body.password);
+    assert.equal((await call("POST", "/auth/register", null, body)).status, 409, "tên đăng nhập đã tồn tại");
+  } finally {
+    await cleanup();
+  }
+});
+
+test("ngân hàng câu hỏi: thêm, kiểm tra đáp án, sửa, xoá; học sinh bị chặn", async () => {
+  const data = { testOnly: true, type: "multiple_choice", text: "QA ngân hàng", choices: ["1", "2", "3", "4"], correctIndex: 2 };
+  assert.equal((await call("POST", "/questions", student, data)).status, 403);
+  assert.equal((await call("POST", "/questions", admin, { ...data, choices: ["1", "1", "2", "3"] })).status, 400);
+  const created = await call("POST", "/questions", admin, data);
+  assert.equal(created.status, 201);
+  const id = created.body.data._id;
+  try {
+    const updated = await call("PUT", `/questions/${id}`, admin, { ...data, text: "QA ngân hàng đã sửa" });
+    assert.equal(updated.status, 200);
+    assert.equal(updated.body.data.text, "QA ngân hàng đã sửa");
+  } finally {
+    assert.equal((await call("DELETE", `/questions/${id}`, admin)).status, 200);
+  }
+  assert.equal(await mongoose.connection.db.collection("questions").countDocuments({ _id: new mongoose.Types.ObjectId(id) }), 0);
+});
+
+test("đề kiểm tra: tạo, nhân bản thành bản nháp, sửa, xoá; thiếu dữ liệu bị từ chối", async () => {
+  const data = { title: "QA đề tạm", testType: "midterm", grade: grade[0]._id, subject: subjects[0]._id, semester: 1, isActive: false };
+  assert.equal((await call("POST", "/tests", student, data)).status, 403);
+  assert.equal((await call("POST", "/tests", admin, { ...data, title: "" })).status, 400);
+  const ids = [];
+  try {
+    const created = await call("POST", "/tests", admin, data);
+    assert.equal(created.status, 201);
+    ids.push(created.body.data._id);
+    const copy = await call("POST", `/tests/${ids[0]}/duplicate`, admin);
+    assert.ok([200, 201].includes(copy.status));
+    ids.push(copy.body.data._id);
+    assert.equal(copy.body.data.isActive, false);
+    assert.match(copy.body.data.title, /bản sao/);
+    const updated = await call("PUT", `/tests/${ids[0]}`, admin, { ...data, title: "QA đề đã sửa", level: "hard" });
+    assert.equal(updated.status, 200);
+    assert.equal(updated.body.data.level, "hard");
+  } finally {
+    for (const id of ids) assert.equal((await call("DELETE", `/tests/${id}`, admin)).status, 200);
   }
 });

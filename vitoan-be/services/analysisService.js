@@ -57,7 +57,7 @@ async function buildTestFeedback(attempt, previousAttempts) {
     const diff = attempt.score - prev.score;
     if (diff > 0) remarks.push(`Em đã tiến bộ hơn lần trước ${diff} câu đúng — rất đáng khen!`);
     else if (diff < 0) remarks.push(`Lần này ít hơn lần trước ${-diff} câu đúng, em hãy làm chậm và đọc kỹ đề hơn nhé.`);
-    else remarks.push("Kết quả bằng lần trước — ôn lại phần sai để lần sau cao hơn nhé.");
+    else remarks.push(percent === 100 ? "Em giữ được điểm tuyệt đối như lần trước — rất vững!" : "Kết quả bằng lần trước — ôn lại phần sai để lần sau cao hơn nhé.");
   }
   const best = Math.max(attempt.score, ...previousAttempts.map((a) => a.score));
   if (previousAttempts.length > 0 && attempt.score === best && attempt.score > prev.score) {
@@ -219,7 +219,7 @@ function weakReviewPrompt(stats, subjectName) {
   const qs = stats.frequentWrongQuestions.slice(0, 4);
   if (qs.length) {
     lines.push("- Câu hay sai:");
-    for (const f of qs) lines.push(`  • "${String(f.question.text).replace(/s+/g, " ").slice(0, 100)}" (đáp án đúng: ${String(correctAnswer(f.question)).slice(0, 40)}) — sai ${f.wrong}/${f.total} lần`);
+    for (const f of qs) lines.push(`  • "${String(f.question.text).replace(/\s+/g, " ").slice(0, 100)}" (đáp án đúng: ${String(correctAnswer(f.question)).slice(0, 40)}) — sai ${f.wrong}/${f.total} lần`);
   }
   lines.push(
     "",

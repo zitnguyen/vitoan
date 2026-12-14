@@ -8,6 +8,7 @@ const Lesson = require("../models/Lesson");
 const Chapter = require("../models/Chapter");
 const Subject = require("../models/Subject");
 const Test = require("../models/Test");
+const PracticeSet = require("../models/PracticeSet");
 const User = require("../models/User");
 const Attempt = require("../models/Attempt");
 const TestAttempt = require("../models/TestAttempt");
@@ -132,7 +133,18 @@ async function questionTree(grade) {
   return { data, customCount };
 }
 
-// Sửa hàng loạt: đổi mức độ hoặc xoá (câu đang nằm trong đề thì không xoá).
+// Câu đang nằm trong đề kiểm tra hoặc đã có bài kiểm tra trả lời → giữ lại để không hỏng đề và lịch sử điểm.
+async function questionsInUse(ids) {
+  const objectIds = ids.map((i) => new mongoose.Types.ObjectId(String(i)));
+  const [inTests, inAttempts] = await Promise.all([
+    Test.distinct("questions", { questions: { $in: objectIds } }),
+    TestAttempt.distinct("answers.question", { "answers.question": { $in: objectIds } }),
+  ]);
+  const asked = new Set(objectIds.map(String));
+  return new Set([...inTests, ...inAttempts].map(String).filter((id) => asked.has(id)));
+}
+
+// Sửa hàng loạt: đổi mức độ hoặc xoá (câu đang được dùng thì không xoá).
 async function bulkUpdate({ ids, action, value }) {
   if (!Array.isArray(ids) || ids.length === 0 || ids.length > BULK_MAX) throw badRequest("Chọn từ 1 đến 500 câu hỏi");
   if (action === "difficulty") {
@@ -141,10 +153,10 @@ async function bulkUpdate({ ids, action, value }) {
     return { updated: r.modifiedCount };
   }
   if (action === "delete") {
-    const objectIds = ids.map((i) => new mongoose.Types.ObjectId(String(i)));
-    const inUse = await Test.aggregate([{ $unwind: "$questions" }, { $match: { questions: { $in: objectIds } } }, { $group: { _id: "$questions" } }]);
-    const blocked = new Set(inUse.map((u) => String(u._id)));
-    const r = await Question.deleteMany({ _id: { $in: ids.filter((i) => !blocked.has(String(i))) } });
+    const blocked = await questionsInUse(ids);
+    const free = ids.filter((i) => !blocked.has(String(i)));
+    const r = await Question.deleteMany({ _id: { $in: free } });
+    await PracticeSet.updateMany({ questions: { $in: free } }, { $pull: { questions: { $in: free } } });
     return { deleted: r.deletedCount, skippedInUse: blocked.size };
   }
   throw badRequest("Thao tác không hợp lệ");
@@ -195,7 +207,11 @@ async function updateQuestion(id, body) {
 }
 
 const removeQuestion = async (id) => {
+  if (!isObjectId(id)) throw notFound("Không tìm thấy câu hỏi");
+  if ((await questionsInUse([id])).size)
+    throw badRequest("Câu hỏi đang được dùng trong đề kiểm tra hoặc bài làm của học sinh nên không xoá được.");
   await Question.findByIdAndDelete(id);
+  await PracticeSet.updateMany({ questions: id }, { $pull: { questions: id } });
   return null;
 };
 

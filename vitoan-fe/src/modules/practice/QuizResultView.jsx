@@ -9,7 +9,6 @@ import {
   Sparkles,
   Award,
   ArrowLeft,
-  Bot,
   RotateCcw,
   MessageSquareQuote,
   TrendingUp,
@@ -18,7 +17,8 @@ import {
   ChevronDown,
 } from "../../components/ui/icons.jsx";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
-import { testAttemptService } from "../../api/services";
+import { attemptService, testAttemptService } from "../../api/services";
+import useAiLines from "../../lib/useAiLines.js";
 import { cn } from "../../lib/utils";
 import { Img3D } from "../../lib/icons3d.jsx";
 
@@ -73,52 +73,12 @@ function ActionButtons({ guest, backTo, backLabel, retryTo }) {
   );
 }
 
-function AiReviewCard({ attemptId }) {
-  const [review, setReview] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  async function handleRequest() {
-    setLoading(true);
-    setError("");
-    try {
-      const res = await testAttemptService.aiReview(attemptId);
-      setReview(res.data.review);
-    } catch (err) {
-      setError(err.apiMessage || "Chưa thể lấy nhận xét lúc này");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  return (
-    <div className="rounded-2xl bg-violet-50 p-5 ring-1 ring-violet-100">
-      <p className="flex items-center gap-1.5 font-display font-bold text-violet-700">
-        <Bot className="h-5 w-5" /> Nhận xét từ AI
-      </p>
-      {review ? (
-        <p className="mt-2 text-body text-violet-800">{review}</p>
-      ) : (
-        <>
-          {error && <p className="mt-2 text-caption text-red-600">{error}</p>}
-          <button
-            type="button"
-            onClick={handleRequest}
-            disabled={loading}
-            className="mt-3 rounded-xl bg-violet-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-violet-700 disabled:opacity-60"
-          >
-            {loading ? "Đang phân tích..." : "Xem nhận xét từ AI"}
-          </button>
-        </>
-      )}
-    </div>
-  );
-}
-
 // Nhận xét + kết quả theo từng phần kiến thức (bài học) của 1 lượt làm bài.
-function FeedbackPanel({ feedback }) {
+function FeedbackPanel({ feedback, attemptId, service }) {
+  const ai = useAiLines(attemptId, () => service.aiReview(attemptId));
   if (!feedback) return null;
-  const remarks = feedback.remarks || (feedback.message ? [feedback.message] : []);
+  const fallback = feedback.remarks || (feedback.message ? [feedback.message] : []);
+  const remarks = ai.status === "ok" ? ai.lines : ai.status === "loading" ? [] : fallback;
   return (
     <div className="rounded-2xl bg-white p-5 shadow-elevation-1">
       <p className="flex flex-wrap items-center gap-2 font-display font-bold text-slate-800">
@@ -139,6 +99,7 @@ function FeedbackPanel({ feedback }) {
             : `Cần đạt từ ${feedback.passPercent}% để hoàn thành bài học`}
         </p>
       )}
+      {ai.status === "loading" && <p className="mt-2 text-sm font-semibold text-violet-600">AI đang đọc bài làm của em…</p>}
       <ul className="mt-2 space-y-1.5">
         {remarks.map((r, i) => (
           <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
@@ -151,7 +112,7 @@ function FeedbackPanel({ feedback }) {
           <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Theo phần kiến thức</p>
           {feedback.byLesson.map((g) => (
             <div key={g.lesson} className="flex items-center gap-2">
-              <Link to={`/bai/${g.lesson}`} className="w-1/2 truncate text-xs font-semibold text-slate-600 hover:text-primary">
+              <Link to={`/bai/${g.lesson}`} className="w-1/2 break-words text-xs font-semibold text-slate-600 hover:text-primary">
                 {g.position}. {g.title}
               </Link>
               <div className="h-2 flex-1 overflow-clip rounded-full bg-slate-100">
@@ -382,7 +343,7 @@ export default function QuizResultView({
               ))}
             </div>
 
-            {heading && <p className="mt-2 text-sm font-semibold text-white/85">{heading}</p>}
+            {heading && <h1 className="mt-2 text-sm font-semibold text-white/85">{heading}</h1>}
             {isTestAttempt ? (
               <>
                 <p className="mt-3 text-sm font-semibold uppercase tracking-wide text-white/80">Điểm số</p>
@@ -520,9 +481,8 @@ export default function QuizResultView({
             <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-rose-400" /> Sai</span>
           </div>
         </div>
-        <FeedbackPanel feedback={attempt.feedback} />
+        <FeedbackPanel feedback={attempt.feedback} attemptId={attempt._id} service={isTestAttempt ? testAttemptService : attemptService} />
         <AttemptHistory history={attempt.history} currentId={attempt._id} linkPrefix={historyLinkPrefix} />
-        {isTestAttempt && <AiReviewCard attemptId={attempt._id} />}
         {!revealed && (
           <button
             type="button"

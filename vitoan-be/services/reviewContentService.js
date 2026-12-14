@@ -6,6 +6,7 @@ const Lesson = require("../models/Lesson");
 const { chatCompletion, parseJsonLoose } = require("./ai/gemini");
 const { escapeRegExp } = require("../utils/regex");
 const { HttpError, notFound } = require("../utils/httpError");
+const { assertStudentGrade, assertLessonVisible } = require("../utils/gradeAccess");
 
 // Quản trị: danh sách bài kèm phần lý thuyết (nếu đã có).
 async function listByLessons(query) {
@@ -20,9 +21,11 @@ async function listByLessons(query) {
 
 // Lý thuyết của một bài (khách chỉ xem được bài thử).
 async function getByLesson(user, lessonId) {
-  const lesson = await Lesson.findById(lessonId).select("isTrial");
+  const lesson = await Lesson.findById(lessonId).select("isTrial grade isPublished");
   if (!lesson) throw notFound("Không tìm thấy bài học");
   if (!user && !lesson.isTrial) throw new HttpError(401, "Vui lòng đăng nhập để xem lý thuyết bài này");
+  await assertStudentGrade(user, lesson.grade);
+  assertLessonVisible(user, lesson);
   return ReviewContent.findOne({ lesson: lessonId });
 }
 

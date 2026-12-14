@@ -7,7 +7,6 @@ const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
 const VerificationCode = require("../models/VerificationCode");
 const { generateAccessToken, generateRefreshToken } = require("../utils/tokens");
-const { normalizePhone, looksLikePhone } = require("../utils/phone");
 const { permissionsOf } = require("../utils/rbac");
 const { HttpError, badRequest, forbidden, notFound, conflict } = require("../utils/httpError");
 const { sendFailed, findValidCode, assertCanResend, issueOtp, maskTarget } = require("./otpService");
@@ -32,8 +31,6 @@ function toPublicUser(user) {
     username: user.username,
     email: user.email,
     avatarUrl: user.avatarUrl,
-    phone: user.phone,
-    phoneVerified: !!user.phoneVerified,
     dateOfBirth: user.dateOfBirth,
     role: user.role,
     permissions: permissionsOf(user),
@@ -60,21 +57,17 @@ async function generateUniqueUsername(base) {
   return candidate;
 }
 
-// Tìm theo tên đăng nhập, email, hoặc số điện thoại ĐÃ xác thực OTP.
+// Tìm theo tên đăng nhập hoặc email.
 function findUserByIdentifier(identifier) {
   const value = str(identifier).toLowerCase();
   if (!value) return null;
-  const conditions = [{ username: value }, { email: value }];
-  const phone = looksLikePhone(value) ? normalizePhone(value) : null;
-  if (phone) conditions.push({ phone, phoneVerified: true });
-  return User.findOne({ $or: conditions });
+  return User.findOne({ $or: [{ username: value }, { email: value }] });
 }
 
-// Xoá đăng ký cũ chưa xác nhận trùng tên/email/số điện thoại (để đăng ký lại được).
-async function purgeStalePending({ username, email, phone }) {
+// Xoá đăng ký cũ chưa xác nhận trùng tên/email (để đăng ký lại được).
+async function purgeStalePending({ username, email }) {
   const conditions = [{ username }];
   if (email) conditions.push({ email });
-  if (phone) conditions.push({ phone });
   const candidates = await User.find({ $or: conditions, isActive: false, lastLoginAt: { $exists: false }, googleId: { $exists: false } }).select("_id");
   for (const c of candidates) {
     await VerificationCode.deleteMany({ user: c._id });
@@ -86,40 +79,34 @@ async function purgeStalePending({ username, email, phone }) {
 async function register(body) {
   const fullName = str(body.fullName);
   const password = rawStr(body.password);
-  const emailInput = str(body.email).toLowerCase();
-  const phoneInput = str(body.phone);
+  const email = str(body.email).toLowerCase();
   const grade = str(body.grade);
   let username = str(body.username).toLowerCase();
 
   if (!fullName || !password) throw badRequest("Thiếu thông tin bắt buộc");
-  if (!emailInput && !phoneInput) throw badRequest("Vui lòng nhập số điện thoại hoặc email");
+  if (!email) throw badRequest("Vui lòng nhập email");
   if (password.length < MIN_PASSWORD) throw badRequest("Mật khẩu phải có ít nhất 6 ký tự");
   if (password !== rawStr(body.confirmPassword)) throw badRequest("Xác nhận mật khẩu không khớp");
-  const phone = phoneInput ? normalizePhone(phoneInput) : null;
-  if (phoneInput && !phone) throw badRequest("Số điện thoại không đúng định dạng");
-  const email = phone ? "" : emailInput; // có số điện thoại thì xác thực qua SMS
-  if (email && !EMAIL_REGEX.test(email)) throw badRequest("Email không đúng định dạng");
-  const channel = phone ? "phone" : "email";
+  if (!EMAIL_REGEX.test(email)) throw badRequest("Email không đúng định dạng");
 
-  await purgeStalePending({ username, email, phone });
+  await purgeStalePending({ username, email });
   if (username) {
     if (await User.findOne({ username })) throw conflict("Tên đăng nhập đã tồn tại");
   } else {
-    username = await generateUniqueUsername(email ? email.split("@")[0] : fullName);
+    username = await generateUniqueUsername(email.split("@")[0]);
   }
-  if (email && (await User.findOne({ email }))) throw conflict("Email đã được sử dụng");
-  if (phone && (await User.findOne({ phone, phoneVerified: true }))) throw conflict("Số điện thoại đã được sử dụng");
+  if (await User.findOne({ email })) throw conflict("Email đã được sử dụng");
 
-  const user = await User.create({ fullName, username, password, email: email || undefined, phone: phone || undefined, phoneVerified: false, grade: grade || undefined, isActive: false });
-  const otp = await issueOtp(user, "register-verify", channel, REGISTER_OTP);
+  const user = await User.create({ fullName, username, password, email, grade: grade || undefined, isActive: false });
+  const otp = await issueOtp(user, "register-verify", REGISTER_OTP);
   if (!otp.delivered) {
     await VerificationCode.deleteMany({ user: user._id });
     await User.deleteOne({ _id: user._id });
     throw sendFailed();
   }
   return {
-    data: { username: user.username, channel, maskedTarget: maskTarget(user, channel), devCode: otp.devCode },
-    message: `Mã xác nhận đã được gửi tới ${channel === "phone" ? "số điện thoại" : "hộp thư"}, vui lòng nhập mã để hoàn tất đăng ký.`,
+    data: { username: user.username, maskedTarget: maskTarget(user) },
+    message: "Mã xác nhận đã được gửi tới hộp thư, vui lòng nhập mã để hoàn tất đăng ký.",
   };
 }
 
@@ -132,13 +119,7 @@ async function verifyRegister(body) {
   if (!user || !record) throw badRequest(WRONG_CODE);
 
   user.isActive = true;
-  if (record.channel === "phone") user.phoneVerified = true;
-  try {
-    await user.save();
-  } catch (err) {
-    if (err.code === 11000) throw conflict("Số điện thoại đã được sử dụng");
-    throw err;
-  }
+  await user.save();
   await user.populate("grade");
   record.isUsed = true;
   await record.save();
@@ -150,17 +131,16 @@ async function resendRegister(body) {
   const user = username ? await User.findOne({ username }) : null;
   if (!user || user.isActive) throw badRequest("Không tìm thấy đăng ký đang chờ xác nhận");
   await assertCanResend(user._id, "register-verify");
-  const channel = user.phone && !user.email ? "phone" : "email";
-  const otp = await issueOtp(user, "register-verify", channel, REGISTER_OTP);
+  const otp = await issueOtp(user, "register-verify", REGISTER_OTP);
   if (!otp.delivered) throw sendFailed();
-  return { channel, maskedTarget: maskTarget(user, channel), devCode: otp.devCode };
+  return { maskedTarget: maskTarget(user) };
 }
 
 // Đăng nhập: sai 5 lần liên tiếp thì khoá 15 phút.
 async function login(body) {
   const identifier = str(body.username);
   const password = rawStr(body.password);
-  if (!identifier || !password) throw badRequest("Vui lòng nhập số điện thoại, email hoặc tên đăng nhập và mật khẩu");
+  if (!identifier || !password) throw badRequest("Vui lòng nhập email hoặc tên đăng nhập và mật khẩu");
 
   const user = await findUserByIdentifier(identifier).select("+password").populate("grade");
   if (user && user.lockUntil && user.lockUntil > new Date()) {
@@ -223,23 +203,18 @@ async function googleLogin({ credential }) {
 
 const identifierOf = (body) => str(body.identifier) || str(body.email);
 
-// Quên mật khẩu: gửi mã qua số điện thoại đã xác thực hoặc email.
+// Quên mật khẩu: gửi mã qua email.
 async function forgotPassword(body) {
   const identifier = identifierOf(body);
-  if (!identifier) throw badRequest("Vui lòng nhập số điện thoại, email hoặc tên đăng nhập");
+  if (!identifier) throw badRequest("Vui lòng nhập email hoặc tên đăng nhập");
   const user = await findUserByIdentifier(identifier);
   if (!user) throw notFound("Không tìm thấy tài khoản này trong hệ thống");
-  const hasPhone = !!(user.phone && user.phoneVerified);
-  let channel = null;
-  if (hasPhone && looksLikePhone(identifier)) channel = "phone";
-  else if (user.email) channel = "email";
-  else if (hasPhone) channel = "phone";
-  if (!channel) throw badRequest("Tài khoản này chưa có email hoặc số điện thoại đã xác thực để lấy lại mật khẩu");
+  if (!user.email) throw badRequest("Tài khoản này chưa có email để lấy lại mật khẩu, em nhờ quản trị viên đặt lại giúp");
 
   await assertCanResend(user._id, "password-reset");
-  const otp = await issueOtp(user, "password-reset", channel, RESET_OTP);
+  const otp = await issueOtp(user, "password-reset", RESET_OTP);
   if (!otp.delivered) throw sendFailed();
-  return { channel, maskedTarget: maskTarget(user, channel), devCode: otp.devCode };
+  return { maskedTarget: maskTarget(user) };
 }
 
 async function verifyResetCode(body) {

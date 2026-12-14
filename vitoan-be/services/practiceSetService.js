@@ -11,6 +11,7 @@ const { isStaff } = require("../utils/rbac");
 const { HttpError, badRequest, notFound } = require("../utils/httpError");
 const { isObjectId, diffFields, toBool } = require("../utils/excelSync");
 const { stripQuestion } = require("./questionService");
+const { assertStudentGrade, assertLessonVisible } = require("../utils/gradeAccess");
 
 const LIST_LIMIT = 200;
 const IMPORT_MAX = 5000;
@@ -47,9 +48,11 @@ async function listSets(query) {
 
 // Các bộ luyện tập của một bài (kèm lượt làm gần nhất của người xem).
 async function listByLesson(user, lessonId) {
-  const lesson = await Lesson.findById(lessonId).select("isTrial");
+  const lesson = await Lesson.findById(lessonId).select("isTrial grade isPublished");
   if (!lesson) throw notFound("Không tìm thấy bài học");
   if (!user && !lesson.isTrial) throw new HttpError(401, "Vui lòng đăng nhập để xem bài luyện tập");
+  await assertStudentGrade(user, lesson.grade);
+  assertLessonVisible(user, lesson);
   const filter = { lesson: lessonId };
   if (!isStaff(user)) filter.isPublished = true;
   const sets = await PracticeSet.find(filter).sort({ order: 1, createdAt: 1 });
@@ -68,9 +71,12 @@ async function listByLesson(user, lessonId) {
 // Mở một bộ để làm: học sinh nhận câu đã giấu đáp án.
 async function getSet(user, setId) {
   const set = await PracticeSet.findById(setId).populate("questions");
-  if (!set) throw notFound("Không tìm thấy bài luyện tập");
-  const lesson = await Lesson.findById(set.lesson).select("isTrial title chapter subject grade").populate("subject", "name slug").populate("grade", "name slug");
+  // Bộ nháp: chỉ nhân sự quản trị xem được, người khác coi như không tồn tại.
+  if (!set || (!set.isPublished && !isStaff(user))) throw notFound("Không tìm thấy bài luyện tập");
+  const lesson = await Lesson.findById(set.lesson).select("isTrial title chapter subject grade isPublished").populate("subject", "name slug").populate("grade", "name slug");
   if (!user && !lesson?.isTrial) throw new HttpError(401, "Vui lòng đăng nhập để làm bài luyện tập này");
+  await assertStudentGrade(user, lesson?.grade?._id);
+  assertLessonVisible(user, lesson);
   return {
     _id: set._id,
     lesson: set.lesson,

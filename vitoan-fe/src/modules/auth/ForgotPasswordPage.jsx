@@ -64,8 +64,7 @@ export default function ForgotPasswordPage() {
     window.scrollTo({ top: 0 });
   }, [step]);
   const [identifier, setIdentifier] = useState("");
-  const [sent, setSent] = useState({ channel: "email", maskedTarget: "" });
-  const [devCode, setDevCode] = useState("");
+  const [sent, setSent] = useState({ maskedTarget: "" });
   const [code, setCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
@@ -82,7 +81,7 @@ export default function ForgotPasswordPage() {
   async function handleRequestCode(e) {
     e.preventDefault();
     if (!identifier.trim()) {
-      setError("Vui lòng nhập số điện thoại, email hoặc tên đăng nhập");
+      setError("Vui lòng nhập email hoặc tên đăng nhập");
       triggerShake();
       return;
     }
@@ -90,9 +89,8 @@ export default function ForgotPasswordPage() {
     setSubmitting(true);
     try {
       const res = await authService.forgotPassword(identifier);
-      setSent({ channel: res.data?.channel || "email", maskedTarget: res.data?.maskedTarget || "" });
-      setDevCode(res.data?.devCode || "");
-      toast.success(res.data?.channel === "phone" ? "Đã gửi mã xác nhận tới số điện thoại của em." : "Đã gửi mã xác nhận tới email của em.");
+      setSent({ maskedTarget: res.data?.maskedTarget || "" });
+      toast.success("Đã gửi mã xác nhận tới email của em.");
       setStep(2);
     } catch (err) {
       setError(err.apiMessage || "Có lỗi xảy ra, thử lại sau");
@@ -163,7 +161,7 @@ export default function ForgotPasswordPage() {
             <div aria-hidden className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/50 blur-2xl" />
             <OwlMascot className="relative h-44 w-44 drop-shadow-[0_16px_20px_rgba(11,35,64,0.18)]" covering={passwordFocused} shake={shake} />
             <h2 className="relative mt-4 font-display text-3xl font-black text-[#0b2340]">Quên mật khẩu?</h2>
-            <p className="relative mt-2 max-w-xs font-semibold text-slate-600">Đừng lo, chỉ mất một phút để lấy lại mật khẩu qua số điện thoại hoặc email.</p>
+            <p className="relative mt-2 max-w-xs font-semibold text-slate-600">Đừng lo, chỉ mất một phút để lấy lại mật khẩu qua email.</p>
           </div>
 
           <div className="flex flex-col justify-center p-8 sm:p-10">
@@ -173,14 +171,14 @@ export default function ForgotPasswordPage() {
               <>
                 <h1 className="font-display text-h2 text-slate-800">Tìm tài khoản của em</h1>
                 <p className="mt-2 text-caption text-slate-500">
-                  Nhập số điện thoại, email hoặc tên đăng nhập đã đăng ký. Mã xác nhận sẽ được gửi tới số điện thoại hoặc email gắn với tài khoản đó.
+                  Nhập email hoặc tên đăng nhập đã đăng ký. Mã xác nhận sẽ được gửi tới email của tài khoản đó.
                 </p>
                 <form onSubmit={handleRequestCode} noValidate className="mt-6 space-y-4">
                   <div>
-                    <label className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
-                      <User className="h-4 w-4" /> Số điện thoại, Email hoặc Tên đăng nhập <span className="text-red-500">*</span>
+                    <label htmlFor="quen-1" className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
+                      <User className="h-4 w-4" /> Email hoặc Tên đăng nhập <span className="text-red-500">*</span>
                     </label>
-                    <input
+                    <input id="quen-1"
                       className={fieldClass(Boolean(error))}
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
@@ -198,20 +196,15 @@ export default function ForgotPasswordPage() {
               <>
                 <h1 className="font-display text-h2 text-slate-800">Nhập mã xác nhận</h1>
                 <p className="mt-2 text-caption text-slate-500">
-                  Mã gồm 6 chữ số đã gửi tới {sent.channel === "phone" ? "số điện thoại" : "email"}{" "}
+                  Mã gồm 6 chữ số đã gửi tới email{" "}
                   <span className="font-semibold text-slate-700">{sent.maskedTarget}</span> gắn với tài khoản này.
                 </p>
-                {devCode && (
-                  <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-caption text-amber-800">
-                    Chế độ thử nghiệm (chưa bật SMS thật): mã của em là <span className="font-black tracking-widest">{devCode}</span>
-                  </p>
-                )}
                 <form onSubmit={handleVerifyCode} noValidate className="mt-6 space-y-4">
                   <div>
-                    <label className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
+                    <label htmlFor="quen-2" className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
                       <KeyRound className="h-4 w-4" /> Mã xác nhận (6 số) <span className="text-red-500">*</span>
                     </label>
-                    <input
+                    <input id="quen-2"
                       className={fieldClass(Boolean(error))}
                       value={code}
                       onChange={(e) => setCode(e.target.value)}
@@ -241,10 +234,10 @@ export default function ForgotPasswordPage() {
                 <p className="mt-2 text-caption text-slate-500">Nhập mật khẩu mới của em, tối thiểu 6 ký tự.</p>
                 <form onSubmit={handleResetPassword} noValidate className="mt-6 space-y-4">
                   <div>
-                    <label className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
+                    <label htmlFor="quen-3" className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
                       <Lock className="h-4 w-4" /> Mật khẩu mới <span className="text-red-500">*</span>
                     </label>
-                    <PasswordInput
+                    <PasswordInput id="quen-3"
                       className={fieldClass(Boolean(error))}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
@@ -254,10 +247,10 @@ export default function ForgotPasswordPage() {
                     />
                   </div>
                   <div>
-                    <label className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
+                    <label htmlFor="quen-4" className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
                       <Lock className="h-4 w-4" /> Xác nhận mật khẩu mới <span className="text-red-500">*</span>
                     </label>
-                    <PasswordInput
+                    <PasswordInput id="quen-4"
                       className={fieldClass(Boolean(error))}
                       value={confirmNewPassword}
                       onChange={(e) => setConfirmNewPassword(e.target.value)}

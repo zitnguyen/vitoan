@@ -7,7 +7,7 @@ const badgeSchema = new mongoose.Schema(
     iconUrl: { type: String, default: "" },
     conditionType: {
       type: String,
-      enum: ["lessons_completed", "perfect_score", "streak"],
+      enum: ["lessons_completed", "perfect_score", "streak", "points_reached"],
       default: "lessons_completed",
     },
     conditionValue: { type: Number, default: 1 },

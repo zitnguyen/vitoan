@@ -4,14 +4,13 @@
 const User = require("../../models/User");
 const ArenaRun = require("../../models/ArenaRun");
 const ArenaChallenge = require("../../models/ArenaChallenge");
-const ArenaSettlement = require("../../models/ArenaSettlement");
 const Notification = require("../../models/Notification");
 const { getArenaConfig } = require("./arenaConfig");
 const { gradeOf } = require("./runService");
 const { ratingOf, tierInfo } = require("./scoringService");
-const { boardFor, settleLastWeek } = require("./leaderboardService");
+const { boardFor } = require("./leaderboardService");
 const { sweepChallenges } = require("./cleanupService");
-const { weekStartKey, weekRange, prevWeekKey, weekLabel, todayStart } = require("./arenaTime");
+const { weekStartKey, weekRange, todayStart } = require("./arenaTime");
 const {
   ARENA_SIZE,
   QUESTION_SECONDS,
@@ -61,21 +60,18 @@ async function buildOverview(user, subject) {
   const me = user._id;
   const cfg = await getArenaConfig();
   await sweepChallenges(); // dọn thách đấu quá hạn
-  await settleLastWeek(grade); // chốt giải tuần trước nếu chưa chốt
 
   const rating = await ratingOf(me);
   const now = new Date();
-  const wk = weekStartKey();
-  const { start, end } = weekRange(wk);
+  const { start, end } = weekRange(weekStartKey());
 
-  const [weekly, allTime, myRuns, runsToday, incoming, mine, lastSettlement, arenaNotes, allDuels] = await Promise.all([
+  const [weekly, allTime, myRuns, runsToday, incoming, mine, arenaNotes, allDuels] = await Promise.all([
     subject ? boardFor({ grade, subject, from: start, to: end, meId: me }) : { top: [], me: null },
     subject ? boardFor({ grade, subject, meId: me }) : { top: [], me: null },
     ArenaRun.find({ student: me, status: { $ne: "playing" } }).select("score totalQuestions mode challenge").lean(),
     ArenaRun.countDocuments({ student: me, status: "done", createdAt: { $gte: todayStart() } }),
     incomingQuery(grade, me, now),
     myChallengesQuery(me),
-    ArenaSettlement.findOne({ weekKey: prevWeekKey(wk), grade }).lean(),
     Notification.find({ user: me, type: { $in: ARENA_NOTE_TYPES } }).sort({ createdAt: -1 }).limit(ARENA_NOTES_LIMIT).lean(),
     ArenaChallenge.find({ status: "done", $or: [{ creator: me }, { opponent: me }] }).select("winner draw").lean(),
   ]);
@@ -92,9 +88,6 @@ async function buildOverview(user, subject) {
       challengeHours: cfg.challengeHours,
       playMinutes: cfg.playMinutes,
       maxPending: cfg.maxPending,
-      weeklyEnabled: cfg.weeklyEnabled,
-      weeklyRewards: cfg.weeklyRewards,
-      weeklyMinRuns: cfg.weeklyMinRuns,
       duelReward: DUEL_REWARD,
     },
     rating,
@@ -109,7 +102,7 @@ async function buildOverview(user, subject) {
       runsToday,
       paidLeft: Math.max(0, cfg.dailyPaidRuns - runsToday),
     },
-    weekly: { weekKey: wk, startsAt: start, endsAt: end, label: weekLabel(wk), ...weekly },
+    weekly,
     allTime,
     notifications: arenaNotes.map((n) => ({
       _id: n._id,
@@ -150,15 +143,6 @@ async function buildOverview(user, subject) {
         theirScore: theirRun?.score ?? null,
       };
     }),
-    lastWeek: lastSettlement
-      ? {
-          weekKey: lastSettlement.weekKey,
-          label: weekLabel(lastSettlement.weekKey),
-          skipped: !!lastSettlement.skipped,
-          mine: lastSettlement.winners.filter((w) => same(w.student, me)),
-          total: lastSettlement.winners.length,
-        }
-      : null,
   };
 }
 

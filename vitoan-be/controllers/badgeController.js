@@ -2,7 +2,7 @@
 const badgeService = require("../services/badgeService");
 const handle = require("../utils/asyncHandler");
 
-const progress = handle(async (req, res) => res.json({ success: true, data: await badgeService.computeBadgeStats(req.user._id) }));
+const progress = handle(async (req, res) => res.json({ success: true, data: await badgeService.refreshBadgeStats(req.user._id) }));
 const list = handle(async (req, res) => res.json({ success: true, data: await badgeService.listBadges(req.user) }));
 const myBadges = handle(async (req, res) => res.json({ success: true, data: await badgeService.myBadges(req.user._id) }));
 

@@ -18,6 +18,7 @@ const attemptSchema = new mongoose.Schema(
     practiceSet: { type: mongoose.Schema.Types.ObjectId, ref: "PracticeSet" },
     answers: { type: [answerSchema], default: [] },
     score: { type: Number, required: true },
+    aiReview: { type: String }, // nhận xét AI đã viết cho lượt này
     totalQuestions: { type: Number, required: true },
     durationSeconds: { type: Number, default: 0 },
   },

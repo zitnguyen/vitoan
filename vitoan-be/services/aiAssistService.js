@@ -5,6 +5,7 @@ const Question = require("../models/Question");
 const Lesson = require("../models/Lesson");
 const { chatCompletion } = require("./ai/gemini");
 const { HttpError, badRequest, notFound } = require("../utils/httpError");
+const { assertStudentGrade, assertLessonVisible } = require("../utils/gradeAccess");
 
 const CACHE_MAX = 500; // giữ tối đa 500 mục trong bộ nhớ, đầy thì xoá hết
 const TTS_MAX_TEXT = 500;
@@ -32,8 +33,10 @@ async function getHint(user, questionId) {
   if (!process.env.GEMINI_API_KEY) throw new HttpError(503, "Tính năng gợi ý AI chưa được cấu hình");
   const question = await Question.findById(questionId);
   if (!question) throw notFound("Không tìm thấy câu hỏi");
-  const lesson = await Lesson.findById(question.lesson).select("isTrial");
+  const lesson = await Lesson.findById(question.lesson).select("isTrial grade isPublished");
   if (!user && !lesson?.isTrial) throw new HttpError(401, "Vui lòng đăng nhập để dùng gợi ý AI");
+  await assertStudentGrade(user, lesson?.grade);
+  assertLessonVisible(user, lesson);
   const key = String(question._id);
   if (!hintCache.has(key)) remember(hintCache, key, await requestHint(question));
   return { hint: hintCache.get(key) };

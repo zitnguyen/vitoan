@@ -12,7 +12,6 @@ import { Img3D } from "../../lib/icons3d.jsx";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Số di động Việt Nam hoặc số quốc tế dạng +<mã nước><số>.
-const PHONE_REGEX = /^((0|\+?84)[35789]\d{8}|\+[1-9]\d{7,14})$/;
 
 function FieldError({ message }) {
   if (!message) return null;
@@ -36,12 +35,9 @@ export default function RegisterPage() {
     password: "",
     confirmPassword: "",
     email: "",
-    phone: "",
     grade: "",
   });
-  const [contactType, setContactType] = useState("phone");
-  const [registered, setRegistered] = useState({ username: "", channel: "phone", maskedTarget: "" });
-  const [devCode, setDevCode] = useState("");
+  const [registered, setRegistered] = useState({ username: "", maskedTarget: "" });
   const [cooldown, setCooldown] = useState(0);
   const [code, setCode] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -68,10 +64,7 @@ export default function RegisterPage() {
   function validate() {
     const errors = {};
     if (!form.fullName.trim()) errors.fullName = "Vui lòng nhập họ và tên";
-    if (contactType === "phone") {
-      if (!form.phone.trim()) errors.phone = "Vui lòng nhập số điện thoại";
-      else if (!PHONE_REGEX.test(form.phone.replace(/[\s.\-()]/g, ""))) errors.phone = "Số điện thoại không đúng định dạng";
-    } else if (!form.email.trim()) errors.email = "Vui lòng nhập email";
+    if (!form.email.trim()) errors.email = "Vui lòng nhập email";
     else if (!EMAIL_REGEX.test(form.email.trim())) errors.email = "Email không đúng định dạng";
     if (!form.password) errors.password = "Vui lòng nhập mật khẩu";
     else if (form.password.length < 6) errors.password = "Mật khẩu phải có ít nhất 6 ký tự";
@@ -103,19 +96,16 @@ export default function RegisterPage() {
         password: form.password,
         confirmPassword: form.confirmPassword,
         grade: form.grade,
-        ...(contactType === "phone" ? { phone: form.phone } : { email: form.email }),
+        email: form.email,
       };
       const res = await register(payload);
-      setRegistered({ username: res.username, channel: res.channel, maskedTarget: res.maskedTarget || "" });
-      setDevCode(res.devCode || "");
+      setRegistered({ username: res.username, maskedTarget: res.maskedTarget || "" });
       setCode("");
       setCooldown(60);
       setStep("otp");
     } catch (err) {
       const message = err.apiMessage || "Đăng ký thất bại";
-      if (message.includes("Số điện thoại")) {
-        setFieldErrors({ phone: message });
-      } else if (message.includes("Email")) {
+      if (message.includes("Email")) {
         setFieldErrors({ email: message });
       } else {
         setFormError(message);
@@ -155,8 +145,7 @@ export default function RegisterPage() {
     setFormError("");
     setSubmitting(true);
     try {
-      const res = await authService.resendRegister(registered.username);
-      setDevCode(res.data?.devCode || "");
+      await authService.resendRegister(registered.username);
       setCooldown(60);
     } catch (err) {
       setFormError(err.apiMessage || "Không gửi lại được mã, thử lại sau");
@@ -211,10 +200,10 @@ export default function RegisterPage() {
 
                 <form onSubmit={handleSubmit} noValidate className={isGoogleAuthEnabled ? "space-y-4" : "mt-6 space-y-4"}>
                   <div>
-                    <label className="text-sm font-medium text-slate-600">
+                    <label htmlFor="dk-1" className="text-sm font-medium text-slate-600">
                       Họ và tên <span className="text-red-500">*</span>
                     </label>
-                    <input
+                    <input id="dk-1"
                       className={fieldClass("fullName")}
                       value={form.fullName}
                       onChange={(e) => updateField("fullName", e.target.value)}
@@ -222,65 +211,24 @@ export default function RegisterPage() {
                     <FieldError message={fieldErrors.fullName} />
                   </div>
                   <div>
-                    <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="tablist">
-                      {[
-                        { id: "phone", label: "Số điện thoại" },
-                        { id: "email", label: "Email" },
-                      ].map((tab) => (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={contactType === tab.id}
-                          onClick={() => {
-                            setContactType(tab.id);
-                            setFieldErrors((prev) => ({ ...prev, phone: "", email: "" }));
-                          }}
-                          className={`rounded-lg py-2 text-sm font-semibold transition ${
-                            contactType === tab.id ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700"
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      ))}
-                    </div>
-                    {contactType === "phone" ? (
-                      <div className="mt-3">
-                        <label className="text-sm font-medium text-slate-600">
-                          Số điện thoại (nhận mã xác nhận) <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          className={fieldClass("phone")}
-                          value={form.phone}
-                          onChange={(e) => updateField("phone", e.target.value)}
-                          inputMode="tel"
-                          autoComplete="tel"
-                          placeholder="0912 345 678 hoặc +1 415 555 0123"
-                        />
-                        <FieldError message={fieldErrors.phone} />
-                      </div>
-                    ) : (
-                      <div className="mt-3">
-                        <label className="text-sm font-medium text-slate-600">
-                          Email (nhận mã xác nhận) <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          className={fieldClass("email")}
-                          value={form.email}
-                          onChange={(e) => updateField("email", e.target.value)}
-                          inputMode="email"
-                          autoComplete="email"
-                          placeholder="ten@email.com"
-                        />
-                        <FieldError message={fieldErrors.email} />
-                      </div>
-                    )}
+                    <label htmlFor="dk-2" className="text-sm font-medium text-slate-600">
+                      Email (nhận mã xác nhận) <span className="text-red-500">*</span>
+                    </label>
+                    <input id="dk-2"
+                      className={fieldClass("email")}
+                      value={form.email}
+                      onChange={(e) => updateField("email", e.target.value)}
+                      inputMode="email"
+                      autoComplete="email"
+                      placeholder="ten@email.com"
+                    />
+                    <FieldError message={fieldErrors.email} />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-slate-600">
+                    <label htmlFor="dk-3" className="text-sm font-medium text-slate-600">
                       Mật khẩu <span className="text-red-500">*</span>
                     </label>
-                    <PasswordInput
+                    <PasswordInput id="dk-3"
                       className={fieldClass("password")}
                       value={form.password}
                       onChange={(e) => updateField("password", e.target.value)}
@@ -290,10 +238,10 @@ export default function RegisterPage() {
                     <FieldError message={fieldErrors.password} />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-slate-600">
+                    <label htmlFor="dk-4" className="text-sm font-medium text-slate-600">
                       Xác nhận mật khẩu <span className="text-red-500">*</span>
                     </label>
-                    <PasswordInput
+                    <PasswordInput id="dk-4"
                       className={fieldClass("confirmPassword")}
                       value={form.confirmPassword}
                       onChange={(e) => updateField("confirmPassword", e.target.value)}
@@ -303,8 +251,8 @@ export default function RegisterPage() {
                     <FieldError message={fieldErrors.confirmPassword} />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-slate-600">Lớp</label>
-                    <select
+                    <label htmlFor="dk-5" className="text-sm font-medium text-slate-600">Lớp</label>
+                    <select id="dk-5"
                       className={fieldClass("grade")}
                       value={form.grade}
                       onChange={(e) => updateField("grade", e.target.value)}
@@ -333,23 +281,18 @@ export default function RegisterPage() {
             ) : (
               <>
                 <h1 className="font-display text-h2 text-slate-800">
-                  {registered.channel === "phone" ? "Xác nhận số điện thoại" : "Xác nhận email"}
+                  Xác nhận email
                 </h1>
                 <p className="mt-2 text-caption text-slate-500">
-                  Mã gồm 6 chữ số đã gửi tới {registered.channel === "phone" ? "số" : "email"}{" "}
+                  Mã gồm 6 chữ số đã gửi tới email{" "}
                   <span className="font-semibold text-slate-700">{registered.maskedTarget}</span>. Nhập mã để hoàn tất đăng ký.
                 </p>
-                {devCode && (
-                  <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-caption text-amber-800">
-                    Chế độ thử nghiệm (chưa bật SMS thật): mã của em là <span className="font-black tracking-widest">{devCode}</span>
-                  </p>
-                )}
                 <form onSubmit={handleVerify} noValidate className="mt-6 space-y-4">
                   <div>
-                    <label className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
+                    <label htmlFor="dk-6" className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
                       <KeyRound className="h-4 w-4" /> Mã xác nhận (6 số) <span className="text-red-500">*</span>
                     </label>
-                    <input
+                    <input id="dk-6"
                       className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
                       value={code}
                       onChange={(e) => setCode(e.target.value)}

@@ -9,7 +9,7 @@ async function start() {
   await mongoose.connect(process.env.MONGO_URI);
   console.log("[vitoan-be] Đã kết nối MongoDB");
   await seedAdmin();
-  // Tác vụ định kỳ của Đấu trường: dọn thách đấu quá hạn, tự chốt giải đấu tuần.
+  // Tác vụ định kỳ của Đấu trường: dọn thách đấu quá hạn.
   require("./services/arena/arenaJobs").startArenaJobs();
   app.listen(PORT, () => {
     console.log(`[vitoan-be] Server đang chạy tại port ${PORT}`);

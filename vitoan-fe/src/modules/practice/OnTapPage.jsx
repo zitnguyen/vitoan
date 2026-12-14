@@ -6,6 +6,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import Spinner from "../../components/ui/Spinner.jsx";
 import PageHeader, { HeaderStat } from "../../components/ui/PageHeader.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
+import LoadError from "../../components/ui/LoadError.jsx";
 
 const SUBJECT_STYLES = {
   toan: { bg: "from-sky-100 via-blue-50 to-indigo-100", icons: ["abacus", "numbers"], sub: "Số, hình, đo lường", btn: "from-sky-400 to-blue-500" },
@@ -16,13 +17,16 @@ export default function OnTapPage() {
   const { user } = useAuth();
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFail, setLoadFail] = useState("");
 
   useEffect(() => {
     subjectService.list().then((res) => {
       setSubjects(res.data);
       setLoading(false);
-    });
+    }).catch((err) => setLoadFail(err.apiMessage || "Không thể tải dữ liệu"));
   }, []);
+
+  if (loadFail) return <LoadError message={loadFail} />;
 
   if (!user?.grade) {
     return <Navigate to="/chon-lop" replace />;
@@ -52,16 +56,18 @@ export default function OnTapPage() {
             <Link
               key={subject._id}
               to={`/lop/${user.grade.slug}/${subject.slug}`}
-              className={`group relative flex flex-col items-center overflow-clip rounded-[2rem] bg-gradient-to-br px-6 py-10 text-center shadow-elevation-2 transition hover:-translate-y-1 ${style.bg}`}
+              className={`group relative flex items-center gap-5 overflow-clip rounded-[2rem] bg-gradient-to-br p-6 shadow-elevation-2 transition hover:-translate-y-1 ${style.bg}`}
             >
               <span aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/50 blur-2xl" />
-              <div className="relative flex items-end">
-                <Img3D name={style.icons[0]} className="h-28 w-28 transition duration-300 group-hover:-rotate-6 group-hover:scale-110" />
-                {style.icons[1] && <Img3D name={style.icons[1]} className="-ml-8 h-16 w-16 transition duration-300 group-hover:rotate-6" />}
+              <div className="relative flex shrink-0 items-end">
+                <Img3D name={style.icons[0]} className="h-20 w-20 transition duration-300 group-hover:-rotate-6 group-hover:scale-110" />
+                {style.icons[1] && <Img3D name={style.icons[1]} className="-ml-6 h-12 w-12 transition duration-300 group-hover:rotate-6" />}
               </div>
-              <span className="relative mt-4 font-display text-3xl font-black text-[#0b2340]">{subject.name}</span>
-              {style.sub && <span className="relative mt-1 font-semibold text-slate-600">{style.sub}</span>}
-              <span className={`relative mt-5 rounded-full bg-gradient-to-r px-7 py-2.5 font-black text-white shadow-md ${style.btn}`}>Ôn tập ngay →</span>
+              <span className="relative flex min-w-0 flex-1 flex-col items-start">
+              <span className="font-display text-2xl font-black text-[#0b2340]">{subject.name}</span>
+              {style.sub && <span className="mt-0.5 font-semibold text-slate-600">{style.sub}</span>}
+              <span className={`mt-3 rounded-full bg-gradient-to-r px-5 py-2 font-black text-white shadow-md ${style.btn}`}>Ôn tập ngay →</span>
+              </span>
             </Link>
           );
         })}

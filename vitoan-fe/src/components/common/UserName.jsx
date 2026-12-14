@@ -41,7 +41,7 @@ export default function UserName({ user, name, color, title, className, showTitl
   const titleText = title !== undefined ? title : user?.equippedTitle;
   return (
     <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5">
-      <span className={cn("min-w-0 max-w-full truncate font-display font-bold text-slate-800", NAME_COLORS[colorKey]?.className, className)}>
+      <span className={cn("min-w-0 max-w-full break-words font-display font-bold text-slate-800", NAME_COLORS[colorKey]?.className, className)}>
         {name ?? user?.fullName}
       </span>
       {showVip && isVip(user) && (

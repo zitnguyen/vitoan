@@ -22,14 +22,14 @@ const AUTH_PATHS = [
   "/api/auth/reset-password",
 ];
 
-// Gửi mã OTP (email / SMS): tốn tiền nên chặn chặt hơn.
+// Gửi mã OTP qua email: chặn chặt hơn để không bị lạm dụng.
 const otpSendLimiter = rateLimit({
   ...base,
   windowMs: 60 * MINUTE,
   max: isProduction ? 10 : 200,
   message: { success: false, message: "Bạn đã yêu cầu gửi mã quá nhiều lần, vui lòng thử lại sau" },
 });
-const OTP_SEND_PATHS = ["/api/auth/register", "/api/auth/resend-register", "/api/auth/forgot-password", "/api/auth/phone/send"];
+const OTP_SEND_PATHS = ["/api/auth/register", "/api/auth/resend-register", "/api/auth/forgot-password"];
 
 // Khách làm thử (chưa đăng nhập): 30 lần / giờ.
 const guestLimiter = rateLimit({

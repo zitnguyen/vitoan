@@ -354,8 +354,8 @@ export default function AdminQuestionBankPage() {
                       <button type="button" onClick={() => setExpanded(isOpen ? null : q._id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
                         <ChevronRight className={cn("h-4 w-4 shrink-0 text-slate-300 transition", isOpen && "rotate-90")} />
                         <span className="min-w-0">
-                          <span className="block truncate font-semibold text-slate-800">{q.text.replace(/\n/g, " ")}</span>
-                          <span className="block truncate text-xs text-slate-400">
+                          <span className="line-clamp-2 break-words font-semibold text-slate-800">{q.text.replace(/\n/g, " ")}</span>
+                          <span className="block break-words text-xs text-slate-400">
                             {TYPE_LABEL[q.type] || "Trắc nghiệm"} · {q.lesson?.title || (q.testOnly ? "Câu riêng của đề" : "—")}
                           </span>
                         </span>

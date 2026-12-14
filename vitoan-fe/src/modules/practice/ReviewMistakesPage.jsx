@@ -310,9 +310,9 @@ export default function ReviewMistakesPage() {
               <h2 className="font-display text-xl font-black text-[#0b2340]">Phần em cần ôn nhiều nhất</h2>
               <ul className="mt-3 grid gap-2.5 md:grid-cols-2">
                 {summary.byLesson.map((l) => (
-                  <li key={l.lesson}>
+                  <li key={l.lesson} className="min-w-0">
                     <Link to={`/bai/${l.lesson}`} className="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3 transition hover:bg-slate-100">
-                      <span className="min-w-0 flex-1 truncate font-bold text-slate-800">{l.title}</span>
+                      <span className="min-w-0 flex-1 break-words font-bold text-slate-800 sm:truncate">{l.title}</span>
                       <span className="shrink-0 rounded-full bg-violet-100 px-3 py-1 text-sm font-black text-violet-700">{l.count} câu</span>
                     </Link>
                   </li>

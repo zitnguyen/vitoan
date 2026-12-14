@@ -11,7 +11,7 @@ import { cn } from "../../../lib/utils";
 import { ROLE_BADGE, ROLE_INFO, ROLE_LABEL } from "../../../lib/roles.js";
 import { useDialog } from "../../../context/DialogContext.jsx";
 
-const EMPTY_FORM = { fullName: "", username: "", email: "", phone: "", password: "", role: "Student", grade: "" };
+const EMPTY_FORM = { fullName: "", username: "", email: "", password: "", role: "Student", grade: "" };
 const STATUS_OPTIONS = [
   { value: "active", label: "Hoạt động", className: "bg-green-50 text-green-700 ring-green-200" },
   { value: "suspended", label: "Tạm khoá", className: "bg-amber-50 text-amber-700 ring-amber-200" },
@@ -64,7 +64,6 @@ export default function AdminAccountsPage() {
       fullName: account.fullName,
       username: account.username,
       email: account.email || "",
-      phone: account.phone || "",
       password: "",
       role: account.role,
       grade: account.grade?._id || account.grade || "",
@@ -261,9 +260,6 @@ export default function AdminAccountsPage() {
             <Field label="Email" hint="Không bắt buộc — dùng để lấy lại mật khẩu.">
               <input type="email" className={inputClass} value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
             </Field>
-            <Field label="Số điện thoại (phụ huynh)">
-              <input className={inputClass} value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} />
-            </Field>
           </div>
           {editingId && form.role === "Student" && <StudentLessonTicks studentId={editingId} />}
           {error && <p className="mt-4 rounded-xl bg-red-50 px-4 py-2.5 font-semibold text-red-600">{error}</p>}
@@ -281,7 +277,7 @@ export default function AdminAccountsPage() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             className={`${inputClass} pl-9`}
-            placeholder="Tìm theo họ tên, tên đăng nhập, email, SĐT"
+            placeholder="Tìm theo họ tên, tên đăng nhập, email"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -318,16 +314,16 @@ export default function AdminAccountsPage() {
         </div>
       ) : (
         <Card className="mt-4 overflow-x-auto p-0">
-          <table className="w-full text-left">
+          <table className="stack-table w-full text-left">
             <thead className="bg-slate-50 text-sm font-semibold text-slate-500">
               <tr>
-                <th className="px-4 py-3">Họ tên</th>
-                <th className="px-4 py-3">Vai trò / Lớp</th>
-                <th className="px-4 py-3">Email / SĐT</th>
-                <th className="px-4 py-3 text-right">Điểm</th>
-                <th className="px-4 py-3">Đăng nhập gần nhất</th>
-                <th className="px-4 py-3">Trạng thái</th>
-                <th className="px-4 py-3" />
+                <th className="px-2.5 py-3">Họ tên</th>
+                <th className="px-2.5 py-3">Vai trò / Lớp</th>
+                <th className="px-2.5 py-3">Email</th>
+                <th className="px-2.5 py-3 text-right">Điểm</th>
+                <th className="px-2.5 py-3">Đăng nhập gần nhất</th>
+                <th className="px-2.5 py-3">Trạng thái</th>
+                <th className="px-2.5 py-3" />
               </tr>
             </thead>
             <tbody>
@@ -336,34 +332,33 @@ export default function AdminAccountsPage() {
                 const isMe = a.id === me?.id;
                 return (
                   <tr key={a.id} className={cn("border-t border-slate-100", a.id === editingId && "bg-primary/5")}>
-                    <td className="px-4 py-3">
+                    <td className="px-2.5 py-3">
                       <p className="font-bold text-slate-800">
                         {a.fullName} {isMe && <span className="text-sm font-semibold text-primary">(bạn)</span>}
                       </p>
                       <p className="text-sm text-slate-400">@{a.username}</p>
                     </td>
-                    <td className="px-4 py-3 text-slate-600">
+                    <td className="px-2.5 py-3 text-slate-600">
                       {a.role !== "Student" ? (
                         <span className={cn("rounded-full px-2.5 py-0.5 text-sm font-bold", ROLE_BADGE[a.role] || "bg-slate-100 text-slate-600")}>{ROLE_LABEL[a.role] || a.role}</span>
                       ) : (
                         a.grade?.name || <span className="text-slate-400">Chưa chọn lớp</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-sm text-slate-500">
+                    <td className={cn("px-2.5 py-3 text-sm text-slate-500", !a.email && "max-md:hidden")}>
                       <p>{a.email || "—"}</p>
-                      {a.phone && <p>{a.phone}</p>}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-2.5 py-3 text-right">
                       {a.role === "Student" && (
                         <span className="inline-flex items-center gap-1 font-bold text-vietnamese">
                           <Gem className="h-4 w-4" /> {a.points ?? 0}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-sm text-slate-500">
-                      {a.lastLoginAt ? new Date(a.lastLoginAt).toLocaleString("vi-VN") : "Chưa đăng nhập"}
+                    <td className="px-2.5 py-3 text-sm text-slate-500">
+                      {a.lastLoginAt ? <span title={new Date(a.lastLoginAt).toLocaleString("vi-VN")}>{new Date(a.lastLoginAt).toLocaleDateString("vi-VN")}</span> : "Chưa đăng nhập"}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-2.5 py-3">
                       <select
                         value={a.status}
                         disabled={savingId === a.id || isMe}
@@ -377,7 +372,7 @@ export default function AdminAccountsPage() {
                         ))}
                       </select>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-2.5 py-3">
                       <IconButton title="Sửa / đặt lại mật khẩu" onClick={() => startEdit(a)}>
                         <Pencil className="h-4 w-4" />
                       </IconButton>

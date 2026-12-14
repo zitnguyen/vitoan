@@ -6,6 +6,7 @@ import Spinner from "../../../components/ui/Spinner.jsx";
 import { cn } from "../../../lib/utils";
 import { AdminHeader, Card, Field, IconButton, StatusChip, adminPageClass, inputClass } from "../components/adminUi.jsx";
 import { useDialog } from "../../../context/DialogContext.jsx";
+import Overlay from "../../../components/ui/Overlay.jsx";
 
 const slugify = (s) =>
   s
@@ -86,8 +87,8 @@ export default function AdminCatalogPage() {
           </div>
           <ul className="divide-y divide-slate-100">
             {data.grades.map((g) => (
-              <li key={g._id} className="flex items-center gap-3 py-3">
-                <div className="min-w-0 flex-1">
+              <li key={g._id} className="flex flex-wrap items-center gap-3 py-3">
+                <div className="min-w-0 grow basis-full sm:basis-0">
                   <p className="font-bold text-slate-800">{g.name}</p>
                   <p className="text-sm text-slate-500">{g.chapters} chương · {g.lessons} bài · {g.students} học sinh</p>
                 </div>
@@ -123,7 +124,7 @@ export default function AdminCatalogPage() {
       </div>
 
       {form && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onMouseDown={(e) => e.target === e.currentTarget && setForm(null)}>
+        <Overlay onClose={() => setForm(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onMouseDown={(e) => e.target === e.currentTarget && setForm(null)}>
           <form onSubmit={save} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-elevation-3">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl font-bold text-slate-800">{form._id ? "Sửa" : "Thêm"} {form.kind === "grade" ? "lớp" : "môn học"}</h3>
@@ -146,7 +147,7 @@ export default function AdminCatalogPage() {
               <Button type="button" variant="outline" onClick={() => setForm(null)}>Huỷ</Button>
             </div>
           </form>
-        </div>
+        </Overlay>
       )}
     </div>
   );

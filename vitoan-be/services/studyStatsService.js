@@ -183,4 +183,22 @@ async function myWeakReview(studentId, subject = "") {
   return { review };
 }
 
-module.exports = { myHistory, practiceSummary, stats, myWeakKnowledge, myWeakReview };
+const historyReviewCache = new Map(); // studentId -> { sig, review }
+
+// Nhận xét AI cho trang Lịch sử làm bài, viết lại khi số liệu thay đổi.
+async function myHistoryReview(studentId) {
+  const s = await practiceSummary(studentId);
+  if (!s.totalAttempts) return { review: "" };
+  const { remarks, ...data } = s;
+  const sig = JSON.stringify(data);
+  const key = String(studentId);
+  const hit = historyReviewCache.get(key);
+  if (hit?.sig === sig) return { review: hit.review };
+  const prompt = `Đây là số liệu luyện tập của một học sinh tiểu học (JSON): ${sig}
+Hãy viết nhận xét gồm 3 ý ngắn, mỗi ý một dòng, không đánh số, không dùng ký hiệu markdown, chỉ dựa trên số liệu trên: mức làm đúng, xu hướng gần đây và bài nên luyện thêm. Bài làm là chọn/điền đáp án trên máy: chỉ nhận xét dựa trên dữ liệu ở trên, không nhắc đến chữ viết hay điều không có trong dữ liệu. Gọi học sinh là "em", tiếng Việt thân thiện.`;
+  const review = await chatCompletion([{ role: "user", content: prompt }], { maxTokens: 350, temperature: 0.6 });
+  historyReviewCache.set(key, { sig, review });
+  return { review };
+}
+
+module.exports = { myHistoryReview, myHistory, practiceSummary, stats, myWeakKnowledge, myWeakReview };

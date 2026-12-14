@@ -24,8 +24,6 @@ const verifyResetCode = handle(async (req, res) => res.json({ success: true, dat
 const resetPassword = handle(async (req, res) => res.json({ success: true, data: await authService.resetPassword(req.body), message: "Đặt lại mật khẩu thành công" }));
 
 // ----- Hồ sơ -----
-const sendPhoneCode = handle(async (req, res) => res.json({ success: true, data: await profileService.sendPhoneCode(req.user, req.body.phone) }));
-const verifyPhoneCode = handle(async (req, res) => res.json({ success: true, data: await profileService.verifyPhoneCode(req.user, req.body.code), message: "Đã xác thực số điện thoại" }));
 const setGrade = handle(async (req, res) => res.json({ success: true, data: await profileService.setGrade(req.user, req.body.grade) }));
 const updatePreferences = handle(async (req, res) => res.json({ success: true, data: await profileService.updatePreferences(req.user, req.body) }));
 const updateProfile = handle(async (req, res) => res.json({ success: true, data: await profileService.updateProfile(req.user, req.body), message: "Cập nhật thông tin thành công" }));
@@ -53,8 +51,6 @@ module.exports = {
   forgotPassword,
   verifyResetCode,
   resetPassword,
-  sendPhoneCode,
-  verifyPhoneCode,
   setGrade,
   updateProfile,
   updatePreferences,

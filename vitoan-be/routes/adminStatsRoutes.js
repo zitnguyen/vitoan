@@ -22,7 +22,6 @@ router.get("/broadcasts", protect, authorize("Manager"), m.listBroadcasts);
 router.post("/broadcasts", protect, authorize("Manager"), m.sendBroadcast);
 router.get("/arena", protect, authorize("Manager"), m.arenaOverview);
 router.put("/arena/config", protect, authorize("Manager"), m.updateArenaConfig);
-router.post("/arena/settle", protect, authorize("Manager"), m.settleArenaNow);
 router.get("/arena/pool", protect, authorize("Manager"), m.arenaPoolOverview);
 router.get("/arena/pool/questions", protect, authorize("Manager"), m.arenaPoolQuestions);
 router.get("/arena/pool/sample", protect, authorize("Manager"), m.arenaSample);

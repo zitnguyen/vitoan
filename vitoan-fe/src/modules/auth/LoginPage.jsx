@@ -35,7 +35,7 @@ export default function LoginPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     if (!form.username.trim() || !form.password) {
-      setError("Vui lòng nhập số điện thoại, email hoặc tên đăng nhập và mật khẩu");
+      setError("Vui lòng nhập email hoặc tên đăng nhập và mật khẩu");
       return;
     }
     setError("");
@@ -84,10 +84,10 @@ export default function LoginPage() {
 
             <form onSubmit={handleSubmit} noValidate className={isGoogleAuthEnabled ? "space-y-4" : "mt-6 space-y-4"}>
               <div>
-                <label className="text-sm font-medium text-slate-600">
-                  Số điện thoại, Email hoặc Tên đăng nhập <span className="text-red-500">*</span>
+                <label htmlFor="login-1" className="text-sm font-medium text-slate-600">
+                  Email hoặc Tên đăng nhập <span className="text-red-500">*</span>
                 </label>
-                <input
+                <input id="login-1"
                   autoComplete="username"
                   className={`mt-1 w-full rounded-xl border bg-slate-50 px-3 py-2.5 focus:bg-white focus:outline-none focus:ring-2 ${
                     error ? "border-red-400 focus:border-red-500 focus:ring-red-200" : "border-slate-200 focus:border-primary focus:ring-primary/20"
@@ -98,14 +98,14 @@ export default function LoginPage() {
               </div>
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="text-sm font-medium text-slate-600">
+                  <label htmlFor="login-2" className="text-sm font-medium text-slate-600">
                     Mật khẩu <span className="text-red-500">*</span>
                   </label>
                   <Link to="/quen-mat-khau" className="text-caption font-semibold text-primary">
                     Quên mật khẩu?
                   </Link>
                 </div>
-                <PasswordInput
+                <PasswordInput id="login-2"
                   className={`mt-1 w-full rounded-xl border bg-slate-50 px-3 py-2.5 focus:bg-white focus:outline-none focus:ring-2 ${
                     error ? "border-red-400 focus:border-red-500 focus:ring-red-200" : "border-slate-200 focus:border-primary focus:ring-primary/20"
                   }`}

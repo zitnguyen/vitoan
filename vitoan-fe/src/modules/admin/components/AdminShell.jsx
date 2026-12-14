@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { LogOut, ExternalLink, Menu, X, User, Home, ArrowLeft } from "lucide-react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { LogOut, ExternalLink, Menu, X, User, Home } from "lucide-react";
 import { useAuth } from "../../../context/AuthContext.jsx";
 import { cn } from "../../../lib/utils";
 import OwlMascot from "../../../components/illustrations/OwlMascot.jsx";
 import UserAvatar from "../../../components/common/UserAvatar.jsx";
 import AdminIdLookup from "./AdminIdLookup.jsx";
 import { ADMIN_NAV, IconTile, adminNavFor } from "./adminUi.jsx";
+import Overlay from "../../../components/ui/Overlay.jsx";
 
 function Sidebar({ onNavigate }) {
   const { user, logout } = useAuth();
@@ -24,9 +25,9 @@ function Sidebar({ onNavigate }) {
         </div>
       </Link>
 
-      <nav className="flex-1 space-y-3 overflow-y-auto px-3 py-3">
+      <nav className="flex-1 space-y-2 overflow-y-auto px-3 py-2 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/20">
         {ADMIN_NAV.map((group, gi) => (
-          <div key={gi} className="space-y-1">
+          <div key={gi} className="space-y-0.5">
             {group.title && <p className="px-3 pb-1 text-[11px] font-black uppercase tracking-[0.16em] text-white/40">{group.title}</p>}
             {group.items.map((link) => (
               <NavLink
@@ -36,7 +37,7 @@ function Sidebar({ onNavigate }) {
                 onClick={onNavigate}
                 className={({ isActive }) =>
                   cn(
-                    "group flex items-center gap-3 rounded-2xl px-2.5 py-1.5 font-bold transition duration-150 active:scale-[0.97]",
+                    "group flex items-center gap-3 rounded-2xl px-2.5 py-1.5 font-bold transition [@media(max-height:900px)]:py-0.5 duration-150 active:scale-[0.97]",
                     isActive ? "bg-white text-[#0b2340] shadow-[0_8px_18px_-8px_rgba(0,0,0,0.5)]" : "text-white/75 hover:bg-white/10 hover:text-white"
                   )
                 }
@@ -82,11 +83,8 @@ function Sidebar({ onNavigate }) {
 }
 
 export default function AdminShell({ children }) {
-  const { pathname, key } = useLocation();
-  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const isAdminRoot = pathname === "/admin" || pathname === "/admin/";
-  const goBack = () => (key === "default" ? navigate("/admin") : navigate(-1));
   const current = adminNavFor(pathname);
   const today = new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "numeric", year: "numeric" });
 
@@ -102,7 +100,7 @@ export default function AdminShell({ children }) {
 
       {/* Ngăn kéo trên điện thoại / máy tính bảng */}
       {open && (
-        <div className="fixed inset-0 z-40 lg:hidden">
+        <Overlay onClose={() => setOpen(false)} label="Menu quản trị" className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-[#0b2340]/50 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <aside className="admin-drawer absolute inset-y-0 left-0 w-72 shadow-2xl">
             <Sidebar onNavigate={() => setOpen(false)} />
@@ -115,7 +113,7 @@ export default function AdminShell({ children }) {
               <X className="h-5 w-5" />
             </button>
           </aside>
-        </div>
+        </Overlay>
       )}
 
       <div className="min-w-0 lg:pl-64">
@@ -128,15 +126,6 @@ export default function AdminShell({ children }) {
           >
             <Menu className="h-5 w-5" />
           </button>
-          {!isAdminRoot && (
-            <button
-              type="button"
-              onClick={goBack}
-              className="flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-600 transition hover:border-primary/40 hover:text-primary active:scale-95"
-            >
-              <ArrowLeft className="h-4 w-4" /> <span className="hidden sm:inline">Quay lại</span>
-            </button>
-          )}
           <div className="hidden w-52 shrink-0 md:block">
             <p className="truncate font-display font-extrabold text-slate-800">{current?.label || "Quản trị"}</p>
             <p className="truncate text-xs font-semibold first-letter:uppercase text-slate-400">{today}</p>

@@ -97,7 +97,7 @@ async function finishRun(user, runId) {
   const { score, maxCombo, durationSeconds, breakdown } = scoreRun(run.answers, run.totalQuestions);
   const mine = { score, seconds: durationSeconds };
 
-  // Thách đấu / đấu trực tiếp: so với bạn kia
+  // Thách đấu / đấu trực tuyến: so với bạn kia
   const { bonus: duelBonus, duel, liveSettle } = await resolveDuel(run, mine);
 
   // Lưu lượt: playing → done

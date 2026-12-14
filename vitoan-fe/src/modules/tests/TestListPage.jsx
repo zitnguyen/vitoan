@@ -7,6 +7,7 @@ import Spinner from "../../components/ui/Spinner.jsx";
 import { cn } from "../../lib/utils";
 import PageHeader, { HeaderStat } from "../../components/ui/PageHeader.jsx";
 import { getLastSubject, setLastSubject } from "../../lib/lastSubject.js";
+import LoadError from "../../components/ui/LoadError.jsx";
 
 const SUBJECT_ICON = { toan: Divide, "tieng-viet": BookOpenText };
 const LEVEL_LABEL = { easy: "Dễ", medium: "Trung bình", hard: "Khó" };
@@ -126,6 +127,7 @@ export default function TestListPage() {
   const [topicTests, setTopicTests] = useState([]);
   const [termTests, setTermTests] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFail, setLoadFail] = useState("");
 
   useEffect(() => {
     if (!user?.grade) return;
@@ -143,7 +145,7 @@ export default function TestListPage() {
         }
       }
       setActiveSubjectId(initialSubjectId);
-    });
+    }).catch((err) => setLoadFail(err.apiMessage || "Không thể tải dữ liệu"));
   }, [user?.grade, chapterParam, subjectParam]);
 
   useEffect(() => {
@@ -156,8 +158,10 @@ export default function TestListPage() {
       setTopicTests([...topicRes.data].sort(sortTopic));
       setTermTests(allRes.data.filter((t) => t.testType !== "topic").sort(sortTerm));
       setLoading(false);
-    });
+    }).catch((err) => setLoadFail(err.apiMessage || "Không thể tải dữ liệu"));
   }, [user?.grade, activeSubjectId]);
+
+  if (loadFail) return <LoadError message={loadFail} />;
 
   if (!user?.grade) {
     return <Navigate to="/chon-lop" replace />;

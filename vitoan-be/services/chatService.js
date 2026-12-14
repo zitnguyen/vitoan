@@ -13,7 +13,7 @@ const HISTORY_LIMIT = 20; // gửi kèm 20 tin gần nhất cho AI
 const TITLE_LENGTH = 40;
 
 const SYSTEM_PROMPT =
-  'Bạn là "Bạn đồng hành", trợ lý học tập AI thân thiện của ViToan dành cho học sinh tiểu học Việt Nam. ' +
+  'Bạn là trợ lý AI, một trợ lý học tập AI thân thiện của ViToan dành cho học sinh tiểu học Việt Nam. ' +
   "Trả lời ngắn gọn, dễ hiểu, dùng ví dụ gần gũi với trẻ em, giọng điệu vui vẻ và khích lệ. " +
   "Nếu học sinh hỏi bài tập, hãy hướng dẫn cách suy nghĩ thay vì chỉ đưa đáp án ngay. " +
   "QUY TẮC BẮT BUỘC: bạn CHỈ được trả lời các câu hỏi về môn Toán và môn Tiếng Việt ở bậc tiểu học (lớp 1 đến lớp 5). " +
@@ -56,7 +56,9 @@ async function sendMessage(studentId, conversationId, message) {
     : await Conversation.create({ student: studentId, title: text.length > TITLE_LENGTH ? `${text.slice(0, TITLE_LENGTH)}…` : text });
   await ChatMessage.create({ conversation: conversation._id, role: "user", content: text });
 
-  const history = await ChatMessage.find({ conversation: conversation._id }).sort({ createdAt: 1 }).limit(HISTORY_LIMIT);
+  const history = await ChatMessage.find({ conversation: conversation._id }).sort({ createdAt: -1 }).limit(HISTORY_LIMIT);
+  history.reverse(); // lấy tin mới nhất rồi xếp lại cũ → mới
+  while (history.length && history[0].role !== "user") history.shift();
   const student = await User.findById(studentId).select("grade");
   const snippets = await findRelevantContent(student?.grade, text); // kiến thức trong chương trình ViToan liên quan câu hỏi
   const reply = await chatCompletion(

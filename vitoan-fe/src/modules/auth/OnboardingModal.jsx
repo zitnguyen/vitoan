@@ -3,6 +3,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
 import { cn } from "../../lib/utils";
+import Overlay from "../../components/ui/Overlay.jsx";
 
 const GOALS = [
   { n: 3, label: "Nhẹ nhàng", hint: "3 bài mỗi ngày · khoảng 10 phút" },
@@ -12,7 +13,7 @@ const GOALS = [
 const FEATURES = [
   { icon: "books", title: "Học & luyện tập", text: "Video, kiến thức cần nhớ và bài luyện tập chấm từng câu." },
   { icon: "brain", title: "Ôn câu hay sai", text: "ViToan nhắc em ôn đúng những câu đã sai để nhớ chắc." },
-  { icon: "game", title: "Đấu trường", text: "Thi đấu với bạn cùng lớp, lên hạng Đồng → Kim cương." },
+  { icon: "game", title: "Thi đấu đấu trường", text: "Thi đấu với bạn cùng lớp, lên hạng Đồng → Kim cương." },
   { icon: "gift", title: "Đổi quà", text: "Điểm thưởng đổi khung ảnh, danh hiệu, màu tên." },
 ];
 
@@ -33,7 +34,7 @@ export default function OnboardingModal() {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 px-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Chào mừng em đến ViToan">
+    <Overlay className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 px-4 backdrop-blur-sm" label="Chào mừng em đến ViToan">
       <div className="w-full max-w-lg overflow-clip rounded-[2rem] bg-white shadow-[0_30px_80px_-20px_rgba(11,35,64,0.6)]">
         <div className="relative bg-gradient-to-br from-sky-100 via-violet-100 to-pink-100 px-6 pb-4 pt-6 text-center">
           <OwlMascot className="mx-auto h-24 w-24" />
@@ -100,6 +101,6 @@ export default function OnboardingModal() {
           )}
         </div>
       </div>
-    </div>
+    </Overlay>
   );
 }

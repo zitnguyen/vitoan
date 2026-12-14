@@ -6,7 +6,8 @@ const Lesson = require("../models/Lesson");
 const { dedupeQuestions } = require("../utils/dedupe");
 const { gradeAnswer } = require("../utils/grading");
 const { isStaff } = require("../utils/rbac");
-const { HttpError, forbidden, notFound } = require("../utils/httpError");
+const { HttpError, notFound } = require("../utils/httpError");
+const { assertStudentGrade, assertLessonVisible } = require("../utils/gradeAccess");
 
 // Câu hỏi gửi cho học sinh: bỏ đáp án (correctIndex, correctText) và giải thích → mở F12 không thấy đáp án.
 function stripQuestion(question) {
@@ -23,12 +24,11 @@ const needLogin = () => new HttpError(401, "Vui lòng đăng nhập để làm b
 
 // Câu hỏi của một bài: khách chỉ làm được bài thử, học sinh chỉ bài đúng lớp.
 async function listByLesson(user, lessonId) {
-  const lesson = await Lesson.findById(lessonId).select("isTrial grade");
+  const lesson = await Lesson.findById(lessonId).select("isTrial grade isPublished");
   if (!lesson) throw notFound("Không tìm thấy bài học");
   if (!user && !lesson.isTrial) throw needLogin();
-  if (user?.role === "Student" && user.grade && String(lesson.grade) !== String(user.grade._id || user.grade)) {
-    throw forbidden("Bài học này không thuộc lớp em đã chọn");
-  }
+  await assertStudentGrade(user, lesson.grade);
+  assertLessonVisible(user, lesson);
   const questions = await Question.find({ lesson: lessonId }).sort({ order: 1, createdAt: 1 });
   return isStaff(user) ? questions : dedupeQuestions(questions).map(stripAnswer);
 }
@@ -37,8 +37,10 @@ async function listByLesson(user, lessonId) {
 async function checkAnswer(user, questionId, answer) {
   const question = await Question.findById(questionId);
   if (!question) throw notFound("Không tìm thấy câu hỏi");
-  const lesson = await Lesson.findById(question.lesson).select("isTrial");
+  const lesson = await Lesson.findById(question.lesson).select("isTrial grade isPublished");
   if (!user && !lesson?.isTrial) throw needLogin();
+  await assertStudentGrade(user, lesson?.grade);
+  assertLessonVisible(user, lesson);
   return {
     correct: gradeAnswer(question, answer),
     correctIndex: question.correctIndex,

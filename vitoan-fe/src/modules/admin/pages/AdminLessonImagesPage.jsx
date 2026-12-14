@@ -219,7 +219,7 @@ export default function AdminLessonImagesPage() {
                 <div className={cn("mt-3 grid gap-3", isFill ? "sm:grid-cols-[260px]" : "sm:grid-cols-[220px_minmax(0,1fr)]")}>
                   <ImageSlot url={q.imageUrl} label="Ảnh câu hỏi" onSave={(url) => saveQuestion(q, { imageUrl: url })} />
                   {!isFill && choices.length > 0 && (
-                    <div className={cn("grid gap-3", choices.length === 2 ? "grid-cols-2" : "grid-cols-2 xl:grid-cols-4")}>
+                    <div className={cn("grid gap-3", choices.length === 2 ? "grid-cols-2" : "grid-cols-2 2xl:grid-cols-4")}>
                       {choices.map((c, i) => (
                         <ImageSlot
                           key={i}

@@ -13,13 +13,14 @@ const { badRequest, forbidden, notFound } = require("../utils/httpError");
 const { checkAndAwardBadges } = require("./badgeService");
 const { PASS_PERCENT } = require("./learningService");
 const { levelRemark, breakdownByLesson } = require("./analysisService");
+const { attemptReview } = require("./ai/attemptReview");
+const { assertStudentGrade, assertLessonVisible } = require("../utils/gradeAccess");
 
 const POINTS_PER_CORRECT = 10; // mỗi câu vượt kỷ lục được 10 điểm
 const PERFECT_BONUS = 20; // lần đầu đạt tuyệt đối thêm 20
 const MAX_DURATION_SECONDS = 6 * 3600; // kẹp thời gian làm bài tối đa 6 giờ
 const PROGRESS_LIST_LIMIT = 20;
 
-const sameLessonOfGrade = (lesson, user) => !user.grade || String(lesson.grade) === String(user.grade._id || user.grade);
 
 // Kỷ lục cũ của một bài (hoặc bộ luyện tập): điểm cao nhất, đã từng tuyệt đối chưa, số lượt.
 async function practiceRecord(studentId, { lesson, practiceSet }, excludeId) {
@@ -56,15 +57,16 @@ async function getRecord(studentId, { lesson, practiceSet }) {
 // Nộp bài luyện tập: server chấm lại toàn bộ, lưu lượt, cộng điểm, xét huy hiệu.
 async function submitPractice(user, { lesson, practiceSet, answers, durationSeconds }) {
   if (!lesson || !Array.isArray(answers) || answers.length === 0) throw badRequest("Thiếu dữ liệu bài làm");
-  const lessonDoc = await Lesson.findById(lesson).select("grade");
+  const lessonDoc = await Lesson.findById(lesson).select("grade isPublished");
   if (!lessonDoc) throw notFound("Không tìm thấy bài học");
-  if (!sameLessonOfGrade(lessonDoc, user)) throw forbidden("Bài học này không thuộc lớp em đã chọn");
+  await assertStudentGrade(user, lessonDoc.grade);
+  assertLessonVisible(user, lessonDoc);
 
   // Câu hỏi của bài (hoặc của bộ luyện tập); đáp án gửi lên mà là câu lạ / bị gửi trùng thì bỏ.
   const questionFilter = { lesson };
   if (practiceSet) {
-    const set = await PracticeSet.findById(practiceSet).select("questions");
-    if (!set) throw notFound("Không tìm thấy bài luyện tập");
+    const set = await PracticeSet.findById(practiceSet).select("questions isPublished");
+    if (!set || !set.isPublished) throw notFound("Không tìm thấy bài luyện tập");
     questionFilter._id = { $in: set.questions };
   }
   const questionMap = new Map((await Question.find(questionFilter)).map((q) => [String(q._id), q]));
@@ -111,10 +113,11 @@ async function submitPractice(user, { lesson, practiceSet, answers, durationSeco
 // Khách làm thử (chỉ bài isTrial): chấm và trả kết quả, không lưu.
 async function submitGuest({ lesson: lessonId, answers, durationSeconds }) {
   if (!lessonId || !Array.isArray(answers) || answers.length === 0) throw badRequest("Thiếu dữ liệu bài làm");
-  const lesson = await Lesson.findById(lessonId).select("isTrial");
+  const lesson = await Lesson.findById(lessonId).select("isTrial isPublished");
+  assertLessonVisible(null, lesson);
   if (!lesson || !lesson.isTrial) throw forbidden("Bài học này yêu cầu đăng nhập để làm bài");
 
-  const questionMap = new Map((await Question.find({ _id: { $in: answers.map((a) => a.question) } })).map((q) => [String(q._id), q]));
+  const questionMap = new Map((await Question.find({ _id: { $in: answers.map((a) => a.question) }, lesson: lessonId })).map((q) => [String(q._id), q]));
   const gradedAnswers = answers.map((a) => {
     const q = questionMap.get(String(a.question));
     return {
@@ -185,14 +188,17 @@ async function clearProgress(studentId, query) {
 }
 
 // Danh sách bài đang làm dở (thẻ "Học tiếp").
-async function myProgressList(studentId) {
+async function myProgressList(student) {
+  const studentId = student._id;
+  const gradeId = student.grade?._id || student.grade;
   const list = await PracticeProgress.find({ student: studentId })
     .sort({ updatedAt: -1 })
     .limit(PROGRESS_LIST_LIMIT)
-    .populate({ path: "lesson", select: "title subject grade chapter", populate: [{ path: "subject", select: "name slug" }, { path: "chapter", select: "title" }] })
-    .populate("practiceSet", "title");
+    .populate({ path: "lesson", select: "title subject grade chapter isPublished", populate: [{ path: "subject", select: "name slug" }, { path: "chapter", select: "title" }] })
+    .populate("practiceSet", "title isPublished");
   return list
-    .filter((p) => p.lesson)
+    // bỏ bài đang ẩn, bài của lớp khác (đổi lớp) và bộ luyện tập nháp: bấm vào sẽ bị chặn
+    .filter((p) => p.lesson && p.lesson.isPublished !== false && (!gradeId || String(p.lesson.grade) === String(gradeId)) && p.practiceSet?.isPublished !== false)
     .map((p) => ({
       _id: p._id,
       lesson: p.lesson,
@@ -204,7 +210,16 @@ async function myProgressList(studentId) {
     }));
 }
 
+// Nhận xét bằng AI cho một lượt luyện tập (chỉ chủ bài làm).
+async function aiReview(user, attemptId) {
+  const attempt = await Attempt.findById(attemptId).populate({ path: "answers.question", select: "text explanation" }).populate("lesson", "title");
+  if (!attempt) throw notFound("Không tìm thấy lượt làm bài");
+  if (String(attempt.student) !== String(user._id)) throw forbidden("Không có quyền xem");
+  return attemptReview(Attempt, attempt, `luyện tập bài "${attempt.lesson?.title || ""}"`);
+}
+
 module.exports = {
+  aiReview,
   POINTS_PER_CORRECT,
   PERFECT_BONUS,
   getRecord,

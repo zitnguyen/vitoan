@@ -154,7 +154,7 @@ export default function ArenaQuestionPool({ config, onConfigSaved }) {
           <h2 className="font-display text-lg font-bold text-slate-800">Câu hỏi được lấy từ đâu?</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
             <li>Từ câu hỏi trong các <b>bài học đã xuất bản</b> cùng lớp và cùng môn với học sinh.</li>
-            <li>Chỉ lấy câu trắc nghiệm và Đúng/Sai (thi tính giờ 20 giây/câu). Câu điền và chọn nhiều không dùng.</li>
+            <li>Chỉ lấy câu trắc nghiệm và Đúng/Sai (thi tính giờ 30 giây/câu). Câu điền và chọn nhiều không dùng.</li>
             <li>Bài nào tắt thì không lấy. Câu nào bị loại riêng thì không lấy.</li>
             <li>Mỗi lượt bốc ngẫu nhiên 10 câu theo tỉ lệ độ khó bên dưới, xếp từ dễ đến khó. Câu trùng nội dung chỉ lấy một lần.</li>
             <li>Sửa nội dung câu hỏi ở <Link to="/admin/bai-hoc" className="font-bold text-primary hover:underline">Bài học → Câu hỏi</Link>, đấu trường dùng ngay bản mới.</li>

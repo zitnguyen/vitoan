@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { CheckCircle2, XCircle, Lightbulb, ChevronRight, Send, Eye } from "../../components/ui/icons.jsx";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
 import { cn } from "../../lib/utils";
+import Overlay from "../../components/ui/Overlay.jsx";
 
 const PRAISE = ["Chính xác! Em giỏi quá!", "Tuyệt vời! Đúng rồi!", "Giỏi lắm! Em làm đúng rồi!", "Hoan hô! Chính xác!"];
 
@@ -25,7 +26,7 @@ export default function AnswerFeedbackPopup({ result, correctAnswer, primaryLabe
   const praise = PRAISE[(correctAnswer || "").length % PRAISE.length];
 
   return (
-    <div className="feedback-fade fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-3 sm:items-center" onClick={onClose}>
+    <Overlay className="feedback-fade fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-3 sm:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -91,6 +92,6 @@ export default function AnswerFeedbackPopup({ result, correctAnswer, primaryLabe
           </button>
         </div>
       </div>
-    </div>
+    </Overlay>
   );
 }

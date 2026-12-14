@@ -5,18 +5,21 @@ import Spinner from "../../components/ui/Spinner.jsx";
 import { cn } from "../../lib/utils";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
+import LoadError from "../../components/ui/LoadError.jsx";
 
 // Hình 3D & màu huy chương theo loại điều kiện
-const CONDITION_ICON = { lessons_completed: "books", perfect_score: "hundred", streak: "fire" };
+const CONDITION_ICON = { lessons_completed: "books", perfect_score: "hundred", streak: "fire", points_reached: "medal" };
 const CONDITION_RING = {
   lessons_completed: "from-sky-300 via-blue-400 to-indigo-500",
   perfect_score: "from-amber-200 via-amber-400 to-orange-500",
   streak: "from-rose-300 via-pink-400 to-fuchsia-500",
+  points_reached: "from-emerald-300 via-teal-400 to-cyan-500",
 };
 const CONDITION_LABEL = {
   lessons_completed: (v) => `Hoàn thành ${v} bài học`,
   perfect_score: (v) => `Đạt điểm tuyệt đối ${v} lần`,
   streak: (v) => `Luyện tập liên tục ${v} ngày`,
+  points_reached: (v) => `Đạt ${v} điểm tích luỹ`,
 };
 
 function BadgeCard({ badge, earnedAt, progressValue }) {
@@ -70,17 +73,21 @@ export default function AchievementsPage() {
   const [earned, setEarned] = useState([]);
   const [stats, setStats] = useState({});
   const [loading, setLoading] = useState(true);
+  const [loadFail, setLoadFail] = useState("");
 
   useEffect(() => {
-    Promise.all([badgeService.list(), badgeService.myBadges(), badgeService.progress()]).then(
+    // progress() trao huy hiệu vừa đủ điều kiện nên phải xong trước khi đọc danh sách đã đạt
+    badgeService.progress().then((statsRes) => Promise.all([badgeService.list(), badgeService.myBadges(), statsRes])).then(
       ([badgesRes, earnedRes, statsRes]) => {
         setBadges(badgesRes.data);
         setEarned(earnedRes.data);
         setStats(statsRes.data);
         setLoading(false);
       }
-    );
+    ).catch((err) => setLoadFail(err.apiMessage || "Không thể tải dữ liệu"));
   }, []);
+
+  if (loadFail) return <LoadError message={loadFail} />;
 
   if (loading) {
     return (

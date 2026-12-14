@@ -9,6 +9,7 @@ import UserName, { TitleChip } from "../../components/common/UserName.jsx";
 import FloatingIsland from "../../components/common/FloatingIsland.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
+import LoadError from "../../components/ui/LoadError.jsx";
 
 const MEDAL_BG = ["bg-amber-300 text-amber-900", "bg-slate-200 text-slate-700", "bg-orange-300 text-orange-900"];
 
@@ -36,14 +37,17 @@ export default function LeaderboardPage() {
   const [semester, setSemester] = useState(1);
   const [rankings, setRankings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFail, setLoadFail] = useState("");
 
   useEffect(() => {
     setLoading(true);
     userService.leaderboard(semester).then((res) => {
       setRankings(res.data);
       setLoading(false);
-    });
+    }).catch((err) => setLoadFail(err.apiMessage || "Không thể tải dữ liệu"));
   }, [semester]);
+
+  if (loadFail) return <LoadError message={loadFail} />;
 
   const me = rankings.find((r) => r.isMe);
   // Bục chỉ dành cho các bạn đã có điểm
@@ -111,15 +115,16 @@ export default function LeaderboardPage() {
                 {rest.map((r) => (
                   <div
                     key={r._id}
-                    className={cn("flex items-center gap-4 rounded-2xl bg-white px-4 py-3 shadow-elevation-1 transition hover:-translate-y-0.5", r.isMe && "ring-2 ring-primary")}
+                    className={cn("flex items-center gap-2 rounded-2xl bg-white px-3 py-3 shadow-elevation-1 sm:gap-4 sm:px-4 transition hover:-translate-y-0.5", r.isMe && "ring-2 ring-primary")}
                   >
                     <span className="w-8 shrink-0 text-center font-display text-xl font-black text-slate-300">{String(r.rank).padStart(2, "0")}</span>
                     <UserAvatar user={r} size="h-12 w-12" decoSize="text-sm" />
                     <div className="min-w-0 flex-1">
                       <UserName user={r} name={`${r.fullName}${r.isMe ? " (em)" : ""}`} className="text-lg" />
                       <p className="text-sm font-semibold text-slate-400">{r.sets > 0 ? `Đã luyện ${r.sets} bộ bài` : "Chưa luyện tập học kỳ này"}</p>
+                      <p className="font-display font-black text-primary sm:hidden">{r.score} điểm</p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-green-50 px-3 py-1 font-display font-black text-primary">{r.score} điểm</span>
+                    <span className="hidden shrink-0 rounded-full bg-green-50 px-3 py-1 font-display font-black text-primary sm:inline">{r.score} điểm</span>
                   </div>
                 ))}
               </div>

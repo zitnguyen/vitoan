@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Maximize2, X } from "lucide-react";
+import Overlay from "../../components/ui/Overlay.jsx";
 
 export default function QuestionImage({ src, alt = "", className = "", zoom: _zoom }) {
   const [open, setOpen] = useState(false);
@@ -22,12 +23,12 @@ export default function QuestionImage({ src, alt = "", className = "", zoom: _zo
       </button>
       {open &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/80 p-4 sm:p-8" onClick={() => setOpen(false)} role="dialog" aria-modal="true">
+          <Overlay className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/80 p-4 sm:p-8" onClick={() => setOpen(false)}>
             <img src={src} alt={alt} className="h-full w-full rounded-2xl bg-white object-contain p-4 shadow-2xl" />
             <button type="button" onClick={() => setOpen(false)} aria-label="Đóng" className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-600 shadow-lg">
               <X className="h-6 w-6" />
             </button>
-          </div>,
+          </Overlay>,
           document.body
         )}
     </>

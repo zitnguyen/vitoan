@@ -17,6 +17,8 @@ const {
   getLearning,
   saveLearning,
   getRecord,
+  aiReview,
+  historyReview,
 } = require("../controllers/attemptController");
 const { protect, authorize } = require("../middleware/authMiddleware");
 const { guestLimiter } = require("../middleware/rateLimiters");
@@ -27,6 +29,7 @@ router.post("/guest", guestLimiter, submitGuest);
 router.post("/", protect, authorize("Student"), submit);
 router.get("/me", protect, authorize("Student"), myHistory);
 router.get("/practice-summary", protect, authorize("Student"), practiceSummary);
+router.get("/practice-summary/ai-review", protect, authorize("Student"), historyReview);
 router.get("/completed-lessons", protect, authorize("Student"), completedLessons);
 router.get("/lesson-status", protect, authorize("Student"), lessonStatus);
 router.get("/stats", protect, authorize("Student"), stats);
@@ -40,5 +43,6 @@ router.put("/progress", protect, authorize("Student"), saveProgress);
 router.delete("/progress", protect, authorize("Student"), clearProgress);
 router.get("/progress/me", protect, authorize("Student"), myProgressList);
 router.get("/:id", protect, getOne);
+router.post("/:id/ai-review", protect, authorize("Student"), aiReview);
 
 module.exports = router;

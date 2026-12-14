@@ -8,7 +8,7 @@ const User = require("../models/User");
 const { gradeAnswer } = require("../utils/grading");
 const { isStaff } = require("../utils/rbac");
 const { badRequest, forbidden, notFound } = require("../utils/httpError");
-const { chatCompletion } = require("./ai/gemini");
+const { attemptReview } = require("./ai/attemptReview");
 const { buildTestFeedback } = require("./analysisService");
 const { checkAndAwardBadges } = require("./badgeService");
 const { learningStatus } = require("./testService");
@@ -115,14 +115,7 @@ async function getTestAttempt(user, attemptId) {
 async function aiReview(user, attemptId) {
   const attempt = await TestAttempt.findById(attemptId).populate({ path: "answers.question", select: "type text explanation" }).populate("test", "title");
   assertCanView(attempt, user);
-  const wrongTopics = attempt.answers
-    .filter((a) => !a.correct && a.question)
-    .map((a) => `- ${a.question.text}${a.question.explanation ? ` (Kiến thức: ${a.question.explanation})` : ""}`)
-    .join("\n");
-  const prompt = `Học sinh vừa làm bài kiểm tra "${attempt.test?.title || ""}", đạt ${attempt.score}/${attempt.totalQuestions} câu đúng.
-${wrongTopics ? `Các câu làm sai:\n${wrongTopics}` : "Học sinh làm đúng hết tất cả các câu."}
-Hãy viết một nhận xét ngắn gọn (3-4 câu), động viên học sinh, chỉ ra điểm cần cải thiện (nếu có) và gợi ý nội dung nên ôn tập lại. Dùng tiếng Việt, giọng điệu thân thiện với trẻ em.`;
-  return { review: await chatCompletion([{ role: "user", content: prompt }], { maxTokens: 300 }) };
+  return attemptReview(TestAttempt, attempt, `làm bài kiểm tra "${attempt.test?.title || ""}"`);
 }
 
 async function myHistory(studentId, testId) {

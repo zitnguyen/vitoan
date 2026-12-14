@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Download, Upload, X, CheckCircle2 } from "lucide-react";
 import Button from "../../../components/ui/Button.jsx";
 import { IconButton } from "./adminUi.jsx";
+import Overlay from "../../../components/ui/Overlay.jsx";
 
 export default function ExcelButtons({ onExport, onImport, onDone, importHint, className }) {
   const fileRef = useRef(null);
@@ -52,7 +53,7 @@ export default function ExcelButtons({ onExport, onImport, onDone, importHint, c
       </div>
       {(result || error) &&
         createPortal(
-          <div className="admin-ui fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:p-8" onClick={() => { setResult(null); setError(""); }}>
+          <Overlay onClose={() => { setResult(null); setError(""); }} className="admin-ui fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:p-8" onClick={() => { setResult(null); setError(""); }}>
             <div className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-start justify-between gap-3">
                 <h2 className="font-display text-lg font-extrabold text-slate-800">{error ? "Không nhập được" : "Kết quả nhập Excel"}</h2>
@@ -88,7 +89,7 @@ export default function ExcelButtons({ onExport, onImport, onDone, importHint, c
                 <Button onClick={() => { setResult(null); setError(""); }} className="px-4 py-1.5">Đóng</Button>
               </div>
             </div>
-          </div>,
+          </Overlay>,
           document.body
         )}
     </>

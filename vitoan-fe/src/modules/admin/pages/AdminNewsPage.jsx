@@ -7,6 +7,7 @@ import { AdminPage, Card, Field, IconButton, StatusChip, inputClass } from "../c
 import { CATEGORY_LABELS, NewsImage, formatNewsDate } from "../../news/newsUtils.jsx";
 import { cn } from "../../../lib/utils";
 import { useDialog } from "../../../context/DialogContext.jsx";
+import Overlay from "../../../components/ui/Overlay.jsx";
 
 const EMPTY = {
   title: "",
@@ -43,7 +44,7 @@ function ArticleForm({ initial, onClose, onSaved }) {
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4">
+    <Overlay className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4">
       <form onSubmit={submit} className="my-6 w-full max-w-3xl rounded-2xl bg-white p-6 shadow-elevation-3">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-h3 text-slate-800">{initial?._id ? "Sửa bài viết" : "Thêm bài viết"}</h2>
@@ -104,7 +105,7 @@ function ArticleForm({ initial, onClose, onSaved }) {
           </Button>
         </div>
       </form>
-    </div>
+    </Overlay>
   );
 }
 
@@ -168,7 +169,7 @@ function ImportPanel({ onClose, onImported }) {
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4">
+    <Overlay label="Lấy tin từ báo" className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4">
       <div className="my-6 w-full max-w-4xl rounded-2xl bg-white p-6 shadow-elevation-3">
         <div className="flex items-center justify-between">
           <div>
@@ -197,11 +198,11 @@ function ImportPanel({ onClose, onImported }) {
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <div className="relative flex-1">
+          <div className="relative min-w-[12rem] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input className={cn(inputClass, "pl-9")} value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Lọc theo tiêu đề (vd: tiểu học, lớp 1, sách giáo khoa)…" />
           </div>
-          <select className={cn(inputClass, "w-48")} value={category} onChange={(e) => setCategory(e.target.value)}>
+          <select className={cn(inputClass, "w-full sm:w-48")} value={category} onChange={(e) => setCategory(e.target.value)}>
             {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
               <option key={k} value={k}>
                 Đăng vào: {v}
@@ -260,7 +261,7 @@ function ImportPanel({ onClose, onImported }) {
           </Button>
         </div>
       </div>
-    </div>
+    </Overlay>
   );
 }
 
@@ -331,10 +332,10 @@ export default function AdminNewsPage() {
         ) : (
           <ul className="divide-y divide-slate-100">
             {items.map((a) => (
-              <li key={a._id} className="flex items-center gap-4 p-3">
+              <li key={a._id} className="flex flex-wrap items-center gap-4 p-3">
                 <NewsImage src={a.imageUrl} alt="" className="aspect-video w-28 shrink-0 rounded-lg" />
-                <div className="min-w-0 flex-1">
-                  <p className="line-clamp-1 font-bold text-slate-800">{a.title}</p>
+                <div className="min-w-[12rem] flex-1">
+                  <p className="line-clamp-2 sm:line-clamp-1 font-bold text-slate-800">{a.title}</p>
                   <p className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-slate-500">
                     <StatusChip ok={a.isPublished}>{a.isPublished ? "Đang hiện" : "Đang ẩn"}</StatusChip>
                     {a.isFeatured && <StatusChip>Nổi bật</StatusChip>}
@@ -342,7 +343,7 @@ export default function AdminNewsPage() {
                     <span>{formatNewsDate(a.publishedAt)}</span>·<span>{a.viewCount} lượt xem</span>
                   </p>
                 </div>
-                <div className="flex gap-1.5">
+                <div className="ml-auto flex gap-1.5">
                   {a.sourceUrl && (
                     <IconButton title="Mở bài gốc" onClick={() => window.open(a.sourceUrl, "_blank", "noopener")}>
                       <ExternalLink className="h-4 w-4" />

@@ -12,6 +12,7 @@ import { cn } from "../../lib/utils";
 import PageHeader, { HeaderStat } from "../../components/ui/PageHeader.jsx";
 import { useDialog } from "../../context/DialogContext.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
+import LoadError from "../../components/ui/LoadError.jsx";
 
 const CATEGORIES = [
   { type: "frame", label: "Khung avatar", icon: "picture", where: ["Menu", "Xếp hạng", "Bình luận", "Hồ sơ"] },
@@ -274,6 +275,7 @@ export default function RewardsPage() {
   const [sort, setSort] = useState("price");
   const [trying, setTrying] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadFail, setLoadFail] = useState("");
   const [busyId, setBusyId] = useState(null);
 
   async function load() {
@@ -286,7 +288,7 @@ export default function RewardsPage() {
   }
 
   useEffect(() => {
-    load().catch(() => setLoading(false));
+    load().catch((err) => setLoadFail(err.apiMessage || "Không thể tải dữ liệu"));
   }, []);
 
   async function handleRedeem(reward) {
@@ -329,6 +331,8 @@ export default function RewardsPage() {
       return ok(a) - ok(b) || a.costPoints - b.costPoints;
     });
   }, [rewards, category, sort, user?.points]);
+
+  if (loadFail) return <LoadError message={loadFail} />;
 
   if (loading) {
     return (

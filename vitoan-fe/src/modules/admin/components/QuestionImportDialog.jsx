@@ -10,6 +10,7 @@ import Button from "../../../components/ui/Button.jsx";
 import { IconButton } from "./adminUi.jsx";
 import { cn } from "../../../lib/utils";
 import { formatSource } from "../../../lib/questionSource.js";
+import Overlay from "../../../components/ui/Overlay.jsx";
 
 const COLUMNS = [
   { key: "lesson", header: "Mã bài học (để trống = bài đang mở)", width: 26 },
@@ -192,7 +193,7 @@ export default function QuestionImportDialog({ lessonId, lessonTitle, onClose, o
   const invalid = (rows?.length || 0) - valid;
 
   return createPortal(
-    <div className="admin-ui fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:p-8" onClick={onClose}>
+    <Overlay onClose={onClose} label="Nhập câu hỏi từ Excel" className="admin-ui fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:p-8" onClick={onClose}>
       <div className="w-full max-w-5xl rounded-2xl bg-white p-5 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -300,7 +301,7 @@ export default function QuestionImportDialog({ lessonId, lessonTitle, onClose, o
           </>
         )}
       </div>
-    </div>,
+    </Overlay>,
     document.body
   );
 }

@@ -1,11 +1,9 @@
 // ============================================================================
-// MÃ XÁC NHẬN (OTP) qua email / SMS: tạo, gửi, kiểm tra, giới hạn gửi lại.
+// MÃ XÁC NHẬN (OTP) qua email: tạo, gửi, kiểm tra, giới hạn gửi lại.
 // ============================================================================
 const crypto = require("crypto");
 const VerificationCode = require("../models/VerificationCode");
 const { sendMailIfConfigured, buildOtpEmailHtml } = require("./emailService");
-const { sendSms, buildOtpSmsText } = require("./smsService");
-const { maskPhone } = require("../utils/phone");
 const { HttpError } = require("../utils/httpError");
 
 const CODE_TTL_MS = 15 * 60 * 1000; // mã có hiệu lực 15 phút
@@ -44,17 +42,11 @@ async function assertCanResend(userId, type) {
   if (wait > 0) throw new HttpError(429, `Vui lòng chờ ${wait} giây rồi gửi lại mã`);
 }
 
-// Tạo mã 6 số, lưu bản băm, gửi qua SMS hoặc email. Môi trường dev chưa có SMS thì trả devCode để thử.
-async function issueOtp(user, type, channel, { subject, heading, target }) {
+// Tạo mã 6 số, lưu bản băm, gửi qua email.
+async function issueOtp(user, type, { subject, heading }) {
   const code = String(crypto.randomInt(100000, 999999));
   await VerificationCode.deleteMany({ user: user._id, type });
-  await VerificationCode.create({ user: user._id, type, channel, target, codeHash: hashCode(code), expiresAt: new Date(Date.now() + CODE_TTL_MS) });
-
-  if (channel === "phone") {
-    const result = await sendSms({ to: target || user.phone, text: buildOtpSmsText(code) });
-    const devCode = result.provider === "console" && process.env.NODE_ENV !== "production" ? code : undefined;
-    return { delivered: result.sent, devCode };
-  }
+  await VerificationCode.create({ user: user._id, type, codeHash: hashCode(code), expiresAt: new Date(Date.now() + CODE_TTL_MS) });
 
   const result = await sendMailIfConfigured({
     to: user.email,
@@ -73,7 +65,7 @@ function maskEmail(email) {
   return `${name.slice(0, 2)}${"*".repeat(Math.max(name.length - 2, 1))}@${domain}`;
 }
 
-// Che bớt nơi nhận mã khi hiển thị (09******12, ab***@gmail.com).
-const maskTarget = (user, channel) => (channel === "phone" ? maskPhone(user.phone) : maskEmail(user.email));
+// Che bớt nơi nhận mã khi hiển thị (ab***@gmail.com).
+const maskTarget = (user) => maskEmail(user.email);
 
 module.exports = { sendFailed, findValidCode, assertCanResend, issueOtp, maskTarget };

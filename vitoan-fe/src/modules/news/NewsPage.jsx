@@ -6,6 +6,7 @@ import PageHeader from "../../components/ui/PageHeader.jsx";
 import Spinner from "../../components/ui/Spinner.jsx";
 import { cn } from "../../lib/utils";
 import { CATEGORY_LABELS, NewsImage, formatNewsDate } from "./newsUtils.jsx";
+import LoadError from "../../components/ui/LoadError.jsx";
 
 const PAGE_SIZE = 12;
 
@@ -67,6 +68,7 @@ export default function NewsPage() {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadFail, setLoadFail] = useState("");
   const [loadingMore, setLoadingMore] = useState(false);
 
   // Gõ xong khoảng nửa giây thì tự tìm (không cần bấm Enter).
@@ -86,7 +88,7 @@ export default function NewsPage() {
         setTotal(res.total);
         setSources(res.sources || []);
       })
-      .catch(() => setItems([]))
+      .catch((err) => setLoadFail(err.apiMessage || "Không thể tải dữ liệu"))
       .finally(() => setLoading(false));
   }, [source, search]);
 
@@ -101,6 +103,8 @@ export default function NewsPage() {
       })
       .finally(() => setLoadingMore(false));
   }
+
+  if (loadFail) return <LoadError message={loadFail} />;
 
   const [featured, ...rest] = items;
 

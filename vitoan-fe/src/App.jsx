@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes, useLocation, useParams, Navigate } from "react-router-dom";
 import SiteHeader from "./components/layout/SiteHeader.jsx";
 import SiteFooter from "./components/layout/SiteFooter.jsx";
@@ -33,25 +34,27 @@ import NewsPage from "./modules/news/NewsPage.jsx";
 import NewsDetailPage from "./modules/news/NewsDetailPage.jsx";
 
 import AdminShell from "./modules/admin/components/AdminShell.jsx";
-import AdminDashboardPage from "./modules/admin/pages/AdminDashboardPage.jsx";
-import AdminCatalogPage from "./modules/admin/pages/AdminCatalogPage.jsx";
-import AdminLessonsPage from "./modules/admin/pages/AdminLessonsPage.jsx";
-import AdminQuestionsPage from "./modules/admin/pages/AdminQuestionsPage.jsx";
-import AdminQuestionBankPage from "./modules/admin/pages/AdminQuestionBankPage.jsx";
-import AdminPracticeSetsPage from "./modules/admin/pages/AdminPracticeSetsPage.jsx";
-import AdminReviewContentPage from "./modules/admin/pages/AdminReviewContentPage.jsx";
-import AdminLessonImagesPage from "./modules/admin/pages/AdminLessonImagesPage.jsx";
-import AdminTestsPage from "./modules/admin/pages/AdminTestsPage.jsx";
-import AdminArenaPage from "./modules/admin/pages/AdminArenaPage.jsx";
-import AdminMissionsPage from "./modules/admin/pages/AdminMissionsPage.jsx";
-import AdminBadgesPage from "./modules/admin/pages/AdminBadgesPage.jsx";
-import AdminRewardsPage from "./modules/admin/pages/AdminRewardsPage.jsx";
-import AdminRedemptionsPage from "./modules/admin/pages/AdminRedemptionsPage.jsx";
-import AdminAccountsPage from "./modules/admin/pages/AdminAccountsPage.jsx";
-import AdminCommentsPage from "./modules/admin/pages/AdminCommentsPage.jsx";
-import AdminNewsPage from "./modules/admin/pages/AdminNewsPage.jsx";
-import AdminBroadcastPage from "./modules/admin/pages/AdminBroadcastPage.jsx";
-import AdminReportPage from "./modules/admin/pages/AdminReportPage.jsx";
+import Spinner from "./components/ui/Spinner.jsx";
+
+const AdminDashboardPage = lazy(() => import("./modules/admin/pages/AdminDashboardPage.jsx"));
+const AdminCatalogPage = lazy(() => import("./modules/admin/pages/AdminCatalogPage.jsx"));
+const AdminLessonsPage = lazy(() => import("./modules/admin/pages/AdminLessonsPage.jsx"));
+const AdminQuestionsPage = lazy(() => import("./modules/admin/pages/AdminQuestionsPage.jsx"));
+const AdminQuestionBankPage = lazy(() => import("./modules/admin/pages/AdminQuestionBankPage.jsx"));
+const AdminPracticeSetsPage = lazy(() => import("./modules/admin/pages/AdminPracticeSetsPage.jsx"));
+const AdminReviewContentPage = lazy(() => import("./modules/admin/pages/AdminReviewContentPage.jsx"));
+const AdminLessonImagesPage = lazy(() => import("./modules/admin/pages/AdminLessonImagesPage.jsx"));
+const AdminTestsPage = lazy(() => import("./modules/admin/pages/AdminTestsPage.jsx"));
+const AdminArenaPage = lazy(() => import("./modules/admin/pages/AdminArenaPage.jsx"));
+const AdminMissionsPage = lazy(() => import("./modules/admin/pages/AdminMissionsPage.jsx"));
+const AdminBadgesPage = lazy(() => import("./modules/admin/pages/AdminBadgesPage.jsx"));
+const AdminRewardsPage = lazy(() => import("./modules/admin/pages/AdminRewardsPage.jsx"));
+const AdminRedemptionsPage = lazy(() => import("./modules/admin/pages/AdminRedemptionsPage.jsx"));
+const AdminAccountsPage = lazy(() => import("./modules/admin/pages/AdminAccountsPage.jsx"));
+const AdminCommentsPage = lazy(() => import("./modules/admin/pages/AdminCommentsPage.jsx"));
+const AdminNewsPage = lazy(() => import("./modules/admin/pages/AdminNewsPage.jsx"));
+const AdminBroadcastPage = lazy(() => import("./modules/admin/pages/AdminBroadcastPage.jsx"));
+const AdminReportPage = lazy(() => import("./modules/admin/pages/AdminReportPage.jsx"));
 
 const STUDENT = ["Student"];
 const ANY_USER = ["Student", "Manager", "Admin"];
@@ -65,7 +68,9 @@ const guard = (roles, Page) => (
 const adminPage = (Page) => (
   <ProtectedRoute allowedRoles={STAFF}>
     <AdminShell>
-      <Page />
+      <Suspense fallback={<div className="flex justify-center py-16"><Spinner /></div>}>
+        <Page />
+      </Suspense>
     </AdminShell>
   </ProtectedRoute>
 );
@@ -150,7 +155,7 @@ export default function App() {
     /^\/luyen-tap\//.test(pathname) || /^\/bai\/[^/]+\/luyen-tap/.test(pathname) || /^\/kiem-tra\/(?!ket-qua)[^/]+$/.test(pathname);
   const hideChrome = isAdminRoute || isFocusRoute;
   const isAuthRoute = AUTH_PATHS.includes(pathname.replace(/\/$/, ""));
-  // Trang Bạn đồng hành vừa khít màn hình: không footer, không cuộn trang.
+  // Trang Trợ lý AI vừa khít màn hình: không footer, không cuộn trang.
   const isChatRoute = pathname === "/ban-dong-hanh";
 
   return (

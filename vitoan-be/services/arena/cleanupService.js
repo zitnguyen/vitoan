@@ -129,7 +129,7 @@ async function sweepChallenges({ force = false } = {}) {
   }
 }
 
-// Xoá phòng đấu trực tiếp đang chờ của học sinh (khi bấm tìm trận mới hoặc huỷ).
+// Xoá phòng đấu trực tuyến đang chờ của học sinh (khi bấm tìm trận mới hoặc huỷ).
 async function dropWaitingLive(studentId) {
   const old = await ArenaChallenge.find({ creator: studentId, live: true, status: "waiting" });
   for (const c of old) {

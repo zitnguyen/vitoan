@@ -7,7 +7,7 @@ import { Img3D } from "../../lib/icons3d.jsx";
 function FooterLink({ to, children }) {
   return (
     <li>
-      <Link to={to} className="group inline-flex items-center gap-1.5 font-semibold text-slate-300 transition hover:text-white">
+      <Link to={to} className="group inline-flex min-h-6 items-center gap-1.5 font-semibold text-slate-300 transition hover:text-white">
         <span className="h-1.5 w-1.5 rounded-full bg-primary/60 transition group-hover:bg-lime-300" />
         {children}
       </Link>
@@ -102,7 +102,7 @@ export default function SiteFooter() {
               <FooterLink to="/thanh-tich">Huy hiệu & thành tích</FooterLink>
               <FooterLink to="/xep-hang">Bảng xếp hạng</FooterLink>
               <FooterLink to="/doi-qua">Đổi quà</FooterLink>
-              <FooterLink to="/ban-dong-hanh">Bạn đồng hành (hỏi cú AI)</FooterLink>
+              <FooterLink to="/ban-dong-hanh">Hỏi đáp cùng trợ lý AI</FooterLink>
             </FooterCol>
 
             <FooterCol title="Tài khoản & hỗ trợ">
@@ -121,7 +121,7 @@ export default function SiteFooter() {
               )}
               <FooterLink to="/tin-tuc">Tin tức giáo dục</FooterLink>
               <li>
-                <a href="mailto:support@vitoan.edu.vn" className="inline-flex items-center gap-2 font-semibold text-slate-300 transition hover:text-white">
+                <a href="mailto:support@vitoan.edu.vn" className="inline-flex min-h-6 items-center gap-2 font-semibold text-slate-300 transition hover:text-white">
                   <Img3D name="mail" className="h-5 w-5 text-current" /> support@vitoan.edu.vn
                 </a>
               </li>

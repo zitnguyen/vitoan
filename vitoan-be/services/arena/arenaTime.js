@@ -17,23 +17,4 @@ function weekRange(key) {
   return { start: new Date(dayStartMs(key)), end: new Date(dayStartMs(key) + 7 * DAY_MS) };
 }
 
-function prevWeekKey(key) {
-  let k = key;
-  for (let i = 0; i < 7; i++) k = prevDayKey(k);
-  return k;
-}
-
-function nextDayKey(key) {
-  return new Date(new Date(`${key}T00:00:00Z`).getTime() + DAY_MS).toISOString().slice(0, 10);
-}
-
-const ddmm = (key) => `${key.slice(8, 10)}/${key.slice(5, 7)}`;
-
-// "30/11 – 06/12"
-function weekLabel(key) {
-  let end = key;
-  for (let i = 0; i < 6; i++) end = nextDayKey(end);
-  return `${ddmm(key)} – ${ddmm(end)}`;
-}
-
-module.exports = { weekStartKey, dayStartMs, weekRange, prevWeekKey, weekLabel, todayStart };
+module.exports = { weekStartKey, dayStartMs, weekRange, todayStart };

@@ -8,8 +8,6 @@ const {
   forgotPassword,
   verifyResetCode,
   resetPassword,
-  sendPhoneCode,
-  verifyPhoneCode,
   setGrade,
   updateProfile,
   updatePreferences,
@@ -32,8 +30,6 @@ router.post("/google", googleAuth);
 router.post("/forgot-password", forgotPassword);
 router.post("/verify-reset-code", verifyResetCode);
 router.post("/reset-password", resetPassword);
-router.post("/phone/send", protect, sendPhoneCode);
-router.post("/phone/verify", protect, verifyPhoneCode);
 router.post("/grade", protect, setGrade);
 router.put("/profile", protect, updateProfile);
 router.put("/preferences", protect, updatePreferences);

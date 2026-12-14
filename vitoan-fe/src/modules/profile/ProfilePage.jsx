@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import {
   User,
   Mail,
-  Phone,
   Calendar,
   AlertCircle,
   KeyRound,
@@ -31,9 +30,9 @@ function FieldError({ message }) {
   );
 }
 
-function FieldLabel({ icon: Icon, children, required }) {
+function FieldLabel({ icon: Icon, children, required, htmlFor }) {
   return (
-    <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-600">
+    <label htmlFor={htmlFor} className="flex items-center gap-1.5 text-sm font-semibold text-slate-600">
       <Icon className="h-4 w-4 text-slate-400" /> {children}
       {required && <span className="text-red-500">*</span>}
     </label>
@@ -72,20 +71,13 @@ function compressImage(file, maxSize = 512, quality = 0.85) {
 }
 
 // +84912345678 / 84912345678 -> 0912345678 để so với số đã lưu.
-function toLocalPhone(digits) {
-  if (digits.startsWith("+84")) return `0${digits.slice(3)}`;
-  if (digits.startsWith("84") && digits.length === 11) return `0${digits.slice(2)}`;
-  return digits;
-}
-
 export default function ProfilePage() {
-  const { user, updateProfile, uploadAvatar, setGrade, updatePreferences, sendPhoneCode, verifyPhoneCode } = useAuth();
+  const { user, updateProfile, uploadAvatar, setGrade, updatePreferences } = useAuth();
   const toast = useToast();
   const fileInputRef = useRef(null);
   const [form, setForm] = useState({
     fullName: user?.fullName || "",
     email: user?.email || "",
-    phone: user?.phone || "",
     dateOfBirth: toDateInputValue(user?.dateOfBirth),
   });
   const [fieldErrors, setFieldErrors] = useState({});
@@ -94,44 +86,6 @@ export default function ProfilePage() {
   const [grades, setGrades] = useState([]);
   const [gradeId, setGradeId] = useState(user?.grade?._id || "");
   const [savingGrade, setSavingGrade] = useState(false);
-  const [otp, setOtp] = useState(null);
-  const [otpCode, setOtpCode] = useState("");
-  const [otpBusy, setOtpBusy] = useState(false);
-
-  const phoneDigits = form.phone.replace(/[\s.\-()]/g, "");
-  const phoneIsVerified = Boolean(user?.phoneVerified && user?.phone && phoneDigits && toLocalPhone(phoneDigits) === user.phone);
-  const phoneLooksValid = /^((0|\+?84)[35789]\d{8}|\+[1-9]\d{7,14})$/.test(phoneDigits);
-
-  async function handleSendPhoneCode() {
-    setOtpBusy(true);
-    setFieldErrors((prev) => ({ ...prev, phone: "" }));
-    try {
-      const res = await sendPhoneCode(form.phone);
-      setOtp({ maskedTarget: res?.maskedTarget || "", devCode: res?.devCode || "" });
-      setOtpCode("");
-    } catch (err) {
-      setFieldErrors((prev) => ({ ...prev, phone: err.apiMessage || "Không gửi được mã, thử lại sau" }));
-    } finally {
-      setOtpBusy(false);
-    }
-  }
-
-  async function handleVerifyPhone() {
-    if (!otpCode.trim()) return;
-    setOtpBusy(true);
-    try {
-      const updated = await verifyPhoneCode(otpCode.trim());
-      setForm((f) => ({ ...f, phone: updated.phone || f.phone }));
-      setOtp(null);
-      setOtpCode("");
-      toast.success("Đã xác thực số điện thoại!");
-    } catch (err) {
-      setFieldErrors((prev) => ({ ...prev, phone: err.apiMessage || "Mã xác nhận không đúng hoặc đã hết hạn" }));
-    } finally {
-      setOtpBusy(false);
-    }
-  }
-
   useEffect(() => {
     if (user?.role === "Student") gradeService.list().then((res) => setGrades(res.data));
   }, [user?.role]);
@@ -228,7 +182,7 @@ export default function ProfilePage() {
           <div className="min-w-0">
             <p className="text-sm font-black uppercase tracking-wide text-slate-500">Hồ sơ của em</p>
             <h1 className="mt-1 font-display text-3xl font-black sm:text-4xl">
-              <UserName user={user} name={form.fullName || user?.username} className="text-3xl sm:text-4xl" />
+              <UserName user={user} name={form.fullName || user?.username} className="whitespace-normal break-words text-3xl sm:text-4xl" />
             </h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-white/85 px-3 py-1 text-sm font-bold text-slate-500">
@@ -248,12 +202,13 @@ export default function ProfilePage() {
         </div>
       </div>
 
+      <div className="mt-6 lg:columns-2 lg:gap-6">
       {/* Chọn cú đại diện */}
       {user?.role === "Student" && (
-        <div className="mt-6 rounded-3xl bg-white p-6 shadow-elevation-1 sm:p-8">
+        <div className="mb-6 break-inside-avoid rounded-3xl bg-white p-6 shadow-elevation-1 sm:p-8">
           <h2 className="font-display text-xl font-black text-slate-800">Chọn cú đại diện của em</h2>
           <p className="mt-1 text-slate-500">Chọn một chú cú hoặc tải ảnh của em lên.</p>
-          <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-8">
+          <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-4">
             {OWLS.map((o, i) => {
               const selected = user.avatarUrl === `owl:${i}` || (!user.avatarUrl && owlIndexFor(user) === i);
               return (
@@ -280,7 +235,7 @@ export default function ProfilePage() {
 
       {/* Grade card */}
       {user?.role === "Student" && (
-        <div className="mt-6 rounded-3xl bg-white p-6 shadow-elevation-1 sm:p-8">
+        <div className="mb-6 break-inside-avoid rounded-3xl bg-white p-6 shadow-elevation-1 sm:p-8">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-secondary/10 text-secondary">
               <GraduationCap className="h-4.5 w-4.5" strokeWidth={2} />
@@ -290,6 +245,7 @@ export default function ProfilePage() {
           <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
             <select
               className="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-slate-800 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+              aria-label="Lớp đang học"
               value={gradeId}
               onChange={(e) => setGradeId(e.target.value)}
             >
@@ -320,7 +276,7 @@ export default function ProfilePage() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="mt-6 rounded-3xl bg-white p-6 shadow-elevation-1 sm:p-8"
+        className="mb-6 break-inside-avoid rounded-3xl bg-white p-6 shadow-elevation-1 sm:p-8"
       >
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -331,11 +287,12 @@ export default function ProfilePage() {
 
         <div className="mt-5 space-y-4">
           <div>
-            <FieldLabel icon={User} required>
+            <FieldLabel icon={User} required htmlFor="hs-ten">
               Họ và tên
             </FieldLabel>
             <input
               className={inputClass}
+              id="hs-ten"
               value={form.fullName}
               onChange={(e) => updateField("fullName", e.target.value)}
             />
@@ -343,79 +300,21 @@ export default function ProfilePage() {
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <FieldLabel icon={Calendar}>Ngày sinh</FieldLabel>
+              <FieldLabel icon={Calendar} htmlFor="hs-ngaysinh">Ngày sinh</FieldLabel>
               <input
                 type="date"
+                id="hs-ngaysinh"
                 className={inputClass}
                 value={form.dateOfBirth}
                 onChange={(e) => updateField("dateOfBirth", e.target.value)}
               />
             </div>
-            <div>
-              <FieldLabel icon={Phone}>Số điện thoại</FieldLabel>
-              <input
-                className={inputClass}
-                value={form.phone}
-                inputMode="tel"
-                placeholder="0912 345 678"
-                onChange={(e) => {
-                  updateField("phone", e.target.value);
-                  setOtp(null);
-                }}
-              />
-              <FieldError message={fieldErrors.phone} />
-              {phoneDigits && (
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
-                  {phoneIsVerified ? (
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700">Đã xác thực, dùng được để đăng nhập</span>
-                  ) : (
-                    <>
-                      <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-700">Chưa xác thực</span>
-                      {phoneLooksValid && (
-                        <button
-                          type="button"
-                          onClick={handleSendPhoneCode}
-                          disabled={otpBusy}
-                          className="rounded-full bg-primary/10 px-2.5 py-1 text-primary hover:bg-primary/20 disabled:opacity-50"
-                        >
-                          {otp ? "Gửi lại mã" : "Gửi mã xác thực"}
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-              {otp && !phoneIsVerified && (
-                <div className="mt-3 rounded-2xl bg-slate-50 p-3">
-                  <p className="text-xs text-slate-500">
-                    Mã 6 số đã gửi tới <span className="font-semibold text-slate-700">{otp.maskedTarget}</span>.
-                  </p>
-                  {otp.devCode && (
-                    <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                      Chế độ thử nghiệm: mã của em là <span className="font-black tracking-widest">{otp.devCode}</span>
-                    </p>
-                  )}
-                  <div className="mt-2 flex gap-2">
-                    <input
-                      className={`${inputClass} !mt-0`}
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value)}
-                      maxLength={6}
-                      inputMode="numeric"
-                      placeholder="Nhập mã"
-                    />
-                    <Button type="button" onClick={handleVerifyPhone} disabled={otpBusy || !otpCode.trim()} className="shrink-0 px-4">
-                      Xác nhận
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
           </div>
           <div>
-            <FieldLabel icon={Mail}>Email liên hệ</FieldLabel>
+            <FieldLabel icon={Mail} htmlFor="hs-email">Email liên hệ</FieldLabel>
             <input
               className={inputClass}
+              id="hs-email"
               value={form.email}
               onChange={(e) => updateField("email", e.target.value)}
             />
@@ -423,7 +322,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="mt-6 flex justify-end border-t border-slate-100 pt-5">
+        <div className="mb-6 break-inside-avoid flex justify-end border-t border-slate-100 pt-5">
           <Button type="submit" disabled={submitting} className="px-6">
             {submitting ? "Đang lưu..." : "Lưu thay đổi"}
           </Button>
@@ -433,7 +332,7 @@ export default function ProfilePage() {
       {/* Security */}
       <Link
         to="/doi-mat-khau"
-        className="group mt-6 flex items-center gap-4 rounded-3xl bg-white p-5 shadow-elevation-1 transition hover:-translate-y-0.5 hover:shadow-elevation-2 hover:ring-primary/30"
+        className="group mb-6 break-inside-avoid flex items-center gap-4 rounded-3xl bg-white p-5 shadow-elevation-1 transition hover:-translate-y-0.5 hover:shadow-elevation-2 hover:ring-primary/30"
       >
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-vietnamese/10 text-vietnamese">
           <ShieldCheck className="h-5 w-5" strokeWidth={2} />
@@ -446,6 +345,7 @@ export default function ProfilePage() {
         </div>
         <ChevronRight className="h-5 w-5 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-primary" />
       </Link>
+      </div>
     </div>
   );
 }

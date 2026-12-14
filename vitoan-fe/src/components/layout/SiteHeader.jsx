@@ -48,7 +48,7 @@ const TOP_NAV_ITEMS = [
   { to: "/xep-hang", label: "Xếp hạng", Icon: Trophy, color: "text-amber-500" },
   { to: "/thong-ke", label: "Thống kê", Icon: BarChart3, color: "text-secondary" },
   { to: "/doi-qua", label: "Đổi quà", Icon: Gift, color: "text-pink-500" },
-  { to: "/ban-dong-hanh", label: "Bạn đồng hành", Icon: Bot, color: "text-primary" },
+  { to: "/ban-dong-hanh", label: "Trợ lý AI", Icon: Bot, color: "text-primary" },
   { to: "/tin-tuc", label: "Tin tức", Icon: Newspaper, color: "text-teal-500" },
 ];
 
@@ -100,7 +100,7 @@ function GradesDropdown({ activeGrade }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label="Đổi lớp"
-        className={cn("flex items-center rounded-full p-0.5", inLearning || open ? "text-white/90" : "text-slate-400")}
+        className={cn("flex h-6 w-6 items-center justify-center rounded-full", inLearning || open ? "text-white/90" : "text-slate-400")}
       >
         <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -156,6 +156,7 @@ function UserMenu({ user, onLogout }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
+        aria-label="Tài khoản"
         className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2.5 transition hover:bg-slate-50"
       >
         <UserAvatar user={user} size="h-9 w-9" decoSize="text-xs" />

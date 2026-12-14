@@ -10,7 +10,7 @@ const Question = require("../models/Question");
 const Lesson = require("../models/Lesson");
 const { badRequest } = require("../utils/httpError");
 
-const PASS_PERCENT = 0; // % đúng tối thiểu để tính là đã làm đạt một bài
+const PASS_PERCENT = 80; // % đúng tối thiểu để tính là đã làm đạt một bài
 const STEP_WEIGHTS = { video: 30, theory: 20, practice: 50 }; // trọng số % hoàn thành bài học
 const VIDEO_BUCKET_SECONDS = 10; // video chia thành các đoạn 10 giây để đếm phần đã xem
 const VIDEO_DONE_RATIO = 0.9; // xem 90% số đoạn = xong video

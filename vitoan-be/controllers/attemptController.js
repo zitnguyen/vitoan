@@ -39,7 +39,7 @@ const clearProgress = handle(async (req, res) => {
 });
 
 const myProgressList = handle(async (req, res) => {
-  res.json({ success: true, data: await practiceService.myProgressList(req.user._id) });
+  res.json({ success: true, data: await practiceService.myProgressList(req.user) });
 });
 
 // ----- Tiến độ bài học -----
@@ -87,7 +87,29 @@ async function myWeakReview(req, res, next) {
   }
 }
 
+// POST /attempts/:id/ai-review – nhận xét AI (lỗi từ dịch vụ AI trả nguyên thông báo)
+async function aiReview(req, res, next) {
+  try {
+    res.json({ success: true, data: await practiceService.aiReview(req.user, req.params.id) });
+  } catch (err) {
+    if (err.statusCode) return res.status(err.statusCode).json({ success: false, message: err.message });
+    next(err);
+  }
+}
+
+// GET /attempts/practice-summary/ai-review
+async function historyReview(req, res, next) {
+  try {
+    res.json({ success: true, data: await studyStatsService.myHistoryReview(req.user._id) });
+  } catch (err) {
+    if (err.statusCode) return res.status(err.statusCode).json({ success: false, message: err.message });
+    next(err);
+  }
+}
+
 module.exports = {
+  historyReview,
+  aiReview,
   submit,
   submitGuest,
   getOne,

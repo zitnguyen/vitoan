@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { AlertTriangle, HelpCircle, Info } from "../components/ui/icons.jsx";
 import { cn } from "../lib/utils";
+import Overlay from "../components/ui/Overlay.jsx";
 
 const DialogContext = createContext(null);
 
@@ -46,7 +47,7 @@ export function DialogProvider({ children }) {
     <DialogContext.Provider value={{ confirm, alert }}>
       {children}
       {dlg && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/50 p-4 backdrop-blur-[2px]" onMouseDown={() => close(false)}>
+        <Overlay className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/50 p-4 backdrop-blur-[2px]" onMouseDown={() => close(false)}>
           <div
             role="dialog"
             aria-modal="true"
@@ -78,7 +79,7 @@ export function DialogProvider({ children }) {
               </button>
             </div>
           </div>
-        </div>
+        </Overlay>
       )}
     </DialogContext.Provider>
   );

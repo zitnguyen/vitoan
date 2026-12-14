@@ -1,5 +1,5 @@
 // ============================================================================
-// ĐẤU TRƯỜNG — TRANG QUẢN TRỊ: tổng quan, cấu hình, kho câu hỏi, chốt giải tuần.
+// ĐẤU TRƯỜNG — TRANG QUẢN TRỊ: tổng quan, cấu hình, kho câu hỏi.
 // ============================================================================
 const Grade = require("../../models/Grade");
 const Subject = require("../../models/Subject");
@@ -8,14 +8,11 @@ const Lesson = require("../../models/Lesson");
 const Question = require("../../models/Question");
 const ArenaChallenge = require("../../models/ArenaChallenge");
 const ArenaRun = require("../../models/ArenaRun");
-const ArenaSettlement = require("../../models/ArenaSettlement");
 const ArenaConfig = require("../../models/ArenaConfig");
 const { badRequest, notFound } = require("../../utils/httpError");
 const { getArenaConfig, clearArenaConfigCache, sanitizeArenaConfig } = require("./arenaConfig");
 const { CHOICE_TYPES, ARENA_SIZE } = require("./constants");
-const { weekStartKey, weekRange, weekLabel } = require("./arenaTime");
 const { arenaPool, pickQuestions } = require("./questionService");
-const { boardFor, settleAllGrades } = require("./leaderboardService");
 const { sweepChallenges } = require("./cleanupService");
 
 const STATS_DAYS = 7; // số liệu "7 ngày qua"
@@ -36,37 +33,6 @@ const STATUS_LABEL = {
 // Loại câu đang được dùng (câu nghe chỉ khi bật trong cấu hình).
 const usableTypes = (cfg) => (cfg.includeListening ? CHOICE_TYPES : CHOICE_TYPES.filter((t) => t !== "listen_choice"));
 
-// Bảng xếp hạng tuần này của từng lớp × môn (top 3 đủ điều kiện nhận thưởng).
-async function weeklyStandings(cfg, start, end) {
-  const [grades, subjects] = await Promise.all([Grade.find().sort({ order: 1 }).select("name").lean(), Subject.find().select("name").lean()]);
-  const live = [];
-  for (const g of grades) {
-    const subs = await ArenaRun.distinct("subject", { grade: g._id, createdAt: { $gte: start, $lt: end }, status: { $ne: "playing" } });
-    for (const sub of subs) {
-      const { top } = await boardFor({ grade: g._id, subject: sub, from: start, to: end, limit: BOARD_LIMIT });
-      const eligible = top.filter((r) => r.runs >= cfg.weeklyMinRuns);
-      live.push({
-        grade: g.name,
-        subject: subjects.find((x) => String(x._id) === String(sub))?.name || "?",
-        players: top.length,
-        eligible: eligible.length,
-        top: eligible.slice(0, 3).map((r, i) => ({ rank: i + 1, name: r.name, score: r.score, totalQuestions: r.totalQuestions, durationSeconds: r.durationSeconds, runs: r.runs, reward: cfg.weeklyRewards[i] || 0 })),
-      });
-    }
-  }
-  return live;
-}
-
-const historyRow = (d) => ({
-  _id: d._id,
-  weekKey: d.weekKey,
-  label: weekLabel(d.weekKey),
-  grade: d.grade?.name || "(chưa rõ lớp)",
-  skipped: !!d.skipped,
-  settledAt: d.createdAt,
-  winners: d.winners.map((w) => ({ rank: w.rank, reward: w.reward, name: w.student?.fullName || "?", subject: w.subject?.name || "?", score: w.score, totalQuestions: w.totalQuestions })),
-});
-
 const challengeRow = (c) => ({
   _id: c._id,
   status: c.status,
@@ -82,27 +48,21 @@ const challengeRow = (c) => ({
   winner: c.status !== "done" ? "" : c.draw ? "Hoà" : c.winner?.fullName || "",
 });
 
-// Tổng quan: cấu hình, số trận theo trạng thái, lượt chơi 7 ngày, BXH tuần, lịch sử chốt giải.
+// Tổng quan: cấu hình, số trận theo trạng thái, lượt chơi 7 ngày.
 async function overview() {
   const cfg = await getArenaConfig();
   const since = new Date(Date.now() - STATS_DAYS * 24 * 60 * 60 * 1000);
-  const wk = weekStartKey();
-  const { start, end } = weekRange(wk);
-  const [byStatus, runs7, players7, recent, settlements] = await Promise.all([
+  const [byStatus, runs7, players7, recent] = await Promise.all([
     ArenaChallenge.aggregate([{ $match: { live: { $ne: true } } }, { $group: { _id: "$status", n: { $sum: 1 } } }]),
     ArenaRun.countDocuments({ createdAt: { $gte: since }, status: { $ne: "playing" } }),
     ArenaRun.distinct("student", { createdAt: { $gte: since }, status: { $ne: "playing" } }),
     ArenaChallenge.find({ status: { $ne: "waiting" } }).sort({ updatedAt: -1 }).limit(RECENT_LIMIT).populate("creator opponent winner", "fullName").populate("subject", "name").populate("grade", "name").lean(),
-    ArenaSettlement.find().sort({ weekKey: -1, createdAt: -1 }).limit(HISTORY_LIMIT).populate("grade", "name order").populate("winners.student", "fullName").populate("winners.subject", "name").lean(),
   ]);
   return {
     config: cfg,
-    week: { weekKey: wk, label: weekLabel(wk), startsAt: start, endsAt: end },
     challenges: Object.fromEntries(byStatus.map((x) => [x._id, x.n])),
     runs7,
     players7: players7.length,
-    standings: await weeklyStandings(cfg, start, end),
-    history: settlements.map(historyRow),
     recent: recent.map(challengeRow),
   };
 }
@@ -196,7 +156,7 @@ async function sampleQuestions({ grade, subject }) {
   return qs.map((q) => ({ _id: q._id, text: q.text, imageUrl: q.imageUrl, choices: q.choices, correctIndex: q.correctIndex, difficultyLabel: DIFF_LABEL[q.difficulty] || "Dễ", lesson: lessons.get(String(q.lesson)) || "", lessonId: q.lesson }));
 }
 
-// Lưu cấu hình (thời hạn thách đấu, giải tuần, tỉ lệ dễ/vừa/khó...) rồi xoá cache.
+// Lưu cấu hình (thời hạn thách đấu, tỉ lệ dễ/vừa/khó...) rồi xoá cache.
 async function updateConfig(admin, body) {
   const { value, error } = sanitizeArenaConfig(body);
   if (error) throw badRequest(error);
@@ -205,10 +165,4 @@ async function updateConfig(admin, body) {
   return doc;
 }
 
-// Chốt giải ngay (không chờ job 5 phút).
-async function settleNow() {
-  await sweepChallenges({ force: true });
-  await settleAllGrades();
-}
-
-module.exports = { overview, poolOverview, poolQuestions, setLessonsEnabled, setQuestionExcluded, sampleQuestions, updateConfig, settleNow };
+module.exports = { overview, poolOverview, poolQuestions, setLessonsEnabled, setQuestionExcluded, sampleQuestions, updateConfig };

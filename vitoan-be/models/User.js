@@ -15,8 +15,6 @@ const userSchema = new mongoose.Schema(
     },
     googleId: { type: String, unique: true, sparse: true },
     avatarUrl: { type: String },
-    phone: { type: String, trim: true },
-    phoneVerified: { type: Boolean, default: false },
     // Khoá tạm tài khoản khi nhập sai mật khẩu nhiều lần.
     failedLoginCount: { type: Number, default: 0 },
     lockUntil: { type: Date },
@@ -41,7 +39,6 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-userSchema.index({ phone: 1 }, { unique: true, partialFilterExpression: { phoneVerified: true } });
 
 userSchema.pre("save", async function preSave() {
   if (!this.isModified("password")) return;

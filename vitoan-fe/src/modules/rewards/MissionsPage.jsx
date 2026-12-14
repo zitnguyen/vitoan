@@ -8,6 +8,7 @@ import { cn } from "../../lib/utils";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
 import CheckInCard from "./CheckInCard.jsx";
+import LoadError from "../../components/ui/LoadError.jsx";
 
 // Hình 3D theo loại nhiệm vụ
 const GOAL_ICON = {
@@ -82,6 +83,7 @@ export default function MissionsPage() {
   const { user, refreshUser } = useAuth();
   const [missions, setMissions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFail, setLoadFail] = useState("");
   const [claimingId, setClaimingId] = useState(null);
   const [error, setError] = useState("");
 
@@ -93,7 +95,7 @@ export default function MissionsPage() {
   }
 
   useEffect(() => {
-    load();
+    load().catch((err) => setLoadFail(err.apiMessage || "Không thể tải dữ liệu"));
   }, []);
 
   async function handleClaim(mission) {
@@ -108,6 +110,8 @@ export default function MissionsPage() {
       setClaimingId(null);
     }
   }
+
+  if (loadFail) return <LoadError message={loadFail} />;
 
   if (loading) {
     return (
@@ -146,7 +150,7 @@ export default function MissionsPage() {
           {daily.length === 0 ? (
             <p className="mt-3 text-caption text-slate-500">Chưa có nhiệm vụ hằng ngày nào.</p>
           ) : (
-            <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 2xl:grid-cols-3">
+            <div className="mt-4 flex flex-wrap gap-5 [&>*]:flex-1 [&>*]:basis-[320px]">
               {daily.map((m) => (
                 <MissionCard key={m._id} mission={m} onClaim={handleClaim} claiming={claimingId === m._id} learnTo={learnTo} />
               ))}
@@ -161,7 +165,7 @@ export default function MissionsPage() {
           {weekly.length === 0 ? (
             <p className="mt-3 text-caption text-slate-500">Chưa có nhiệm vụ hằng tuần nào.</p>
           ) : (
-            <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 2xl:grid-cols-3">
+            <div className="mt-4 flex flex-wrap gap-5 [&>*]:flex-1 [&>*]:basis-[320px]">
               {weekly.map((m) => (
                 <MissionCard key={m._id} mission={m} onClaim={handleClaim} claiming={claimingId === m._id} learnTo={learnTo} />
               ))}

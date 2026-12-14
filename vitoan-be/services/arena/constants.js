@@ -23,7 +23,7 @@ const RATING_TO_POINTS = 4; // điểm thưởng vào ví = điểm xếp hạng
 const DUEL_REWARD = { win: 30, draw: 10, lose: 5 }; // [ĐT] thưởng thách đấu: thắng 30, hoà 10, thua 5
 const CREATOR_PLAY_MINUTES = 60; // người thách có 60 phút để chơi xong lượt của mình
 
-// ----- Đấu trực tiếp -----
+// ----- Đấu trực tuyến -----
 const LIVE_WAIT_SECONDS = 120; // [ĐT] phòng chờ đối thủ tối đa 2 phút
 const LIVE_PLAY_MINUTES = 30; // đã ghép được thì có 30 phút để đấu
 const LIVE_IDLE_FORFEIT_MS = 2 * 60 * 1000; // đối thủ không hoạt động quá 2 phút → xử thua
@@ -39,13 +39,13 @@ const TIERS = [
 ];
 
 // ----- Tác vụ định kỳ & giới hạn danh sách -----
-const JOB_EVERY_MS = 5 * 60 * 1000; // 5 phút chạy dọn thách đấu + chốt giải tuần một lần
+const JOB_EVERY_MS = 5 * 60 * 1000; // 5 phút dọn thách đấu quá hạn một lần
 const SWEEP_MIN_GAP_MS = 30 * 1000; // không dọn lại nếu vừa dọn trong 30 giây
 const CLASSMATES_LIMIT = 60; // số bạn cùng lớp tối đa hiện khi chọn bạn thách đấu
 const INCOMING_LIMIT = 10; // số lời thách đang chờ hiện ở sảnh
 const MY_CHALLENGES_LIMIT = 8; // số trận thách đấu gần đây của em
 const ARENA_NOTES_LIMIT = 12; // số thông báo đấu trường hiện ở sảnh
-const ARENA_NOTE_TYPES = ["challenge", "challenge-result", "challenge-closed", "weekly-prize", "arena-live"];
+const ARENA_NOTE_TYPES = ["challenge", "challenge-result", "challenge-closed", "arena-live"];
 
 module.exports = {
   ARENA_SIZE,

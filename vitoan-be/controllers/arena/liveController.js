@@ -1,4 +1,4 @@
-// Controller đấu trực tiếp: nhận request → gọi liveService → trả JSON.
+// Controller đấu trực tuyến: nhận request → gọi liveService → trả JSON.
 const liveService = require("../../services/arena/liveService");
 const handle = require("../../utils/asyncHandler");
 

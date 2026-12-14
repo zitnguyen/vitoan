@@ -6,6 +6,8 @@ import Spinner from "../../components/ui/Spinner.jsx";
 import { cn } from "../../lib/utils";
 import PageHeader, { HeaderStat } from "../../components/ui/PageHeader.jsx";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
+import useAiLines from "../../lib/useAiLines.js";
+import LoadError from "../../components/ui/LoadError.jsx";
 
 function EmptyState({ text }) {
   return (
@@ -32,7 +34,7 @@ function AttemptCard({ attempt, subtitle, to, accent }) {
       className="group flex items-center justify-between gap-3 rounded-2xl bg-white p-5 shadow-elevation-1 transition hover:-translate-y-0.5 hover:shadow-elevation-2 hover:ring-primary/30"
     >
       <div className="min-w-0">
-        <p className="truncate font-display font-bold text-slate-800">{subtitle}</p>
+        <p className="max-sm:break-words sm:truncate font-display font-bold text-slate-800">{subtitle}</p>
         <p className="text-caption text-slate-500">{new Date(attempt.createdAt).toLocaleString("vi-VN")}</p>
       </div>
       <div className="flex shrink-0 items-center gap-3">
@@ -58,6 +60,7 @@ function fmtMinutes(seconds) {
 }
 
 function PracticeSummary({ summary }) {
+  const ai = useAiLines("history", () => attemptService.historyReview());
   if (!summary || summary.totalAttempts === 0) return null;
   const maxDay = Math.max(1, ...summary.recentDays.map((d) => d.attempts));
   const tiles = [
@@ -109,7 +112,7 @@ function PracticeSummary({ summary }) {
             <MessageSquareQuote className="h-5 w-5" /> Nhận xét
           </p>
           <ul className="mt-2 space-y-1.5">
-            {summary.remarks.map((r, i) => (
+            {(ai.status === "ok" ? ai.lines : ai.status === "loading" ? ["AI đang đọc kết quả luyện tập của em…"] : summary.remarks).map((r, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-violet-900">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400" /> {r}
               </li>
@@ -131,7 +134,7 @@ function PracticeSummary({ summary }) {
               <ul className="mt-2 space-y-1.5">
                 {box.list.map((g) => (
                   <li key={g.lesson} className="flex items-center justify-between gap-3 text-sm">
-                    <Link to={`/bai/${g.lesson}`} className="min-w-0 truncate font-semibold text-slate-700 hover:text-primary">
+                    <Link to={`/bai/${g.lesson}`} className="min-w-0 max-sm:break-words sm:truncate font-semibold text-slate-700 hover:text-primary">
                       {g.title}
                     </Link>
                     <span className="shrink-0 text-xs font-bold text-slate-500">{box.show(g)}</span>
@@ -152,6 +155,7 @@ export default function HistoryPage() {
   const [testAttempts, setTestAttempts] = useState([]);
   const [totals, setTotals] = useState({ practice: 0, tests: 0 });
   const [loading, setLoading] = useState(true);
+  const [loadFail, setLoadFail] = useState("");
 
   useEffect(() => {
     attemptService.practiceSummary().then((r) => setSummary(r.data)).catch(() => {});
@@ -162,8 +166,10 @@ export default function HistoryPage() {
         setTestAttempts(testHistoryRes.data);
         setLoading(false);
       }
-    );
+    ).catch((err) => setLoadFail(err.apiMessage || "Không thể tải dữ liệu"));
   }, []);
+
+  if (loadFail) return <LoadError message={loadFail} />;
 
   if (loading) {
     return (

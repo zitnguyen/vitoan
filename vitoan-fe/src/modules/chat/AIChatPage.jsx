@@ -163,7 +163,7 @@ export default function AIChatPage() {
           <div className="flex items-center gap-2.5 border-b border-slate-100 px-5 py-4">
             <OwlMascot className="h-9 w-9" animated={false} />
             <div>
-              <p className="font-display font-bold text-slate-800">Bạn đồng hành</p>
+              <h1 className="font-display font-bold text-slate-800">Hỏi đáp cùng trợ lý AI</h1>
               <p className="text-caption text-slate-400">Trợ lý học tập AI của ViToan</p>
             </div>
           </div>
@@ -229,6 +229,7 @@ export default function AIChatPage() {
               <button
                 type="button"
                 onClick={() => (listening ? stop() : start())}
+                aria-label="Nói bằng giọng"
                 className={cn(
                   "flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition",
                   listening ? "bg-red-100 text-red-500" : "bg-slate-100 text-slate-500 hover:bg-primary/10 hover:text-primary"
@@ -239,6 +240,7 @@ export default function AIChatPage() {
             )}
             <input
               type="text"
+              aria-label="Nhập câu hỏi của em"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Nhập câu hỏi của em..."
@@ -246,6 +248,7 @@ export default function AIChatPage() {
             />
             <button
               type="submit"
+              aria-label="Gửi"
               disabled={!input.trim() || sending}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-white transition hover:bg-primary-dark disabled:opacity-50"
             >

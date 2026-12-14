@@ -8,6 +8,7 @@ import { cn } from "../../lib/utils";
 import { Img3D } from "../../lib/icons3d.jsx";
 import { Confetti } from "../home/LandingFx.jsx";
 import Spinner from "../../components/ui/Spinner.jsx";
+import Overlay from "../../components/ui/Overlay.jsx";
 
 
 // Màn nhận thưởng: món quà phóng to giữa vầng sáng xoay nhẹ
@@ -16,7 +17,7 @@ function Celebration({ reward, onClose }) {
   const big = reward.streak % 7 === 0;
   // Gắn thẳng vào <body> để không bị khung thẻ cắt / cuộn lệch
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[#0b2340]/55 p-4 backdrop-blur-sm" onClick={onClose}>
+    <Overlay onClose={onClose} className="fixed inset-0 z-[90] flex items-center justify-center bg-[#0b2340]/55 p-4 backdrop-blur-sm" onClick={onClose}>
       <div className="relative w-full max-w-sm animate-pop-in overflow-clip rounded-[2rem] bg-white px-6 pb-7 pt-10 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <Confetti burst={reward.key} count={18} />
         <div className="relative mx-auto flex h-36 w-36 items-center justify-center">
@@ -43,7 +44,7 @@ function Celebration({ reward, onClose }) {
           Nhận quà
         </button>
       </div>
-    </div>,
+    </Overlay>,
     document.body
   );
 }

@@ -17,6 +17,7 @@ const testAttemptSchema = new mongoose.Schema(
     test: { type: mongoose.Schema.Types.ObjectId, ref: "Test", required: true },
     answers: { type: [answerSchema], default: [] },
     score: { type: Number, required: true },
+    aiReview: { type: String }, // nhận xét AI đã viết cho lượt này
     totalQuestions: { type: Number, required: true },
     durationSeconds: { type: Number, default: 0 },
   },

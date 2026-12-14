@@ -73,10 +73,10 @@ export default function ChangePasswordPage() {
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
       <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-3xl bg-white p-6 shadow-elevation-1 sm:p-8">
         <div>
-          <label className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
+          <label htmlFor="doimk-1" className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
             <Lock className="h-4 w-4" /> Mật khẩu hiện tại <span className="text-red-500">*</span>
           </label>
-          <PasswordInput
+          <PasswordInput id="doimk-1"
             className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
             value={form.currentPassword}
             onChange={(e) => updateField("currentPassword", e.target.value)}
@@ -84,10 +84,10 @@ export default function ChangePasswordPage() {
           <FieldError message={fieldErrors.currentPassword} />
         </div>
         <div>
-          <label className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
+          <label htmlFor="doimk-2" className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
             <Lock className="h-4 w-4" /> Mật khẩu mới <span className="text-red-500">*</span>
           </label>
-          <PasswordInput
+          <PasswordInput id="doimk-2"
             className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
             value={form.newPassword}
             onChange={(e) => updateField("newPassword", e.target.value)}
@@ -95,10 +95,10 @@ export default function ChangePasswordPage() {
           <FieldError message={fieldErrors.newPassword} />
         </div>
         <div>
-          <label className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
+          <label htmlFor="doimk-3" className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
             <Lock className="h-4 w-4" /> Xác nhận mật khẩu mới <span className="text-red-500">*</span>
           </label>
-          <PasswordInput
+          <PasswordInput id="doimk-3"
             className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
             value={form.confirmNewPassword}
             onChange={(e) => updateField("confirmNewPassword", e.target.value)}

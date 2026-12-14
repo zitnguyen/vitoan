@@ -46,7 +46,7 @@ function challengeClosed({ reason, opponentId, opponentName, subject, hours }) {
 function forfeitNotice({ result, live, opponentId, opponentName, subject, minutes, ratingGain }) {
   const name = opponentName || "bạn";
   const sub = subject ? `${subject} · ` : "";
-  const what = live ? "trận đấu trực tiếp" : "thách đấu";
+  const what = live ? "trận đấu trực tuyến" : "thách đấu";
   const meta = { kind: "forfeit", result, live: !!live, opponentId: opponentId ? String(opponentId) : undefined, opponentName: name, subject, ratingGain };
   if (result === "win") {
     return {
@@ -70,7 +70,7 @@ function forfeitNotice({ result, live, opponentId, opponentName, subject, minute
 
 function duelResult({ live, result, opponentId, opponentName, subject, myScore, theirScore, total, mySeconds, theirSeconds, ratingGain }) {
   const name = opponentName || "bạn";
-  const what = live ? "trận đấu trực tiếp" : "thách đấu";
+  const what = live ? "trận đấu trực tuyến" : "thách đấu";
   const score = `Em ${myScore} – ${theirScore} ${name}`;
   const sub = subject ? `${subject} · ` : "";
   const gain = ratingGain ? ` +${ratingGain} điểm xếp hạng.` : "";
@@ -87,21 +87,10 @@ function duelResult({ live, result, opponentId, opponentName, subject, myScore, 
   return {
     ...base,
     icon: "lose",
-    title: live ? `${name} thắng trận đấu trực tiếp` : `${name} đã vượt qua thử thách của em`,
+    title: live ? `${name} thắng trận đấu trực tuyến` : `${name} đã vượt qua thử thách của em`,
     body: `${sub}${score} câu đúng.${note}${gain}`,
     meta,
   };
 }
 
-function weeklyPrize({ rank, reward, subject, weekLabel }) {
-  return {
-    type: "weekly-prize",
-    icon: "medal",
-    title: `Hạng ${rank} giải đấu tuần${subject ? ` · ${subject}` : ""}`,
-    body: `${weekLabel ? `Tuần ${weekLabel}. ` : ""}+${reward} điểm thưởng đã được cộng vào ví.`,
-    link: "/dau-truong",
-    meta: { kind: "weekly-prize", rank, reward, subject },
-  };
-}
-
-module.exports = { challengeReceived, challengeClosed, forfeitNotice, duelResult, weeklyPrize, clock };
+module.exports = { challengeReceived, challengeClosed, forfeitNotice, duelResult, clock };

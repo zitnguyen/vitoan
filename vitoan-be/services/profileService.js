@@ -1,50 +1,16 @@
 // ============================================================================
-// HỒ SƠ CÁ NHÂN: chọn lớp, mục tiêu, thông tin, ảnh đại diện, đổi mật khẩu, xác thực số điện thoại.
+// HỒ SƠ CÁ NHÂN: chọn lớp, mục tiêu, thông tin, ảnh đại diện, đổi mật khẩu.
 // ============================================================================
 const User = require("../models/User");
 const Grade = require("../models/Grade");
-const { normalizePhone, maskPhone } = require("../utils/phone");
 const { badRequest, conflict } = require("../utils/httpError");
-const { sendFailed, findValidCode, assertCanResend, issueOtp } = require("./otpService");
 const { toPublicUser, EMAIL_REGEX, MIN_PASSWORD } = require("./authService");
 
 const DAILY_GOAL_MIN = 1;
 const DAILY_GOAL_MAX = 10;
 const OWL_AVATAR = /^owl:[0-7]$/; // 8 kiểu cú có sẵn
-const PHONE_TAKEN = "Số điện thoại đã được sử dụng";
 
 const str = (value) => (typeof value === "string" ? value.trim() : "");
-const phoneTakenByOther = (phone, userId) => User.findOne({ phone, phoneVerified: true, _id: { $ne: userId } });
-
-// Gửi mã xác thực số điện thoại mới.
-async function sendPhoneCode(user, rawPhone) {
-  const phone = normalizePhone(str(rawPhone));
-  if (!phone) throw badRequest("Số điện thoại không đúng định dạng");
-  if (user.phone === phone && user.phoneVerified) throw badRequest("Số điện thoại này đã được xác thực rồi");
-  if (await phoneTakenByOther(phone, user._id)) throw conflict(PHONE_TAKEN);
-  await assertCanResend(user._id, "phone-verify");
-  const otp = await issueOtp(user, "phone-verify", "phone", { target: phone });
-  if (!otp.delivered) throw sendFailed();
-  return { maskedTarget: maskPhone(phone), devCode: otp.devCode };
-}
-
-// Nhập mã đúng → gắn số điện thoại đã xác thực vào tài khoản.
-async function verifyPhoneCode(user, code) {
-  const record = code ? await findValidCode(user._id, code, "phone-verify") : null;
-  if (!record || !record.target) throw badRequest("Mã xác nhận không đúng hoặc đã hết hạn");
-  user.phone = record.target;
-  user.phoneVerified = true;
-  try {
-    await user.save();
-  } catch (err) {
-    if (err.code === 11000) throw conflict(PHONE_TAKEN);
-    throw err;
-  }
-  record.isUsed = true;
-  await record.save();
-  await user.populate("grade");
-  return { user: toPublicUser(user) };
-}
 
 // Chọn lớp (chỉ lớp đang mở).
 async function setGrade(user, grade) {
@@ -75,25 +41,19 @@ async function updatePreferences(user, { dailyGoal, onboarded, avatarUrl }) {
   return { user: toPublicUser(user) };
 }
 
-// Sửa thông tin cá nhân; đổi số điện thoại thì phải xác thực lại.
+// Sửa thông tin cá nhân.
 async function updateProfile(user, body) {
   const fullName = str(body.fullName);
   const email = str(body.email).toLowerCase();
-  const phoneInput = str(body.phone);
   const dateOfBirth = str(body.dateOfBirth);
   const avatarUrl = str(body.avatarUrl);
 
   if (!fullName) throw badRequest("Vui lòng nhập họ và tên");
-  const phone = phoneInput ? normalizePhone(phoneInput) : null;
-  if (phoneInput && !phone) throw badRequest("Số điện thoại không đúng định dạng");
-  if (phone && phone !== user.phone && (await phoneTakenByOther(phone, user._id))) throw conflict(PHONE_TAKEN);
   if (email && !EMAIL_REGEX.test(email)) throw badRequest("Email không đúng định dạng");
   if (email && email !== user.email && (await User.findOne({ email }))) throw conflict("Email đã được sử dụng");
 
   user.fullName = fullName;
   if (email) user.email = email;
-  if ((phone || undefined) !== user.phone) user.phoneVerified = false;
-  user.phone = phone || undefined;
   user.dateOfBirth = dateOfBirth || undefined;
   if (avatarUrl) user.avatarUrl = avatarUrl;
   await user.save();
@@ -119,4 +79,4 @@ async function changePassword(userId, { currentPassword, newPassword, confirmNew
   return null;
 }
 
-module.exports = { sendPhoneCode, verifyPhoneCode, setGrade, updatePreferences, updateProfile, setUploadedAvatar, changePassword };
+module.exports = { setGrade, updatePreferences, updateProfile, setUploadedAvatar, changePassword };

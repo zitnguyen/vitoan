@@ -8,7 +8,8 @@ const ReviewContent = require("../models/ReviewContent");
 const Chapter = require("../models/Chapter");
 const { isObjectId, diffFields, toBool } = require("../utils/excelSync");
 const { isStaff } = require("../utils/rbac");
-const { badRequest, forbidden, notFound } = require("../utils/httpError");
+const { badRequest, notFound } = require("../utils/httpError");
+const { assertStudentGrade, assertLessonVisible } = require("../utils/gradeAccess");
 
 const IMPORT_MAX = 2000;
 
@@ -43,13 +44,16 @@ async function listLessons(user, query) {
 
 // Mở một bài: tăng lượt xem (trackView=1), học sinh chỉ mở được bài đúng lớp.
 async function getLesson(user, lessonId, { trackView } = {}) {
-  if (trackView === "1") await Lesson.findByIdAndUpdate(lessonId, { $inc: { viewCount: 1 } });
   const lesson = await Lesson.findById(lessonId).populate("subject", "name slug").populate("grade", "name slug order");
   if (!lesson) throw notFound("Không tìm thấy bài học");
-  if (user?.role === "Student" && user.grade && String(lesson.grade?._id) !== String(user.grade._id || user.grade)) {
-    throw forbidden(`Bài học này thuộc ${lesson.grade?.name || "lớp khác"}, không phải lớp em đã chọn.`);
-  }
+  await assertStudentGrade(user, lesson.grade?._id, `Bài học này thuộc ${lesson.grade?.name || "lớp khác"}, không phải lớp em đã chọn.`);
+  assertLessonVisible(user, lesson);
   const data = lesson.toObject();
+  // chỉ tính lượt xem khi người xem thật sự được mở bài
+  if (trackView === "1") {
+    await Lesson.findByIdAndUpdate(lessonId, { $inc: { viewCount: 1 } });
+    data.viewCount = (data.viewCount || 0) + 1;
+  }
   data.likeCount = lesson.likedBy.length;
   data.likedByMe = !!(user && lesson.likedBy.some((id) => id.toString() === user._id.toString()));
   delete data.likedBy; // không lộ danh sách người thích

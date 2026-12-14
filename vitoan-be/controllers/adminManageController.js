@@ -36,11 +36,6 @@ const arenaSample = handle(async (req, res) => res.json({ success: true, data: a
 const setArenaLessons = handle(async (req, res) => res.json({ success: true, data: await arenaAdmin.setLessonsEnabled(req.body.ids, req.body.enabled) }));
 const setArenaQuestion = handle(async (req, res) => res.json({ success: true, data: await arenaAdmin.setQuestionExcluded(req.params.id, req.body.excluded) }));
 const updateArenaConfig = handle(async (req, res) => res.json({ success: true, data: await arenaAdmin.updateConfig(req.user, req.body), message: "Đã lưu cấu hình Đấu trường" }));
-const settleArenaNow = handle(async (req, res) => {
-  await arenaAdmin.settleNow();
-  res.json({ success: true, data: null, message: "Đã chốt giải tuần trước cho tất cả các lớp" });
-});
-
 module.exports = {
   catalog,
   listComments,
@@ -51,7 +46,6 @@ module.exports = {
   sendBroadcast,
   arenaOverview,
   updateArenaConfig,
-  settleArenaNow,
   arenaPoolOverview,
   arenaPoolQuestions,
   setArenaLessons,

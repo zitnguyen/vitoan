@@ -335,7 +335,7 @@ export default function AdminRewardsPage() {
             return (
               <div
                 key={reward._id}
-                className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-elevation-1 ring-1 ring-slate-100"
+                className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-elevation-1 ring-1 ring-slate-100 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-vietnamese/10 text-vietnamese">
@@ -365,19 +365,19 @@ export default function AdminRewardsPage() {
                         {reward.stock === 0 ? "Hết" : reward.stock < 0 ? "Không giới hạn" : `Còn ${reward.stock}`}
                       </span>
                     </p>
-                    <p className="truncate text-caption text-slate-500">
+                    <p className="break-words text-caption text-slate-500">
                       {reward.costPoints} điểm{reward.description ? ` · ${reward.description}` : ""}
                     </p>
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  <Button variant="outline" onClick={() => toggleStatus(reward)} title={reward.isActive ? "Chuyển sang Nháp" : "Đưa vào sử dụng"}>
+                  <Button variant="outline" onClick={() => toggleStatus(reward)} title={reward.isActive ? "Chuyển sang Nháp" : "Đưa vào sử dụng"} aria-label={reward.isActive ? "Chuyển sang Nháp" : "Đưa vào sử dụng"}>
                     {reward.isActive ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </Button>
-                  <Button variant="outline" onClick={() => startEdit(reward)}>
+                  <Button variant="outline" onClick={() => startEdit(reward)} aria-label="Sửa">
                     <Pencil className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" onClick={() => handleDelete(reward._id)} className="text-red-600 hover:bg-red-50">
+                  <Button variant="ghost" onClick={() => handleDelete(reward._id)} aria-label="Xoá" className="text-red-600 hover:bg-red-50">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

@@ -6,9 +6,6 @@ const DEFAULTS = {
   maxPending: 3,
   declineCooldownHours: 12,
   dailyPaidRuns: 5,
-  weeklyEnabled: true,
-  weeklyRewards: [200, 120, 60],
-  weeklyMinRuns: 1,
   mixEasy: 4,
   mixMedium: 4,
   mixHard: 2,
@@ -47,7 +44,6 @@ function sanitizeArenaConfig(body = {}) {
     int("maxPending", 1, 10, "Số lời mời đang chờ tối đa"),
     int("declineCooldownHours", 0, 72, "Thời gian chờ sau khi bị từ chối"),
     int("dailyPaidRuns", 0, 50, "Số lượt tính điểm thưởng mỗi ngày"),
-    int("weeklyMinRuns", 1, 20, "Số lượt tối thiểu để xét giải"),
     int("mixEasy", 0, 10, "Số câu dễ"),
     int("mixMedium", 0, 10, "Số câu trung bình"),
     int("mixHard", 0, 10, "Số câu khó"),
@@ -58,13 +54,6 @@ function sanitizeArenaConfig(body = {}) {
     if (sum !== 10) return { error: "Số câu dễ + trung bình + khó phải bằng 10 (một đề có 10 câu)" };
   }
   if (body.includeListening !== undefined) out.includeListening = !!body.includeListening;
-  if (body.weeklyEnabled !== undefined) out.weeklyEnabled = !!body.weeklyEnabled;
-  if (body.weeklyRewards !== undefined) {
-    const r = Array.isArray(body.weeklyRewards) ? body.weeklyRewards.map(Number) : [];
-    if (r.length !== 3 || r.some((x) => !Number.isInteger(x) || x < 0 || x > 5000)) return { error: "Phần thưởng giải tuần cần đủ 3 mức, mỗi mức từ 0 đến 5000 điểm" };
-    if (!(r[0] >= r[1] && r[1] >= r[2])) return { error: "Phần thưởng hạng trên phải lớn hơn hoặc bằng hạng dưới" };
-    out.weeklyRewards = r;
-  }
   return { value: out };
 }
 

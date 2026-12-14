@@ -14,7 +14,7 @@ const { compareDuel, duelReward, flipResult } = require("./scoringService");
 const nameOf = async (userId) => (await User.findById(userId).select("fullName").lean())?.fullName;
 const subjectNameOf = async (subjectId) => (await Subject.findById(subjectId).select("name").lean())?.name;
 
-// Đấu trực tiếp: nếu bạn kia đã xong thì có kết quả; người về SAU chốt trận (xem settleLiveDuel).
+// Đấu trực tuyến: nếu bạn kia đã xong thì có kết quả; người về SAU chốt trận (xem settleLiveDuel).
 async function resolveLive(ch, run, mine) {
   const isCreator = String(ch.creator) === String(run.student);
   const role = isCreator ? "creator" : "opponent";
@@ -113,7 +113,7 @@ async function resolveDuel(run, mine) {
   return { bonus: 0, duel: null };
 }
 
-// Đấu trực tiếp: người về đích SAU chốt kết quả, thưởng và báo cho người về trước.
+// Đấu trực tuyến: người về đích SAU chốt kết quả, thưởng và báo cho người về trước.
 async function settleLiveDuel(liveSettle, run, mine) {
   const { ch, other, outcome } = liveSettle;
   ch.status = "done";

@@ -68,9 +68,9 @@ function ScoreLine({ meta }) {
     <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
       {r && <span className={cn("rounded-full px-2 py-0.5 text-xs font-black", r.cls)}>{r.label}</span>}
       <span className="inline-flex items-center overflow-hidden rounded-lg ring-1 ring-slate-200">
-        <span className={cn("px-2 py-0.5 font-bold", mine ? "bg-emerald-50 text-emerald-700" : "text-slate-600")}>Em {meta.myScore}</span>
+        <span className={cn("whitespace-nowrap px-2 py-0.5 font-bold", mine ? "bg-emerald-50 text-emerald-700" : "text-slate-600")}>Em {meta.myScore}</span>
         <span className="bg-slate-100 px-1.5 py-0.5 text-xs font-bold text-slate-400">–</span>
-        <span className={cn("max-w-[9rem] truncate px-2 py-0.5 font-bold", theirs ? "bg-rose-50 text-rose-600" : "text-slate-600")}>
+        <span className={cn("min-w-0 break-words px-2 py-0.5 font-bold", theirs ? "bg-rose-50 text-rose-600" : "text-slate-600")}>
           {meta.theirScore} {meta.opponentName}
         </span>
       </span>
@@ -124,7 +124,7 @@ export default function NoticeItem({ n, compact = false, onOpen }) {
       <div className="min-w-0 flex-1">
         <p className="text-[15px] font-bold leading-snug text-slate-800">{n.title}</p>
         {meta.kind === "duel-result" && <ScoreLine meta={meta} />}
-        {meta.subject && meta.kind === "duel-result" && <p className="mt-1 text-xs font-semibold text-slate-400">{meta.live ? "Đấu trực tiếp" : "Thách đấu"} · {meta.subject}</p>}
+        {meta.subject && meta.kind === "duel-result" && <p className="mt-1 text-xs font-semibold text-slate-400">{meta.live ? "Đấu trực tuyến" : "Đấu thách đấu"} · {meta.subject}</p>}
         {body && <p className={cn("text-sm text-slate-500", meta.kind === "duel-result" ? "mt-1" : "mt-0.5")}>{body}</p>}
         <div className="mt-1.5 flex flex-wrap items-center gap-3">
           {!n.live && n.createdAt && <span className="text-xs font-semibold text-slate-400">{timeAgo(n.createdAt)}</span>}

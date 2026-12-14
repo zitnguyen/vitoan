@@ -143,7 +143,7 @@ export default function AdminDashboardPage() {
         {(stats.attention || []).length === 0 ? (
           <p className="mt-2 text-sm font-semibold text-emerald-600">Mọi thứ ổn: không có bài trống, đề quá ngắn hay quà hết hàng.</p>
         ) : (
-          <ul className="mt-3 grid gap-3 lg:grid-cols-2">
+          <ul className="mt-3 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))]">
             {stats.attention.map((a) => (
               <li key={a.key} className={cn("rounded-2xl p-4 ring-1", a.level === "warn" ? "bg-amber-50 ring-amber-200" : "bg-sky-50 ring-sky-200")}>
                 <p className="font-bold text-slate-800">{a.title}</p>
@@ -169,7 +169,7 @@ export default function AdminDashboardPage() {
       </section>
 
       {/* Số liệu chính */}
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="mt-6 flex flex-wrap gap-3 sm:gap-4 [&>*]:flex-1 [&>*]:basis-[150px] sm:[&>*]:basis-[210px]">
         <StatCard label="Học sinh" value={stats.totalStudents} Icon={Users} color="from-cyan-400 to-sky-500" to="/admin/tai-khoan" />
         <StatCard label="Bài học" value={stats.totalLessons} Icon={BookOpen} color="from-emerald-400 to-green-500" to="/admin/bai-hoc" />
         <StatCard label="Câu hỏi" value={stats.totalQuestions} Icon={HelpCircle} color="from-violet-400 to-purple-500" to="/admin/ngan-hang-cau-hoi" />
@@ -223,8 +223,8 @@ export default function AdminDashboardPage() {
                 <li key={s.id} className="flex items-center gap-3 py-3">
                   <UserAvatar user={s} size="h-10 w-10" showVip={false} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-bold text-slate-700">{s.fullName}</p>
-                    <p className="truncate text-sm text-slate-400">@{s.username}</p>
+                    <p className="break-words font-bold text-slate-700">{s.fullName}</p>
+                    <p className="break-all text-sm text-slate-400">@{s.username}</p>
                   </div>
                   <div className="shrink-0 text-right">
                     <span className="inline-block rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-black text-primary">{s.grade?.name || "Chưa chọn lớp"}</span>
