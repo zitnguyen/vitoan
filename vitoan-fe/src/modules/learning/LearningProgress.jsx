@@ -18,7 +18,7 @@ function StepRow({ Icon, title, done, percent, detail, sub, action }) {
         <p className="font-bold text-slate-800">{title}</p>
         <div className="mt-1 flex items-center gap-2">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200">
-            <div className={cn("h-full rounded-full transition-all", done ? "bg-green-500" : "bg-amber-400")} style={{ width: `${percent}%` }} />
+            <div className={cn("h-full rounded-full transition-[width]", done ? "bg-green-500" : "bg-amber-400")} style={{ width: `${percent}%` }} />
           </div>
           <span className={cn("shrink-0 text-sm font-bold", done ? "text-green-600" : percent > 0 ? "text-amber-600" : "text-slate-400")}>
             {detail}
@@ -41,7 +41,7 @@ export default function LearningProgress({ learning, practiceTo, onGoTheory, onG
       <div className="flex flex-wrap items-center gap-4">
         <div
           className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full"
-          style={{ background: `conic-gradient(${completed ? "#22c55e" : "#00b14f"} ${percent * 3.6}deg, #e2e8f0 0deg)` }}
+          style={{ background: `conic-gradient(${completed ? "#22c55e" : "#2563eb"} ${percent * 3.6}deg, #e2e8f0 0deg)` }}
         >
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white font-display text-xl font-extrabold text-slate-800">
             {percent}%

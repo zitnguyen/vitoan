@@ -11,7 +11,7 @@ export default function ChapterBrowser({ activeChapter, activeSemester, chapterL
   return (
     <div id="chu-de" className="mt-5 grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
       {/* ── Cột trái: danh sách chủ đề ── */}
-      <div className="overflow-clip rounded-[1.75rem] bg-white shadow-elevation-2">
+      <div className="overflow-clip rounded-[1.25rem] bg-white shadow-elevation-2">
         <div className="m-3 mb-0 grid grid-cols-2 rounded-full bg-slate-100 p-1">
           {[1, 2].map((sem) => (
             <button
@@ -77,7 +77,7 @@ export default function ChapterBrowser({ activeChapter, activeSemester, chapterL
                     <span className="mt-1 flex items-center gap-2">
                       <span className="h-1.5 flex-1 overflow-clip rounded-full bg-slate-100">
                         <span
-                          className="block h-full rounded-full bg-gradient-to-r from-primary to-lime-400"
+                          className="block h-full rounded-full bg-gradient-to-r from-primary to-sky-400"
                           style={{ width: `${cLessons.length ? (cDone / cLessons.length) * 100 : 0}%` }}
                         />
                       </span>
@@ -115,7 +115,7 @@ export default function ChapterBrowser({ activeChapter, activeSemester, chapterL
       </div>
 
       {/* ── Cột phải: bài học của chủ đề ── */}
-      <div ref={lessonsPanelRef} className="rounded-[1.75rem] bg-white p-4 shadow-elevation-2 sm:p-6">
+      <div ref={lessonsPanelRef} className="rounded-[1.25rem] bg-white p-4 shadow-elevation-2 sm:p-6">
         {!activeChapter ? (
           <p className="py-10 text-center text-sm text-slate-400">Chọn một chủ đề bên trái để xem chi tiết.</p>
         ) : (
@@ -130,13 +130,13 @@ export default function ChapterBrowser({ activeChapter, activeSemester, chapterL
               </div>
               <div className="flex gap-3 text-center">
                 <div className="rounded-2xl bg-white px-4 py-2 shadow-sm">
-                  <p className="text-xs font-black uppercase text-slate-400">Đã học</p>
+                  <p className="text-xs font-extrabold uppercase text-slate-400">Đã học</p>
                   <p className="font-display text-xl font-black text-primary">
                     {completedCount}/{chapterLessons.length}
                   </p>
                 </div>
                 <div className="rounded-2xl bg-white px-4 py-2 shadow-sm">
-                  <p className="text-xs font-black uppercase text-slate-400">Kiểm tra</p>
+                  <p className="text-xs font-extrabold uppercase text-slate-400">Kiểm tra</p>
                   <p className="font-display text-xl font-black text-violet-500">
                     {testsDone}/{chapterTests.length}
                   </p>
@@ -174,7 +174,7 @@ export default function ChapterBrowser({ activeChapter, activeSemester, chapterL
                       <Link
                         to={locked ? "/dang-nhap" : `/bai/${lesson._id}`}
                         className={cn(
-                          "block break-words font-display text-lg font-black leading-snug hover:text-primary sm:truncate",
+                          "block break-words font-display text-xl font-black leading-snug hover:text-primary sm:truncate",
                           locked ? "text-slate-500" : "text-[#0b2340]"
                         )}
                       >
@@ -190,16 +190,16 @@ export default function ChapterBrowser({ activeChapter, activeSemester, chapterL
                       </div>
                     </div>
                     {!locked && (
-                      <div className="flex w-full shrink-0 justify-end gap-1.5 sm:w-auto">
+                      <div className="flex w-full shrink-0 justify-end gap-2.5 sm:w-auto">
                         <Link
                           to={`/bai/${lesson._id}`}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-black text-white shadow-[0_3px_0_0_#049245] transition hover:-translate-y-0.5"
+                          className="inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-base font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5 active:translate-y-0.5"
                         >
                           <PlayCircle className="h-5 w-5" /> Học
                         </Link>
                         <Link
                           to={`/bai/${lesson._id}/luyen-tap`}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-amber-100 px-4 py-2 text-sm font-black text-amber-700 transition hover:-translate-y-0.5 hover:bg-amber-200"
+                          className="inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-full bg-amber-100 px-5 py-2.5 text-base font-black text-amber-800 shadow-[0_4px_0_0_#fcd34d] transition hover:-translate-y-0.5 hover:bg-amber-200 active:translate-y-0.5"
                         >
                           <PenLine className="h-5 w-5" /> Luyện tập
                         </Link>
@@ -220,7 +220,7 @@ export default function ChapterBrowser({ activeChapter, activeSemester, chapterL
                   >
                     <Img3D name="clipboard" className="h-14 w-14 shrink-0 transition group-hover:rotate-6" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Bài kiểm tra chủ đề</p>
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Bài kiểm tra chủ đề</p>
                       <p className="line-clamp-2 font-display text-lg font-black text-[#0b2340]">{test.title}</p>
                       {test.attemptCount > 0 && (
                         <p className="flex items-center gap-1 text-xs font-semibold text-slate-500">
@@ -229,7 +229,7 @@ export default function ChapterBrowser({ activeChapter, activeSemester, chapterL
                         </p>
                       )}
                     </div>
-                    <span className="shrink-0 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 py-2 text-sm font-black text-white shadow-md">
+                    <span className="shrink-0 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 py-2 text-sm font-extrabold text-white shadow-md">
                       {test.attemptCount > 0 ? "Làm lại" : "Làm bài"}
                     </span>
                   </Link>

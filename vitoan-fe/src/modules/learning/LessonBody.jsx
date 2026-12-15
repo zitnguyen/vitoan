@@ -100,7 +100,7 @@ export default function LessonBody({ commentText, commentTotal, comments, firstP
             <div ref={theoryRef} className="mt-3 overflow-hidden rounded-3xl bg-white shadow-elevation-1">
               <div className="flex items-center gap-2 bg-primary/5 px-5 py-2.5">
                 <BookOpen className="h-5 w-5 text-primary" />
-                <span className="text-body font-bold uppercase tracking-wide text-primary">Kiến thức cần nhớ</span>
+                <span className="text-body font-bold uppercase tracking-wider text-primary">Kiến thức cần nhớ</span>
               </div>
               <div className="p-5">
                 {review?.imageUrl && !review.imageUrl.startsWith("data:") && (
@@ -122,7 +122,7 @@ export default function LessonBody({ commentText, commentTotal, comments, firstP
                   <div className={cn(review?.content && "mt-4")}>
                     <div className="flex items-center gap-1.5 text-secondary">
                       <Lightbulb className="h-4 w-4 fill-amber-300 text-amber-500" />
-                      <span className="text-body font-semibold uppercase tracking-wide">Ví dụ</span>
+                      <span className="text-body font-semibold uppercase tracking-wider">Ví dụ</span>
                     </div>
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
                       {review.examples.map((example, idx) => (
@@ -227,7 +227,7 @@ export default function LessonBody({ commentText, commentTotal, comments, firstP
                 </span>
                 <div className="flex-1">
                   <p className="font-display font-bold text-slate-800">Luyện tập {lesson?.title}</p>
-                  <p className="text-sm text-slate-500">{legacyQuestionCount} câu hỏi · chấm từng câu, tích điểm ngay</p>
+                  <p className="text-sm text-slate-500">{legacyQuestionCount} câu hỏi · làm xong câu nào biết đúng sai ngay</p>
                 </div>
                 <span className="shrink-0 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white group-hover:bg-primary-dark">Bắt đầu</span>
               </Link>
