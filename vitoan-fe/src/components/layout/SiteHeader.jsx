@@ -20,6 +20,8 @@ import {
   Award,
   Gamepad2,
   BarChart3,
+  BookOpen,
+  ClipboardCheck,
 } from "../ui/icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { gradeService } from "../../api/services";
@@ -29,6 +31,7 @@ import { isStaff } from "../../lib/roles.js";
 import UserAvatar from "../common/UserAvatar.jsx";
 import NotificationBell from "../../modules/notifications/NotificationBell.jsx";
 import UserName from "../common/UserName.jsx";
+import { assetUrl } from "../../lib/assetUrl.js";
 
 const NAV_LINKS = [{ to: "/", label: "Trang chủ" }, { to: "/#vi-sao", label: "Vì sao chọn ViToan" }];
 // Menu của khách trên trang chủ: nhảy tới các khối của trang giới thiệu
@@ -40,25 +43,31 @@ const GUEST_LINKS = [
   { to: "/tin-tuc", label: "Tin tức" },
 ];
 
-// Menu chính khi đã đăng nhập (đã gộp các mục của "Khám phá" cũ vào đây)
-const TOP_NAV_ITEMS = [
-  { to: "/nhiem-vu", label: "Nhiệm vụ", Icon: Target, color: "text-violet-500" },
-  { to: "/thanh-tich", label: "Thành tích", Icon: Award, color: "text-amber-500" },
+// Menu chính khi đã đăng nhập: chỉ giữ việc bé làm hằng ngày ở thanh trên;
+// phần thưởng và theo dõi gom vào "Của em" để thanh menu không quá dài.
+const STUDY_ITEMS = [
+  { to: "/on-tap", label: "Ôn tập", Icon: BookOpen, color: "text-pink-500" },
+  { to: "/kiem-tra", label: "Kiểm tra", Icon: ClipboardCheck, color: "text-violet-500" },
   { to: "/dau-truong", label: "Đấu trường", Icon: Gamepad2, color: "text-rose-500" },
+  { to: "/nhiem-vu", label: "Nhiệm vụ", Icon: Target, color: "text-orange-500" },
+  { to: "/doi-qua", label: "Đổi quà", Icon: Gift, color: "text-pink-500" },
+];
+const AI_ITEM = { to: "/ban-dong-hanh", label: "Trợ lý AI", Icon: Bot, color: "text-primary" };
+const MORE_ITEMS = [
+  { to: "/thanh-tich", label: "Thành tích", Icon: Award, color: "text-amber-500" },
   { to: "/xep-hang", label: "Xếp hạng", Icon: Trophy, color: "text-amber-500" },
   { to: "/thong-ke", label: "Thống kê", Icon: BarChart3, color: "text-secondary" },
-  { to: "/doi-qua", label: "Đổi quà", Icon: Gift, color: "text-pink-500" },
-  { to: "/ban-dong-hanh", label: "Trợ lý AI", Icon: Bot, color: "text-primary" },
   { to: "/tin-tuc", label: "Tin tức", Icon: Newspaper, color: "text-teal-500" },
 ];
+const TOP_NAV_ITEMS = [...STUDY_ITEMS, ...MORE_ITEMS];
 
 const MAIN_NAV_ITEMS = TOP_NAV_ITEMS;
 
 const navItemClass = (active) =>
   cn(
-    "flex select-none items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 font-bold transition duration-150 active:scale-95",
+    "flex select-none items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 font-bold transition duration-150 active:scale-[0.96]",
     active
-      ? "bg-primary text-white shadow-[0_6px_14px_-6px_rgba(0,177,79,0.75)]"
+      ? "bg-primary text-white shadow-[0_6px_14px_-6px_rgba(37,99,235,0.75)]"
       : "text-slate-600 hover:bg-primary/10 hover:text-primary active:bg-primary/20"
   );
 
@@ -89,11 +98,11 @@ function GradesDropdown({ activeGrade }) {
       <div className={cn(navItemClass(inLearning || open), "gap-0.5 pr-1.5")}>
       {activeGrade ? (
         <Link to={`/lop/${activeGrade.slug}/toan`} className="whitespace-nowrap">
-          Vào học
+          Học
         </Link>
       ) : (
         <button type="button" onClick={() => setOpen((o) => !o)} className="whitespace-nowrap">
-          Vào học
+          Học
         </button>
       )}
       <button
@@ -107,7 +116,7 @@ function GradesDropdown({ activeGrade }) {
       </div>
       {open && (
         <div className="absolute left-1/2 top-full mt-2 w-64 -translate-x-1/2 rounded-2xl bg-white p-2.5 shadow-[0_24px_60px_-20px_rgba(11,35,64,0.45)]">
-          <p className="px-1.5 pb-2 text-xs font-black uppercase tracking-wider text-slate-400">Chọn lớp để vào học</p>
+          <p className="px-1.5 pb-2 text-xs font-extrabold uppercase tracking-wider text-slate-400">Chọn lớp để vào học</p>
           <div className="grid grid-cols-3 gap-1">
             {grades.filter((g) => !activeGrade || g._id === activeGrade._id).map((grade, idx) => {
               const num = GRADE_NUM[idx % GRADE_NUM.length];
@@ -130,6 +139,41 @@ function GradesDropdown({ activeGrade }) {
               );
             })}
           </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MoreDropdown() {
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const active = MORE_ITEMS.some((i) => pathname.startsWith(i.to));
+
+  useEffect(() => {
+    const close = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+  useEffect(() => setOpen(false), [pathname]);
+
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className={cn(navItemClass(active || open), "pr-2")}>
+        Của em <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full z-40 mt-2 w-60 rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(11,35,64,0.45)] ring-1 ring-slate-100">
+          {MORE_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) => cn("flex items-center gap-3 rounded-xl px-3 py-2.5 font-bold transition hover:bg-slate-50", isActive ? "bg-primary/10 text-primary" : "text-slate-700")}
+            >
+              <item.Icon className={cn("h-6 w-6 shrink-0", item.color)} /> {item.label}
+            </NavLink>
+          ))}
         </div>
       )}
     </div>
@@ -220,36 +264,36 @@ function MobileMenu({ user, onLogout, onClose }) {
   }
 
   const itemClass =
-    "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-600 transition duration-150 hover:bg-primary/10 hover:text-primary active:scale-[0.98]";
+    "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-600 transition duration-150 hover:bg-primary/10 hover:text-primary active:scale-[0.96]";
   const TILE_BG = ["bg-violet-50", "bg-amber-50", "bg-orange-50", "bg-sky-50", "bg-pink-50", "bg-emerald-50", "bg-teal-50"];
 
   return (
-    <div className={cn("mt-2 rounded-[1.75rem] bg-white shadow-[0_20px_50px_-20px_rgba(11,35,64,0.4)] xl:hidden", user && "mx-3 mb-3 sm:mx-6")}>
+    <div className={cn("mt-2 rounded-[1.25rem] bg-white shadow-[0_20px_50px_-20px_rgba(11,35,64,0.4)] xl:hidden", user && "mx-3 mb-3 sm:mx-6")}>
       <div className="max-h-[calc(100vh-96px)] overflow-y-auto px-4 py-4">
         <button type="button" onClick={() => go("/")} className={cn(itemClass, "w-full text-base")}>
           <Home className="h-6 w-6" /> Trang chủ
         </button>
 
-        <p className="mt-3 px-3 text-xs font-black uppercase tracking-wider text-slate-400">Vào học</p>
+        <p className="mt-3 px-3 text-xs font-extrabold uppercase tracking-wider text-slate-400">Vào học</p>
         <div className="mt-2 grid grid-cols-5 gap-2 px-1">
           {grades.map((grade, idx) => (
             <button
               key={grade._id}
               type="button"
               onClick={() => go(`/lop/${grade.slug}/toan`)}
-              className="flex flex-col items-center gap-1 rounded-2xl p-2 transition duration-150 hover:bg-slate-50 active:scale-95"
+              className="flex flex-col items-center gap-1 rounded-2xl p-2 transition duration-150 hover:bg-slate-50 active:scale-[0.96]"
             >
               <span className={`flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br font-display text-xl font-black text-white shadow ${GRADE_NUM[idx % GRADE_NUM.length]}`}>
                 {grade.order || idx + 1}
               </span>
-              <span className="text-xs font-black text-slate-600">{grade.name}</span>
+              <span className="text-xs font-extrabold text-slate-600">{grade.name}</span>
             </button>
           ))}
         </div>
 
         {user && (
           <>
-            <p className="mt-4 px-3 text-xs font-black uppercase tracking-wider text-slate-400">Chức năng</p>
+            <p className="mt-4 px-3 text-xs font-extrabold uppercase tracking-wider text-slate-400">Chức năng</p>
             <div className="mt-2 grid grid-cols-3 gap-2 px-1 sm:grid-cols-4">
               {MAIN_NAV_ITEMS.map((item, i) => (
                 <button
@@ -257,13 +301,13 @@ function MobileMenu({ user, onLogout, onClose }) {
                   type="button"
                   onClick={() => go(item.to)}
                   className={cn(
-                    "flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-center transition duration-150 hover:-translate-y-0.5 active:scale-95",
+                    "flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-center transition duration-150 hover:-translate-y-0.5 active:scale-[0.96]",
                     TILE_BG[i % TILE_BG.length],
                     pathname.startsWith(item.to) && "ring-2 ring-primary"
                   )}
                 >
                   <item.Icon className="h-9 w-9" />
-                  <span className="text-xs font-black leading-tight text-slate-700">{item.label}</span>
+                  <span className="text-xs font-extrabold leading-tight text-slate-700">{item.label}</span>
                 </button>
               ))}
             </div>
@@ -308,14 +352,14 @@ function MobileMenu({ user, onLogout, onClose }) {
               <button
                 type="button"
                 onClick={() => go("/dang-nhap")}
-                className="flex-1 rounded-full py-2.5 text-sm font-black text-slate-700 ring-1 ring-slate-200 hover:text-primary hover:ring-primary/40"
+                className="flex-1 rounded-full py-2.5 text-sm font-extrabold text-slate-700 ring-1 ring-slate-200 hover:text-primary hover:ring-primary/40"
               >
                 Đăng nhập
               </button>
               <button
                 type="button"
                 onClick={() => go("/dang-ky")}
-                className="flex-1 rounded-full bg-primary py-2.5 text-sm font-black text-white shadow-[0_4px_0_0_#049245]"
+                className="flex-1 rounded-full bg-primary py-2.5 text-sm font-extrabold text-white shadow-[0_4px_0_0_#1d4ed8]"
               >
                 Trải nghiệm ngay
               </button>
@@ -403,13 +447,28 @@ export default function SiteHeader() {
               {NAV_LINKS[0].label}
             </NavLink>
             {GUEST_LINKS.map((l) => (
-              <a key={l.to} href={l.to} className={navItemClass(false)}>
+              <a key={l.to} href={assetUrl(l.to)} className={navItemClass(false)}>
                 {l.label}
               </a>
             ))}
           </nav>
         ) : (
-          <div className="flex-1" />
+          <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 text-base xl:flex 2xl:gap-2">
+            <NavLink to="/" end className={({ isActive }) => navItemClass(isActive)}>
+              <Home className="hidden h-5 w-5 min-[1500px]:block" /> {NAV_LINKS[0].label}
+            </NavLink>
+            <GradesDropdown activeGrade={user?.grade} />
+            {STUDY_ITEMS.map((item) => (
+              <NavLink key={item.to} to={item.to} className={({ isActive }) => navItemClass(isActive)}>
+                {({ isActive }) => (
+                  <>
+                    <item.Icon className={cn("hidden h-5 w-5 shrink-0 min-[1500px]:block", isActive ? "text-white" : item.color)} /> {item.label}
+                  </>
+                )}
+              </NavLink>
+            ))}
+            <MoreDropdown />
+          </nav>
         )}
 
         <div className="flex items-center gap-2 text-sm sm:gap-3">
@@ -424,6 +483,16 @@ export default function SiteHeader() {
                   <Gem className="h-5 w-5" /> {(user.points ?? 0).toLocaleString("vi-VN")}
                 </Link>
               )}
+              {user.role === "Student" && (
+                <NavLink
+                  to={AI_ITEM.to}
+                  className={({ isActive }) =>
+                    cn("hidden items-center gap-1.5 rounded-full px-3.5 py-1.5 font-black transition min-[1500px]:flex", isActive ? "bg-primary text-white" : "bg-primary/10 text-primary hover:bg-primary/20")
+                  }
+                >
+                  <Bot className="h-5 w-5" /> {AI_ITEM.label}
+                </NavLink>
+              )}
               {user.role === "Student" && <NotificationBell />}
               <UserMenu user={user} onLogout={handleLogout} />
             </>
@@ -437,7 +506,7 @@ export default function SiteHeader() {
               </Link>
               <Link
                 to="/dang-ky"
-                className="whitespace-nowrap rounded-full bg-primary px-4 py-2 font-black text-white shadow-[0_4px_0_0_#049245] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none sm:px-5"
+                className="whitespace-nowrap rounded-full bg-primary px-4 py-2 font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none sm:px-5"
               >
                 <span className="hidden sm:inline">Trải nghiệm ngay</span>
                 <span className="sm:hidden">Đăng ký</span>
@@ -454,26 +523,6 @@ export default function SiteHeader() {
           </button>
         </div>
       </div>
-
-      {user && (
-        <div className="hidden border-t border-white/50 xl:block">
-          <nav className="mx-auto flex max-w-[92rem] lg:px-8 items-center justify-center gap-1 px-4 py-1.5 text-base 2xl:gap-2 2xl:text-[17px]">
-            <NavLink to="/" end className={({ isActive }) => navItemClass(isActive)}>
-              {NAV_LINKS[0].label}
-            </NavLink>
-            <GradesDropdown activeGrade={user?.grade} />
-            {TOP_NAV_ITEMS.map((item) => (
-              <NavLink key={item.to} to={item.to} className={({ isActive }) => navItemClass(isActive)}>
-                {({ isActive }) => (
-                  <>
-                    <item.Icon className={cn("hidden h-6 w-6 shrink-0 min-[1500px]:block", isActive ? "text-white" : item.color)} /> {item.label}
-                  </>
-                )}
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-      )}
 
       {mobileOpen && <MobileMenu user={user} onLogout={handleLogout} onClose={() => setMobileOpen(false)} />}
     </header>

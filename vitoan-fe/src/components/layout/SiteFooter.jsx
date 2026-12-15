@@ -44,7 +44,7 @@ export default function SiteFooter() {
         <div className="relative mx-auto max-w-[92rem] lg:px-8 px-4 pb-8 pt-4 sm:px-6">
           {/* Thẻ kêu gọi */}
           {showCta && (
-          <div className="relative -mt-2 flex flex-col items-center gap-5 overflow-clip rounded-[2rem] bg-gradient-to-r from-primary to-emerald-500 px-6 py-6 text-center shadow-[0_20px_50px_-20px_rgba(0,177,79,0.7)] sm:flex-row sm:px-8 sm:text-left">
+          <div className="relative -mt-2 flex flex-col items-center gap-5 overflow-clip rounded-[1.5rem] bg-gradient-to-r from-primary to-sky-500 px-6 py-6 text-center shadow-[0_20px_50px_-20px_rgba(37,99,235,0.7)] sm:flex-row sm:px-8 sm:text-left">
             <OwlMascot className="h-20 w-20 shrink-0" />
             <div className="flex-1">
               <p className="font-display text-2xl font-black text-white">{isStudent ? "Hôm nay mình học gì nhỉ?" : "Cùng cú ViToan học mỗi ngày!"}</p>

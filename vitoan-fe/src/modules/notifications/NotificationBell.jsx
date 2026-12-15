@@ -46,11 +46,11 @@ export default function NotificationBell() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={`Thông báo${data.unread ? `, ${data.unread} chưa đọc` : ""}`}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition hover:bg-primary/10 hover:text-primary active:scale-95"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition hover:bg-primary/10 hover:text-primary active:scale-[0.96]"
       >
         <Bell className="h-6 w-6" />
         {data.unread > 0 && (
-          <span className="absolute right-0 top-0 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-rose-500 px-1 text-xs font-black text-white ring-2 ring-white">
+          <span className="absolute right-0 top-0 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-rose-500 px-1 text-xs font-extrabold text-white ring-2 ring-white">
             {data.unread > 9 ? "9+" : data.unread}
           </span>
         )}

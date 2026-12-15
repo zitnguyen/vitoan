@@ -16,7 +16,7 @@ export default function NotFoundPage() {
       <h1 className="mt-2 font-display text-3xl font-black text-[#0b2340] sm:text-4xl">Ối, cú bị lạc đường rồi!</h1>
       <p className="mt-3 max-w-md text-lg font-semibold text-slate-500">Trang em tìm không có ở đây. Mình cùng quay lại học tiếp nhé!</p>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        <Link to="/" className="flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 font-display text-lg font-black text-white shadow-[0_5px_0_0_#049245] transition hover:-translate-y-0.5">
+        <Link to="/" className="flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 font-display text-lg font-black text-white shadow-[0_5px_0_0_#1d4ed8] transition hover:-translate-y-0.5">
           <Img3D name="house" className="h-6 w-6 text-current" /> Về trang chủ
         </Link>
         <Link to={learnTo} className="flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3 font-display text-lg font-black text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:text-primary">

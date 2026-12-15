@@ -66,7 +66,7 @@ function ScoreLine({ meta }) {
   const theirs = meta.result === "lose";
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-      {r && <span className={cn("rounded-full px-2 py-0.5 text-xs font-black", r.cls)}>{r.label}</span>}
+      {r && <span className={cn("rounded-full px-2 py-0.5 text-xs font-extrabold", r.cls)}>{r.label}</span>}
       <span className="inline-flex items-center overflow-hidden rounded-lg ring-1 ring-slate-200">
         <span className={cn("whitespace-nowrap px-2 py-0.5 font-bold", mine ? "bg-emerald-50 text-emerald-700" : "text-slate-600")}>Em {meta.myScore}</span>
         <span className="bg-slate-100 px-1.5 py-0.5 text-xs font-bold text-slate-400">–</span>
@@ -136,7 +136,7 @@ export default function NoticeItem({ n, compact = false, onOpen }) {
                 e.stopPropagation();
                 onOpen?.(n, { navigate: false });
               }}
-              className="rounded-full bg-violet-600 px-3 py-1 text-xs font-black text-white transition hover:bg-violet-700"
+              className="rounded-full bg-violet-600 px-3 py-1 text-xs font-extrabold text-white transition hover:bg-violet-700"
             >
               {action.label}
             </Link>
