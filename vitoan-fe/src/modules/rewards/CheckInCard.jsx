@@ -18,7 +18,7 @@ function Celebration({ reward, onClose }) {
   // Gắn thẳng vào <body> để không bị khung thẻ cắt / cuộn lệch
   return createPortal(
     <Overlay onClose={onClose} className="fixed inset-0 z-[90] flex items-center justify-center bg-[#0b2340]/55 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="relative w-full max-w-sm animate-pop-in overflow-clip rounded-[2rem] bg-white px-6 pb-7 pt-10 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="relative w-full max-w-sm animate-pop-in overflow-clip rounded-[1.5rem] bg-white px-6 pb-7 pt-10 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <Confetti burst={reward.key} count={18} />
         <div className="relative mx-auto flex h-36 w-36 items-center justify-center">
           <span
@@ -28,18 +28,18 @@ function Celebration({ reward, onClose }) {
           />
           <Img3D name={big ? "gift" : "gem"} className="relative h-24 w-24 drop-shadow-[0_12px_16px_rgba(11,35,64,0.25)]" />
         </div>
-        <p className="mt-1 text-sm font-black uppercase tracking-wider text-amber-500">{big ? "Hộp quà ngày 7" : `Ngày ${((reward.streak - 1) % 7) + 1}`}</p>
+        <p className="mt-1 text-sm font-extrabold uppercase tracking-wider text-amber-500">{big ? "Hộp quà ngày 7" : `Ngày ${((reward.streak - 1) % 7) + 1}`}</p>
         <p className="mt-1 font-display text-5xl font-black text-[#0b2340]">+{reward.points}</p>
         <p className="mt-1 font-bold text-slate-500">điểm thưởng đã vào túi của em</p>
         {reward.streak > 1 && (
-          <p className="mx-auto mt-4 flex w-fit items-center gap-1.5 rounded-full bg-orange-50 px-4 py-1.5 text-sm font-black text-orange-500">
+          <p className="mx-auto mt-4 flex w-fit items-center gap-1.5 rounded-full bg-orange-50 px-4 py-1.5 text-sm font-extrabold text-orange-500">
             <Img3D name="fire" className="h-5 w-5" /> {reward.streak} ngày liên tiếp
           </p>
         )}
         <button
           type="button"
           onClick={onClose}
-          className="mt-6 w-full rounded-full bg-primary py-3 font-display text-lg font-black text-white shadow-[0_4px_0_0_#049245] transition hover:-translate-y-0.5"
+          className="mt-6 w-full rounded-full bg-primary py-3 font-display text-lg font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5"
         >
           Nhận quà
         </button>
@@ -57,7 +57,7 @@ function DayTile({ day, points, state, compact }) {
       <div
         className={cn(
           "relative flex w-full flex-col items-center justify-center rounded-2xl transition",
-          compact ? "h-[4.6rem]" : "h-24",
+          compact ? "h-[3.8rem]" : "h-24",
           state === "done" && "bg-gradient-to-b from-emerald-400 to-green-500 text-white shadow-[0_6px_14px_-6px_rgba(22,163,74,0.7)]",
           state === "today" && "bg-white ring-[3px] ring-amber-400 shadow-[0_0_0_6px_rgba(251,191,36,0.18),0_10px_22px_-8px_rgba(245,158,11,0.55)]",
           state === "future" && (big ? "bg-gradient-to-b from-fuchsia-50 to-pink-100" : "bg-slate-50")
@@ -68,13 +68,13 @@ function DayTile({ day, points, state, compact }) {
             <Check className="h-5 w-5" strokeWidth={3.5} />
           </span>
         ) : (
-          <Img3D name={big ? "gift" : "gem"} className={cn(big ? (compact ? "h-9 w-9" : "h-11 w-11") : compact ? "h-7 w-7" : "h-8 w-8", state === "future" && !big && "opacity-60")} />
+          <Img3D name={big ? "gift" : "gem"} className={cn(big ? (compact ? "h-7 w-7" : "h-11 w-11") : compact ? "h-6 w-6" : "h-8 w-8", state === "future" && !big && "opacity-60")} />
         )}
         <span className={cn("mt-1 font-display font-black", compact ? "text-xs" : "text-sm", state === "done" ? "text-white" : big ? "text-fuchsia-600" : state === "today" ? "text-amber-600" : "text-slate-500")}>
           +{points}
         </span>
       </div>
-      <span className={cn("mt-1.5 text-xs font-black sm:text-xs", state === "today" ? "text-amber-600" : state === "done" ? "text-green-600" : "text-slate-400")}>
+      <span className={cn("mt-1.5 text-xs font-extrabold sm:text-xs", state === "today" ? "text-amber-600" : state === "done" ? "text-green-600" : "text-slate-400")}>
         {state === "today" ? "Hôm nay" : `Ngày ${day}`}
       </span>
     </div>
@@ -113,7 +113,7 @@ export default function CheckInCard({ compact = false, onCheckedIn }) {
   if (st === false) return null;
   if (!st) {
     return (
-      <div className="flex justify-center rounded-[1.75rem] bg-white p-8 shadow-elevation-1">
+      <div className="flex justify-center rounded-[1.25rem] bg-white p-8 shadow-elevation-1">
         <Spinner />
       </div>
     );
@@ -124,21 +124,21 @@ export default function CheckInCard({ compact = false, onCheckedIn }) {
   const stateOf = (day) => (day <= doneCount ? "done" : day === today && !st.checkedToday ? "today" : "future");
 
   return (
-    <section className={cn("rounded-[1.75rem] bg-white shadow-elevation-2", compact ? "p-5" : "p-6 sm:p-7")}>
+    <section className={cn("rounded-[1.25rem] bg-white shadow-elevation-2", compact ? "p-4" : "p-6 sm:p-7")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className={cn("font-display font-black text-[#0b2340]", compact ? "text-xl" : "text-2xl")}>Điểm danh nhận quà</h2>
           <p className="mt-0.5 text-sm font-semibold text-slate-500">Điểm danh 7 ngày liên tiếp nhận hộp quà lớn</p>
         </div>
-        <span className="flex items-center gap-1.5 rounded-full bg-orange-50 px-3.5 py-1.5 text-sm font-black text-orange-500">
+        <span className="flex items-center gap-1.5 rounded-full bg-orange-50 px-3.5 py-1.5 text-sm font-extrabold text-orange-500">
           <Img3D name="fire" className="h-5 w-5" /> {st.activeStreak ?? st.streak} ngày liên tiếp
         </span>
       </div>
 
       {/* 7 ô quà trên một thanh tiến độ */}
-      <div className="relative mt-5">
-        <div aria-hidden className={cn("absolute inset-x-[7%] h-1.5 rounded-full bg-slate-100", compact ? "top-[2.3rem]" : "top-12")}>
-          <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-green-500 transition-all duration-700" style={{ width: `${(Math.max(0, doneCount - 1) / 6) * 100}%` }} />
+      <div className={cn("relative", compact ? "mt-3" : "mt-5")}>
+        <div aria-hidden className={cn("absolute inset-x-[7%] h-1.5 rounded-full bg-slate-100", compact ? "top-[1.9rem]" : "top-12")}>
+          <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-green-500 transition-[width] duration-700" style={{ width: `${(Math.max(0, doneCount - 1) / 6) * 100}%` }} />
         </div>
         <div className={cn("relative grid grid-cols-7", compact ? "gap-1.5" : "gap-2 sm:gap-3")}>
           {st.rewards.map((pts, i) => (
@@ -147,12 +147,12 @@ export default function CheckInCard({ compact = false, onCheckedIn }) {
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <div className={cn("flex flex-wrap items-center justify-between gap-3", compact ? "mt-3" : "mt-5")}>
         <p className="text-sm font-semibold text-slate-400">
           {!compact && `Kỷ lục ${st.bestStreak} ngày · Tổng ${st.totalDays} ngày`}
         </p>
         {st.checkedToday ? (
-          <span className="flex items-center gap-2 rounded-full bg-slate-100 px-5 py-2.5 text-sm font-black text-slate-500">
+          <span className="flex items-center gap-2 rounded-full bg-slate-100 px-5 py-2.5 text-sm font-extrabold text-slate-500">
             <Check className="h-4 w-4 text-green-600" strokeWidth={3} /> Đã nhận quà hôm nay
           </span>
         ) : (

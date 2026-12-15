@@ -31,7 +31,7 @@ function BadgeCard({ badge, earnedAt, progressValue }) {
   return (
     <div
       className={cn(
-        "group relative flex flex-col items-center overflow-hidden rounded-[1.75rem] p-5 text-center shadow-elevation-1 transition hover:-translate-y-1",
+        "group relative flex flex-col items-center overflow-hidden rounded-[1.25rem] p-5 text-center shadow-elevation-1 transition hover:-translate-y-1",
         earned ? "bg-gradient-to-b from-amber-50 via-white to-white" : "bg-white"
       )}
     >
@@ -53,13 +53,13 @@ function BadgeCard({ badge, earnedAt, progressValue }) {
       <p className="relative mt-1 text-sm font-semibold text-slate-500">{badge.description || CONDITION_LABEL[badge.conditionType]?.(badge.conditionValue)}</p>
 
       {earned ? (
-        <p className="relative mt-auto pt-3 text-sm font-black text-amber-600"> Đạt ngày {new Date(earnedAt).toLocaleDateString("vi-VN")}</p>
+        <p className="relative mt-auto pt-3 text-sm font-extrabold text-amber-600"> Đạt ngày {new Date(earnedAt).toLocaleDateString("vi-VN")}</p>
       ) : (
         <div className="relative mt-auto w-full pt-4">
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full rounded-full bg-gradient-to-r from-primary to-lime-400 transition-all" style={{ width: `${progress}%` }} />
+            <div className="h-full rounded-full bg-gradient-to-r from-primary to-sky-400 transition-[width]" style={{ width: `${progress}%` }} />
           </div>
-          <p className="mt-1.5 text-sm font-black text-slate-400">
+          <p className="mt-1.5 text-sm font-extrabold text-slate-400">
             {value}/{badge.conditionValue}
           </p>
         </div>
@@ -109,7 +109,7 @@ export default function AchievementsPage() {
           icon={Trophy}
           tone="amber"
           title="Thành tích"
-          subtitle="Học bài, luyện tập và học đều mỗi ngày để mở khoá huy hiệu mới"
+          subtitle="Học đều mỗi ngày để mở thêm huy hiệu mới"
         />
 
         {badges.length === 0 ? (
@@ -122,7 +122,7 @@ export default function AchievementsPage() {
         ) : (
           <>
           {/* Tiến độ tổng */}
-          <div className="mt-6 flex flex-wrap items-center gap-4 rounded-[1.75rem] bg-white px-6 py-4 shadow-elevation-1">
+          <div className="mt-6 flex flex-wrap items-center gap-4 rounded-[1.25rem] bg-white px-6 py-4 shadow-elevation-1">
             <Img3D name="goldMedal" className="h-12 w-12" />
             <div className="min-w-[12rem] flex-1">
               <p className="font-display text-lg font-black text-[#0b2340]">

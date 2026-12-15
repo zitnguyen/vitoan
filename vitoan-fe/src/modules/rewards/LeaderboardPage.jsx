@@ -19,7 +19,7 @@ function PodiumPerson({ r, first }) {
       {first && <Img3D name="crown" className="-mb-1 h-11 w-11" />}
       <div className={cn("relative rounded-full bg-white p-1.5 shadow-lg", r.isMe && "ring-4 ring-primary")}>
         <UserAvatar user={r} size={first ? "h-24 w-24" : "h-20 w-20"} decoSize="text-sm" />
-        <span className={cn("absolute -bottom-2 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full text-sm font-black ring-4 ring-white", MEDAL_BG[r.rank - 1] || MEDAL_BG[2])}>
+        <span className={cn("absolute -bottom-2 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full text-sm font-extrabold ring-4 ring-white", MEDAL_BG[r.rank - 1] || MEDAL_BG[2])}>
           {r.rank}
         </span>
       </div>
@@ -28,7 +28,7 @@ function PodiumPerson({ r, first }) {
         {r.isMe && " (em)"}
       </p>
       {r.equippedTitle && <TitleChip title={r.equippedTitle} className="mt-1.5 bg-white/90" />}
-      <p className="mt-1 rounded-full bg-white/25 px-3 py-0.5 text-sm font-black text-white">{r.score} điểm</p>
+      <p className="mt-1 rounded-full bg-white/25 px-3 py-0.5 text-sm font-extrabold text-white">{r.score} điểm</p>
     </div>
   );
 }
@@ -81,14 +81,14 @@ export default function LeaderboardPage() {
             <Spinner />
           </div>
         ) : rankings.length === 0 ? (
-          <div className="mt-8 rounded-[2rem] bg-white p-10 text-center shadow-elevation-1">
+          <div className="mt-8 rounded-[1.5rem] bg-white p-10 text-center shadow-elevation-1">
             <OwlMascot className="mx-auto h-28 w-28" />
             <p className="mt-3 font-display text-xl font-black text-[#0b2340]">Chưa có dữ liệu xếp hạng</p>
           </div>
         ) : (
           <>
             {/* Bục vinh danh */}
-            <section className="relative mt-6 overflow-hidden rounded-[2rem] px-4 pb-6 pt-10 sm:px-8" style={{ background: "linear-gradient(180deg,#3b9cf2 0%,#5fb2f6 50%,#8fcbfa 100%)" }}>
+            <section className="relative mt-6 overflow-hidden rounded-[1.5rem] px-4 pb-6 pt-10 sm:px-8" style={{ background: "linear-gradient(180deg,#3b9cf2 0%,#5fb2f6 50%,#8fcbfa 100%)" }}>
               {top.length === 0 ? (
                 <div className="relative py-8 text-center">
                   <Img3D name="trophy" className="mx-auto h-20 w-20" />

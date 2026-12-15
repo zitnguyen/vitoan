@@ -61,7 +61,7 @@ function RewardPreview({ reward, user }) {
   if (reward.type === "avatar") return <UserAvatar user={user} src={dicebear(reward.value, user)} size="h-20 w-20" showVip={false} />;
   if (reward.type === "title") {
     return (
-      <span className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-white px-3 py-1.5 text-sm font-black text-amber-700 shadow-sm ring-1 ring-amber-200">
+      <span className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-white px-3 py-1.5 text-sm font-extrabold text-amber-700 shadow-sm ring-1 ring-amber-200">
         {reward.value}
       </span>
     );
@@ -91,7 +91,7 @@ function ShopCard({ reward, user, trying, onTry, onRedeem, onEquip, busy }) {
       onClick={() => onTry(reward)}
       onKeyDown={(e) => e.key === "Enter" && onTry(reward)}
       className={cn(
-        "group relative flex cursor-pointer flex-col overflow-clip rounded-3xl bg-white ring-1 transition duration-200 hover:-translate-y-1 active:scale-[0.98]",
+        "group relative flex cursor-pointer flex-col overflow-clip rounded-3xl bg-white ring-1 transition duration-200 hover:-translate-y-1 active:scale-[0.96]",
         rar.ring,
         rar.glow || "shadow-elevation-1",
         trying && "ring-[3px] ring-primary",
@@ -100,16 +100,16 @@ function ShopCard({ reward, user, trying, onTry, onRedeem, onEquip, busy }) {
     >
       <div className={cn("relative flex h-36 items-center justify-center bg-gradient-to-br px-3", rar.stage)}>
         {legendary && <span aria-hidden className="reward-shine absolute inset-0" />}
-        <span className={cn("absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-xs font-black uppercase tracking-wide", rar.badge)}>{rar.label}</span>
+        <span className={cn("absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider", rar.badge)}>{rar.label}</span>
         {reward.owned && (
-          <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-xs font-black text-primary shadow-sm">
+          <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-xs font-extrabold text-primary shadow-sm">
             <Check className="h-3 w-3" strokeWidth={3.5} /> {equipped ? "Đang dùng" : "Đã có"}
           </span>
         )}
         <div className="relative transition duration-300 group-hover:scale-110">
           <RewardPreview reward={reward} user={user} />
         </div>
-        {trying && <span className="absolute bottom-2 rounded-full bg-primary px-2.5 py-0.5 text-xs font-black text-white">Đang thử</span>}
+        {trying && <span className="absolute bottom-2 rounded-full bg-primary px-2.5 py-0.5 text-xs font-extrabold text-white">Đang thử</span>}
       </div>
 
       <div className="flex flex-1 flex-col p-4">
@@ -125,7 +125,7 @@ function ShopCard({ reward, user, trying, onTry, onRedeem, onEquip, busy }) {
           )}
           {reward.owned ? (
             equipped ? (
-              <span className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-black text-primary"> Đang dùng</span>
+              <span className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-extrabold text-primary"> Đang dùng</span>
             ) : (
               <button
                 type="button"
@@ -134,15 +134,15 @@ function ShopCard({ reward, user, trying, onTry, onRedeem, onEquip, busy }) {
                   e.stopPropagation();
                   onEquip(reward);
                 }}
-                className="rounded-full bg-secondary px-3.5 py-1.5 text-sm font-black text-white transition hover:brightness-110 active:scale-95 disabled:opacity-60"
+                className="min-h-[2.75rem] rounded-full bg-secondary px-6 py-2 text-base font-black text-white transition hover:brightness-110 active:scale-[0.96] disabled:opacity-60"
               >
                 Dùng
               </button>
             )
           ) : outOfStock ? (
-            <span className="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-black text-slate-400">Đã hết</span>
+            <span className="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-extrabold text-slate-400">Đã hết</span>
           ) : missing > 0 ? (
-            <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1.5 text-xs font-black text-slate-400">
+            <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1.5 text-xs font-extrabold text-slate-400">
               <Lock className="h-3.5 w-3.5" /> Thiếu {missing}
             </span>
           ) : (
@@ -153,7 +153,7 @@ function ShopCard({ reward, user, trying, onTry, onRedeem, onEquip, busy }) {
                 e.stopPropagation();
                 onRedeem(reward);
               }}
-              className="rounded-full bg-gradient-to-r from-primary to-emerald-500 px-4 py-1.5 text-sm font-black text-white shadow-[0_4px_0_0_#049245] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-60"
+              className="min-h-[2.75rem] rounded-full bg-gradient-to-r from-primary to-sky-500 px-7 py-2 text-base font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-60"
             >
               {busy ? "..." : "Đổi"}
             </button>
@@ -169,7 +169,7 @@ function FittingRoom({ user, trying, onClear, onRedeem, onEquip, busy }) {
   const look = tryOn(user, trying);
   const first = look?.fullName?.split(" ").pop() || look?.username;
   return (
-    <aside className="rounded-[1.75rem] bg-white p-5 shadow-elevation-2 lg:self-start">
+    <aside className="rounded-[1.25rem] bg-white p-5 shadow-elevation-2 lg:self-start">
       <div className="flex items-center justify-between">
         <h2 className="font-display text-lg font-black text-[#0b2340]">Phòng thử đồ</h2>
         {trying && (
@@ -203,7 +203,7 @@ function FittingRoom({ user, trying, onClear, onRedeem, onEquip, busy }) {
               isEquipped(trying, user) ? (
                 <span className="flex w-full items-center justify-center gap-1.5 rounded-full bg-primary/10 py-2.5 font-black text-primary"> Em đang dùng món này</span>
               ) : (
-                <button type="button" disabled={busy} onClick={() => onEquip(trying)} className="w-full rounded-full bg-secondary py-2.5 font-display font-black text-white transition hover:brightness-110 active:scale-[0.98]">
+                <button type="button" disabled={busy} onClick={() => onEquip(trying)} className="w-full rounded-full bg-secondary py-2.5 font-display font-black text-white transition hover:brightness-110 active:scale-[0.96]">
                   Dùng ngay
                 </button>
               )
@@ -212,14 +212,14 @@ function FittingRoom({ user, trying, onClear, onRedeem, onEquip, busy }) {
                 type="button"
                 disabled={busy}
                 onClick={() => onRedeem(trying)}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-emerald-500 py-2.5 font-display text-lg font-black text-white shadow-[0_4px_0_0_#049245] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-sky-500 py-2.5 font-display text-lg font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none"
               >
                 Đổi với <Gem className="h-5 w-5" /> {trying.costPoints}
               </button>
             ) : (
               <div className="rounded-2xl bg-amber-50 p-3 text-center">
                 <p className="font-bold text-amber-700">Em còn thiếu {trying.costPoints - (user?.points ?? 0)} điểm</p>
-                <Link to="/nhiem-vu" className="mt-1 inline-block text-sm font-black text-primary hover:underline">
+                <Link to="/nhiem-vu" className="mt-1 inline-block text-sm font-extrabold text-primary hover:underline">
                   Làm nhiệm vụ, điểm danh để kiếm thêm →
                 </Link>
               </div>
@@ -228,28 +228,28 @@ function FittingRoom({ user, trying, onClear, onRedeem, onEquip, busy }) {
         </div>
       )}
 
-      <p className="mt-5 text-xs font-black uppercase tracking-wider text-slate-400">Xem trước</p>
+      <p className="mt-5 text-xs font-extrabold uppercase tracking-wider text-slate-400">Xem trước</p>
       <div className="mt-2 space-y-2.5">
         <div className="rounded-2xl bg-slate-50 p-3">
-          <p className="text-xs font-black uppercase tracking-wide text-slate-400">Thanh menu</p>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Thanh menu</p>
           <div className="mt-1.5 flex items-center gap-2">
             <UserAvatar user={look} size="h-9 w-9" decoSize="text-xs" />
             <span className="truncate font-display font-black text-[#0b2340]">{first}</span>
           </div>
         </div>
         <div className="rounded-2xl bg-slate-50 p-3">
-          <p className="text-xs font-black uppercase tracking-wide text-slate-400">Bảng xếp hạng</p>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Bảng xếp hạng</p>
           <div className="mt-1.5 flex items-center gap-2.5 rounded-xl bg-white px-2.5 py-2 shadow-sm">
             <span className="font-display font-black text-amber-500">#3</span>
             <UserAvatar user={look} size="h-9 w-9" decoSize="text-xs" />
             <div className="min-w-0 flex-1">
               <UserName user={look} className="text-sm" />
             </div>
-            <span className="shrink-0 text-sm font-black text-primary">128</span>
+            <span className="shrink-0 text-sm font-extrabold text-primary">128</span>
           </div>
         </div>
         <div className="rounded-2xl bg-slate-50 p-3">
-          <p className="text-xs font-black uppercase tracking-wide text-slate-400">Bình luận bài học</p>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Bình luận bài học</p>
           <div className="mt-1.5 flex gap-2.5">
             <UserAvatar user={look} size="h-9 w-9" decoSize="text-xs" />
             <div className="min-w-0 flex-1">
@@ -362,17 +362,17 @@ export default function RewardsPage() {
               { key: "wardrobe", label: `Tủ đồ (${owned.length})`, Icon: Shirt },
               { key: "history", label: "Lịch sử", Icon: History },
             ].map((t) => (
-              <button key={t.key} type="button" onClick={() => setTab(t.key)} className={cn("pill active:scale-95", tab === t.key && "pill-active")}>
+              <button key={t.key} type="button" onClick={() => setTab(t.key)} className={cn("pill active:scale-[0.96]", tab === t.key && "pill-active")}>
                 <t.Icon className="h-5 w-5" /> {t.label}
               </button>
             ))}
           </div>
           <div className="flex items-center gap-3 rounded-full bg-white px-4 py-2 shadow-sm">
-            <span className="text-sm font-black text-slate-500">Bộ sưu tập</span>
+            <span className="text-sm font-extrabold text-slate-500">Bộ sưu tập</span>
             <div className="h-2 w-28 overflow-hidden rounded-full bg-slate-100">
               <div className="h-full rounded-full bg-gradient-to-r from-fuchsia-400 to-violet-500" style={{ width: `${cosmetics.length ? (owned.filter((r) => r.type !== "vip").length / cosmetics.length) * 100 : 0}%` }} />
             </div>
-            <span className="text-sm font-black text-violet-600">
+            <span className="text-sm font-extrabold text-violet-600">
               {owned.filter((r) => r.type !== "vip").length}/{cosmetics.length}
             </span>
           </div>
@@ -394,7 +394,7 @@ export default function RewardsPage() {
                           type="button"
                           onClick={() => setCategory(c.type)}
                           className={cn(
-                            "flex items-center gap-2 rounded-2xl px-3.5 py-2 font-black transition active:scale-95",
+                            "flex items-center gap-2 rounded-2xl px-3.5 py-2 font-black transition active:scale-[0.96]",
                             category === c.type ? "bg-[#0b2340] text-white shadow-lg" : "bg-white text-slate-600 shadow-sm ring-1 ring-slate-200 hover:ring-slate-300"
                           )}
                         >
@@ -478,7 +478,7 @@ export default function RewardsPage() {
                               onClick={() => handleEquip(r)}
                               onMouseEnter={() => setTrying(r)}
                               className={cn(
-                                "flex flex-col items-center gap-2 rounded-2xl p-3 text-center transition active:scale-95",
+                                "flex flex-col items-center gap-2 rounded-2xl p-3 text-center transition active:scale-[0.96]",
                                 active ? "bg-primary/10 ring-2 ring-primary" : "bg-slate-50 ring-1 ring-slate-100 hover:bg-slate-100"
                               )}
                             >
@@ -486,7 +486,7 @@ export default function RewardsPage() {
                                 <RewardPreview reward={r} user={user} />
                               </div>
                               <span className="text-sm font-bold text-slate-700">{r.name}</span>
-                              <span className={cn("text-sm font-black", active ? "text-primary" : "text-secondary")}>{active ? " Đang dùng" : "Bấm để dùng"}</span>
+                              <span className={cn("text-sm font-extrabold", active ? "text-primary" : "text-secondary")}>{active ? " Đang dùng" : "Bấm để dùng"}</span>
                             </button>
                           );
                         })}

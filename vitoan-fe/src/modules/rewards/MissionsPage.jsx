@@ -27,7 +27,7 @@ function MissionCard({ mission, onClaim, claiming, learnTo }) {
   return (
     <div
       className={cn(
-        "relative flex h-full flex-col gap-4 overflow-clip rounded-[1.75rem] p-5 shadow-elevation-1 transition hover:-translate-y-0.5",
+        "relative flex h-full flex-col gap-4 overflow-clip rounded-[1.25rem] p-5 shadow-elevation-1 transition hover:-translate-y-0.5",
         mission.claimed ? "bg-slate-50" : done ? "bg-gradient-to-br from-amber-50 to-yellow-100 ring-2 ring-amber-300" : "bg-white"
       )}
     >
@@ -40,7 +40,7 @@ function MissionCard({ mission, onClaim, claiming, learnTo }) {
           <p className="font-display text-lg font-black text-[#0b2340]">{mission.title}</p>
           <p className="mt-0.5 line-clamp-2 min-h-[2.5rem] text-sm font-semibold text-slate-500">{mission.description}</p>
         </div>
-        <span className="flex w-[4.5rem] shrink-0 items-center justify-center gap-1 rounded-full bg-white py-1 text-sm font-black text-sky-600 shadow-sm">
+        <span className="flex w-[4.5rem] shrink-0 items-center justify-center gap-1 rounded-full bg-white py-1 text-sm font-extrabold text-sky-600 shadow-sm">
           <Img3D name="gem" className="h-5 w-5" /> +{mission.rewardPoints}
         </span>
       </div>
@@ -48,17 +48,17 @@ function MissionCard({ mission, onClaim, claiming, learnTo }) {
       <div className="relative mt-auto flex items-center gap-3">
         <div className="h-3 flex-1 overflow-clip rounded-full bg-slate-100">
           <div
-            className={cn("h-full rounded-full transition-all duration-700", done ? "bg-gradient-to-r from-amber-400 to-orange-400" : "bg-gradient-to-r from-primary to-lime-400")}
+            className={cn("h-full rounded-full transition duration-700", done ? "bg-gradient-to-r from-amber-400 to-orange-400" : "bg-gradient-to-r from-primary to-sky-400")}
             style={{ width: `${percent}%` }}
           />
         </div>
-        <span className="text-sm font-black text-slate-500">
+        <span className="text-sm font-extrabold text-slate-500">
           {Math.min(mission.progress, mission.goalValue)}/{mission.goalValue}
         </span>
       </div>
 
       {mission.claimed ? (
-        <span className="relative flex items-center justify-center gap-2 rounded-full bg-green-100 py-2.5 text-sm font-black text-green-700">
+        <span className="relative flex items-center justify-center gap-2 rounded-full bg-green-100 py-2.5 text-sm font-extrabold text-green-700">
           <Img3D name="check" className="h-5 w-5" /> Đã nhận thưởng
         </span>
       ) : done ? (
@@ -72,7 +72,7 @@ function MissionCard({ mission, onClaim, claiming, learnTo }) {
         </button>
       ) : (
         <Button to={learnTo} variant="outline" className="relative justify-center rounded-full py-2.5">
-          Còn {mission.goalValue - mission.progress} nữa — đi làm ngay <ArrowRight className="h-4 w-4" />
+          Còn thiếu {mission.goalValue - mission.progress} — làm ngay <ArrowRight className="h-4 w-4" />
         </Button>
       )}
     </div>
