@@ -19,6 +19,7 @@ const arenaChallengeSchema = new mongoose.Schema(
     acceptedAt: { type: Date },
     respondedAt: { type: Date }, // lúc từ chối / huỷ / hết hạn
     live: { type: Boolean, default: false },
+    realtime: { type: Boolean, default: false }, // đấu trực tuyến thời gian thực: cùng một câu, ai nhanh thì được điểm
     expiresAt: { type: Date, required: true },
   },
   { timestamps: true }

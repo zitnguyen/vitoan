@@ -23,7 +23,9 @@ async function resolveLive(ch, run, mine) {
   if (!other || other.status !== "done") {
     return { bonus: 0, duel: { role, live: true, challengeId: ch._id, status: "waiting-for-opponent" } };
   }
-  const outcome = compareDuel(mine, { score: other.score, seconds: other.durationSeconds });
+  // Trận realtime: bằng điểm là hoà (không xét tổng thời gian vì hai bên cùng chơi một câu một lúc).
+  const theirSeconds = ch.realtime ? mine.seconds : other.durationSeconds;
+  const outcome = compareDuel(mine, { score: other.score, seconds: theirSeconds });
   return {
     bonus: duelReward(outcome.result),
     duel: { role, live: true, challengeId: ch._id, result: outcome.result, theirScore: other.score, theirSeconds: other.durationSeconds },

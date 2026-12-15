@@ -1,14 +1,8 @@
-// ============================================================================
-// HẰNG SỐ ĐẤU TRƯỜNG – mọi con số cố định đều khai báo ở đây.
-// (Các số admin chỉnh được trên trang quản trị nằm ở arenaConfig.js → DEFAULTS.)
-// ============================================================================
-
-// ----- Đề thi -----
 const ARENA_SIZE = 10; // [ĐT] mỗi lượt 10 câu
 const QUESTION_SECONDS = 30; // [ĐT] 30 giây mỗi câu
 const ANSWER_GRACE_SECONDS = 3; // cho trễ thêm 3 giây vì mạng chậm khi nhận thời gian trả lời
 const CHOICE_TYPES = ["multiple_choice", "true_false", "listen_choice"]; // loại câu được dùng (câu nghe chỉ khi admin bật)
-const DIFFICULTY_RANK = { easy: 0, medium: 1, hard: 2 }; // thứ tự xếp đề: dễ → vừa → khó
+const DIFFICULTY_RANK = { easy: 0, medium: 1, hard: 2 }; // thứ tự xếp đề
 
 // ----- Điểm xếp hạng (rating) của một lượt -----
 const POINTS_PER_CORRECT = 10; // mỗi câu đúng 10 điểm
@@ -28,8 +22,12 @@ const LIVE_WAIT_SECONDS = 120; // [ĐT] phòng chờ đối thủ tối đa 2 ph
 const LIVE_PLAY_MINUTES = 30; // đã ghép được thì có 30 phút để đấu
 const LIVE_IDLE_FORFEIT_MS = 2 * 60 * 1000; // đối thủ không hoạt động quá 2 phút → xử thua
 const LIVE_STALE_GRACE_MS = 10 * 60 * 1000; // phòng chờ hết hạn quá 10 phút thì xoá
+const LIVE_QUESTION_SECONDS = 20; // trận realtime: mỗi câu 20 giây, cả hai cùng thấy một câu
+const LIVE_START_DELAY_MS = 3000; // đủ hai bạn trong phòng thì đợi 3 giây rồi ra câu 1
+const LIVE_REVEAL_MS = 2200; // hiện đáp án đúng 2,2 giây rồi sang câu kế
+const LIVE_RECONNECT_MS = 20000; // mất kết nối quá 20 giây → xử thua
 
-// ----- Bậc hạng (theo tổng điểm xếp hạng, các mốc phải tăng dần) -----
+// ----- Bậc hạng  -----
 const TIERS = [
   { key: "dong", name: "Đồng", min: 0, emoji: "🥉" },
   { key: "bac", name: "Bạc", min: 150, emoji: "🥈" },
@@ -41,13 +39,22 @@ const TIERS = [
 // ----- Tác vụ định kỳ & giới hạn danh sách -----
 const JOB_EVERY_MS = 5 * 60 * 1000; // 5 phút dọn thách đấu quá hạn một lần
 const SWEEP_MIN_GAP_MS = 30 * 1000; // không dọn lại nếu vừa dọn trong 30 giây
-const CLASSMATES_LIMIT = 60; // số bạn cùng lớp tối đa hiện khi chọn bạn thách đấu
+const CLASSMATES_LIMIT = 60; // số bạn
 const INCOMING_LIMIT = 10; // số lời thách đang chờ hiện ở sảnh
-const MY_CHALLENGES_LIMIT = 8; // số trận thách đấu gần đây của em
-const ARENA_NOTES_LIMIT = 12; // số thông báo đấu trường hiện ở sảnh
-const ARENA_NOTE_TYPES = ["challenge", "challenge-result", "challenge-closed", "arena-live"];
+const MY_CHALLENGES_LIMIT = 8; //
+const ARENA_NOTES_LIMIT = 12; //
+const ARENA_NOTE_TYPES = [
+  "challenge",
+  "challenge-result",
+  "challenge-closed",
+  "arena-live",
+];
 
 module.exports = {
+  LIVE_QUESTION_SECONDS,
+  LIVE_START_DELAY_MS,
+  LIVE_REVEAL_MS,
+  LIVE_RECONNECT_MS,
   ARENA_SIZE,
   QUESTION_SECONDS,
   ANSWER_GRACE_SECONDS,

@@ -53,6 +53,7 @@ async function joinLive(user, subject) {
     grade,
     subject,
     live: true,
+    realtime: true,
     status: "waiting",
     questions: questionIds,
     expiresAt: new Date(Date.now() + LIVE_WAIT_SECONDS * 1000), // [ĐT] phòng chờ 2 phút

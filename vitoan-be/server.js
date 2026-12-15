@@ -11,9 +11,11 @@ async function start() {
   await seedAdmin();
   // Tác vụ định kỳ của Đấu trường: dọn thách đấu quá hạn.
   require("./services/arena/arenaJobs").startArenaJobs();
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`[vitoan-be] Server đang chạy tại port ${PORT}`);
   });
+  // Đấu trực tuyến thời gian thực (WebSocket) dùng chung cổng với API.
+  require("./services/arena/liveRealtime").attach(server);
   require("./utils/migrations")
     .runMigrations()
     .catch((err) => console.error("[migration] lỗi:", err));
