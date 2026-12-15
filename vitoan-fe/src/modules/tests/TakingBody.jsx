@@ -39,13 +39,13 @@ export default function TakingBody({ choiceImgs, current, elapsed, flaggedIdx, f
                 aria-pressed={!!flags[question._id]}
                 title="Gắn cờ câu phân vân để xem lại (phím F)"
                 className={cn(
-                  "flex items-center gap-2 rounded-full px-4 py-2 text-[15px] font-bold ring-2 transition active:scale-95",
+                  "flex items-center gap-2 rounded-full px-4 py-2 text-[15px] font-bold ring-2 transition active:scale-[0.96]",
                   flags[question._id] ? "bg-amber-400 text-white ring-amber-400 shadow-[0_4px_0_0_#d97706]" : "bg-white text-amber-700 ring-amber-300 hover:bg-amber-50"
                 )}
               >
                 <Flag className={cn("h-5 w-5", flags[question._id] && "fill-white")} />
                 {flags[question._id] ? "Đã gắn cờ — bấm để bỏ" : "Phân vân? Gắn cờ"}
-                <kbd className={cn("hidden rounded px-1.5 text-xs font-black sm:inline", flags[question._id] ? "bg-white/25" : "bg-amber-100")}>F</kbd>
+                <kbd className={cn("hidden rounded px-1.5 text-xs font-extrabold sm:inline", flags[question._id] ? "bg-white/25" : "bg-amber-100")}>F</kbd>
               </button>
             </div>
             <QuestionStage
@@ -207,13 +207,13 @@ export default function TakingBody({ choiceImgs, current, elapsed, flaggedIdx, f
                     key={i}
                     type="button"
                     onClick={() => setCurrent(i)}
-                    className={cn("flex h-9 min-w-[2.25rem] items-center justify-center rounded-lg bg-white px-2 text-sm font-black text-amber-700 ring-1 ring-amber-300 hover:bg-amber-100", i === current && "ring-2 ring-amber-500")}
+                    className={cn("flex h-9 min-w-[2.25rem] items-center justify-center rounded-lg bg-white px-2 text-sm font-extrabold text-amber-700 ring-1 ring-amber-300 hover:bg-amber-100", i === current && "ring-2 ring-amber-500")}
                   >
                     {i + 1}
                   </button>
                 ))}
               </div>
-              <button type="button" onClick={goNextFlag} className="mt-3 w-full rounded-xl bg-amber-400 py-2 text-sm font-black text-white shadow-[0_3px_0_0_#d97706] transition hover:brightness-105 active:translate-y-0.5">
+              <button type="button" onClick={goNextFlag} className="mt-3 w-full rounded-xl bg-amber-400 py-2 text-sm font-extrabold text-white shadow-[0_3px_0_0_#d97706] transition hover:brightness-105 active:translate-y-0.5">
                 Đến câu gắn cờ kế tiếp
               </button>
             </>

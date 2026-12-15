@@ -195,7 +195,7 @@ export default function TestTakingPage() {
         <div className="mt-3 overflow-clip rounded-3xl bg-white shadow-elevation-2">
           <div className="relative overflow-clip p-6 sm:p-8" style={{ background: "linear-gradient(120deg,#fff0bf 0%,#ffe3c4 55%,#ffe0e0 100%)" }}>
             <div aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/50 blur-2xl" />
-            <p className="relative flex w-fit items-center gap-2 rounded-full bg-white/85 px-3 py-1 text-sm font-black uppercase tracking-wide text-amber-700">
+            <p className="relative flex w-fit items-center gap-2 rounded-full bg-white/85 px-3 py-1 text-sm font-extrabold uppercase tracking-wider text-amber-700">
               <ClipboardCheck className="h-4 w-4" /> {TEST_TYPE_LABEL[test.testType] || "Kiểm tra"}
             </p>
             <h1 className="relative mt-3 max-w-2xl font-display text-3xl font-black text-[#0b2340] sm:text-4xl">{test.title}</h1>
@@ -253,7 +253,7 @@ export default function TestTakingPage() {
                 to={`/kiem-tra/ket-qua/${history[0]._id}`}
                 className="mb-4 flex items-center justify-center gap-2 rounded-2xl border-2 border-secondary/40 bg-secondary/5 px-4 py-3 font-display font-bold text-secondary transition hover:bg-secondary/10"
               >
-                <History className="h-5 w-5" /> Quay lại bản lưu bài kiểm tra mới nhất ({history[0].score}/{history[0].totalQuestions} ·{" "}
+                <History className="h-5 w-5" /> Xem lại lần làm gần nhất ({history[0].score}/{history[0].totalQuestions} ·{" "}
                 {new Date(history[0].createdAt).toLocaleString("vi-VN")})
               </Link>
             )}
@@ -337,7 +337,7 @@ export default function TestTakingPage() {
         </div>
         <div className="mx-auto flex max-w-[92rem] lg:px-8 items-center gap-3 px-4 pb-2.5">
           <div className="h-2.5 flex-1 overflow-clip rounded-full bg-slate-100">
-            <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(answeredCount / total) * 100}%` }} />
+            <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${(answeredCount / total) * 100}%` }} />
           </div>
           <span className="shrink-0 text-sm font-bold text-slate-500">
             Đã làm {answeredCount}/{total} câu

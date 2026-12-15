@@ -33,20 +33,20 @@ function TestCard({ test }) {
       onClick={(e) => locked && e.preventDefault()}
       aria-disabled={locked}
       className={cn(
-        "group flex items-center gap-4 rounded-2xl bg-white p-5 shadow-elevation-1 transition hover:-translate-y-0.5 hover:shadow-elevation-2 hover:ring-primary/30",
+        "group flex items-center gap-4 rounded-2xl bg-white px-4 py-3 shadow-elevation-1 ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-elevation-2 hover:ring-primary/30",
         locked && "cursor-not-allowed opacity-70 hover:translate-y-0"
       )}
     >
       <span
         className={cn(
-          "flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl",
+          "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl",
           completed ? "bg-gradient-to-br from-green-50 to-lime-100" : "bg-gradient-to-br from-violet-50 to-sky-100"
         )}
       >
-        {completed ? <CheckCircle2 className="h-10 w-10" /> : <ClipboardCheck className="h-10 w-10" />}
+        {completed ? <CheckCircle2 className="h-8 w-8" /> : <ClipboardCheck className="h-8 w-8" />}
       </span>
       <div className="flex-1">
-        <p className="font-display text-lg font-bold leading-snug text-slate-800">
+        <p className="font-display text-base font-bold leading-snug text-slate-800 sm:text-lg">
           {test.title}
           {test.testType !== "topic" && (
             <span className="ml-2 rounded-full bg-vietnamese/10 px-2 py-0.5 text-caption font-semibold text-vietnamese">
@@ -91,12 +91,12 @@ function TestCard({ test }) {
       </div>
       <span
         className={cn(
-          "shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition",
+          "shrink-0 whitespace-nowrap rounded-full px-6 py-3 text-base font-black transition min-h-[2.75rem]",
           locked
             ? "bg-slate-100 text-slate-400"
             : completed
-            ? "border border-slate-200 text-slate-600 group-hover:border-primary/40 group-hover:text-primary"
-            : "bg-primary text-white group-hover:bg-primary-dark"
+            ? "border-2 border-slate-200 text-slate-700 group-hover:border-primary/50 group-hover:text-primary"
+            : "bg-primary text-white shadow-[0_4px_0_0_#1d4ed8] group-hover:bg-primary-dark"
         )}
       >
         {locked ? (
@@ -105,11 +105,11 @@ function TestCard({ test }) {
           </span>
         ) : completed ? (
           <span className="flex items-center gap-1">
-            <RotateCcw className="h-3.5 w-3.5" /> Làm lại
+            <RotateCcw className="h-5 w-5" /> Làm lại
           </span>
         ) : (
           <span className="flex items-center gap-1">
-            <PlayCircle className="h-3.5 w-3.5" /> Bắt đầu
+            <PlayCircle className="h-5 w-5" /> Bắt đầu
           </span>
         )}
       </span>
@@ -173,7 +173,7 @@ export default function TestListPage() {
         icon={ClipboardCheck}
         tone="orange"
         title={`Kiểm tra — ${user.grade.name}`}
-        subtitle="Làm bài kiểm tra để biết mức độ nắm kiến thức sau khi ôn tập và luyện tập"
+        subtitle="Làm bài kiểm tra để xem em nhớ bài đến đâu"
       />
 
       <div className="mt-5 flex gap-2">
@@ -210,7 +210,7 @@ export default function TestListPage() {
                 <p className="mt-2 text-caption text-slate-500">Chưa có bài kiểm tra chủ đề nào.</p>
               </div>
             ) : (
-              <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+              <div className="mt-3 grid grid-cols-1 gap-2">
                 {topicTests.map((test) => (
                   <TestCard key={test._id} test={test} />
                 ))}
@@ -226,7 +226,7 @@ export default function TestListPage() {
                 <p className="mt-2 text-caption text-slate-500">Chưa có bài kiểm tra giữa kỳ/cuối kỳ nào.</p>
               </div>
             ) : (
-              <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+              <div className="mt-3 grid grid-cols-1 gap-2">
                 {termTests.map((test) => (
                   <TestCard key={test._id} test={test} />
                 ))}
