@@ -18,7 +18,7 @@ export default function QuizStage({ answeredCount, choiceImgs, current, currentR
         className="absolute -right-3 -top-5 flex h-14 w-14 items-center justify-center rounded-full bg-violet-100 shadow-elevation-2 ring-4 ring-white transition hover:bg-violet-200 disabled:opacity-70 sm:-right-5"
       >
         <OwlMascot className="h-12 w-12" animated shake={hintLoading} />
-        <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-violet-500 px-2 py-0.5 text-[11px] font-black leading-none text-white shadow">
+        <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-violet-500 px-2 py-0.5 text-xs font-black leading-none text-white shadow">
           Gợi ý
         </span>
       </button>
@@ -111,7 +111,7 @@ export default function QuizStage({ answeredCount, choiceImgs, current, currentR
                   disabled={isLocked}
                   onClick={() => selectChoice(idx)}
                   className={cn(
-                    "flex min-h-[3.5rem] w-full flex-col items-center justify-center gap-1 rounded-2xl px-12 py-2 text-center text-xl font-bold ring-2 transition",
+                    "flex min-h-[5rem] w-full flex-col items-center justify-center gap-1 rounded-2xl px-14 py-3 text-center font-display text-2xl font-extrabold ring-2 transition sm:min-h-[5.5rem] sm:text-3xl",
                     choiceImgs && "h-full px-3 pb-2 pt-11",
                     isCorrectChoice && "border-primary bg-primary/10 text-primary",
                     isWrongPick && "border-red-400 bg-red-50 text-red-600",
@@ -123,7 +123,7 @@ export default function QuizStage({ answeredCount, choiceImgs, current, currentR
                 >
                   <span
                     className={cn(
-                      "absolute left-2.5 top-2.5 flex h-8 w-8 items-center justify-center text-base font-black",
+                      "absolute left-3 top-3 flex h-10 w-10 items-center justify-center text-lg font-black",
                       isMulti ? "rounded-lg" : "rounded-full",
                       isPicked(idx) ? "bg-sky-500 text-white" : "bg-slate-100 text-slate-500"
                     )}

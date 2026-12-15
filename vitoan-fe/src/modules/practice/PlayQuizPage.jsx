@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Send, Lock, Clock, Star, Lightbulb, Check, X, Gem, RotateCcw } from "../../components/ui/icons.jsx";
+import { ChevronLeft, ChevronRight, Send, Lock, Clock, Star, Lightbulb, Check, X, Gem, RotateCcw, Trophy } from "../../components/ui/icons.jsx";
 import { lessonService, questionService, attemptService, practiceSetService } from "../../api/services";
 import { useAuth } from "../../context/AuthContext.jsx";
 import FocusShell from "../../components/layout/FocusShell.jsx";
@@ -16,6 +16,8 @@ import { cn, shuffleArray } from "../../lib/utils";
 import { useDialog } from "../../context/DialogContext.jsx";
 import { POINTS_PER_CORRECT, PERFECT_BONUS, toPayloadAnswer, formatDuration } from "./quizShared.js";
 import QuizStage from "./QuizStage.jsx";
+
+const PILL = "flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 font-bold text-slate-600 shadow-elevation-1";
 
 export default function PlayQuizPage() {
   const dialog = useDialog();
@@ -357,30 +359,33 @@ export default function PlayQuizPage() {
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <div className="relative z-30 shrink-0 bg-gradient-to-r from-sky-400 via-blue-500 to-violet-500 px-4 py-2.5 shadow-[0_8px_24px_-12px_rgba(59,130,246,0.7)]">
-        <div className="mx-auto flex max-w-[92rem] lg:px-8 items-center gap-3 sm:px-2">
+        {/* Ba cột: nút về bên trái, tên bài ở giữa, điểm và đồng hồ bên phải */}
+        <div className="mx-auto grid max-w-[92rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] lg:px-8">
           <Link
             to={meta?.lessonId ? `/bai/${meta.lessonId}` : "/"}
             title="Quay lại bài học"
             aria-label="Quay lại bài học"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+            className="flex h-10 w-fit items-center gap-1 justify-self-start rounded-full bg-white/15 px-2.5 font-bold text-white hover:bg-white/25 sm:pr-4"
           >
             <ChevronLeft className="h-5 w-5" />
+            <span className="hidden text-sm sm:inline">Bài học</span>
           </Link>
-          <div className="min-w-0 flex-1 text-white">
-            <p className="truncate text-xs font-bold uppercase tracking-wide text-white/80">
+          <div className="min-w-0 text-white sm:text-center">
+            <p className="truncate text-xs font-bold uppercase tracking-wider text-white/80">
               {[meta?.subject?.name, meta?.grade?.name].filter(Boolean).join(" · ") || "Luyện tập"}
             </p>
-            <h1 className="truncate font-display text-base font-bold">{meta?.title}</h1>
+            <h1 className="truncate font-display text-lg font-black">{meta?.title}</h1>
           </div>
-          <span
-            title="Điểm tích luỹ lượt này"
-            className="flex shrink-0 items-center gap-1 rounded-full bg-amber-400/90 px-2.5 py-1 text-sm font-extrabold text-white"
-          >
-            <Gem className="h-4 w-4" /> {runningPoints}
-          </span>
-          <span className="hidden shrink-0 items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold text-white sm:flex">
-            <Clock className="h-3.5 w-3.5" /> {formatDuration(elapsed)}
-          </span>
+          <div className="flex items-center gap-2 justify-self-end">
+            {runningPoints > 0 && (
+              <span title="Điểm tích luỹ lượt này" className="flex h-10 items-center gap-1 rounded-full bg-amber-400 px-3.5 font-black text-white">
+                <Gem className="h-4 w-4" /> +{runningPoints}
+              </span>
+            )}
+            <span title="Thời gian làm bài" className="hidden h-10 items-center gap-1.5 rounded-full bg-white px-4 font-black tabular-nums text-blue-600 sm:flex">
+              <Clock className="h-4 w-4" /> {formatDuration(elapsed)}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -421,25 +426,31 @@ export default function PlayQuizPage() {
         </div>
 
         {((isStudent && record) || resumed) && (
-          <div className="mb-2 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-amber-50 px-3 py-1.5 text-sm text-amber-900 ring-1 ring-amber-200">
+          <div className="mb-2 flex shrink-0 flex-wrap items-center justify-center gap-2 text-sm">
             {isStudent && record && (
-              <span className="flex min-w-0 items-center gap-1.5">
-                <Gem className="h-4 w-4 shrink-0 text-amber-500" />
-                {record.attempts > 0 ? (
-                  <span>
-                    Kỷ lục <b>{record.best} câu</b> · vượt kỷ lục +{POINTS_PER_CORRECT}/câu{!record.hadPerfect && <> · đúng hết +{PERFECT_BONUS}</>}
-                  </span>
-                ) : (
-                  <span>
-                    Mỗi câu đúng +{POINTS_PER_CORRECT} điểm · đúng hết +{PERFECT_BONUS}
+              <>
+                {record.attempts > 0 && (
+                  <span className={PILL}>
+                    <Trophy className="h-5 w-5" /> Kỷ lục <b className="text-ink">{Math.min(record.best, questions.length)} câu</b>
                   </span>
                 )}
-              </span>
+                <span className={PILL}>
+                  <Gem className="h-5 w-5 text-sky-500" />
+                  <b className="font-display text-base text-emerald-600">+{POINTS_PER_CORRECT}</b>
+                  {record.attempts > 0 ? "mỗi câu vượt kỷ lục" : "mỗi câu đúng"}
+                </span>
+                {!record.hadPerfect && (
+                  <span className={PILL}>
+                    <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
+                    <b className="font-display text-base text-amber-600">+{PERFECT_BONUS}</b> đúng hết
+                  </span>
+                )}
+              </>
             )}
             {resumed && (
-              <span className="flex items-center gap-2 sm:ml-auto">
+              <span className={cn(PILL, "sm:ml-auto")}>
                 Đang làm dở {checkedCount}/{questions.length} câu
-                <button type="button" onClick={restart} className="flex items-center gap-1 font-bold hover:underline">
+                <button type="button" onClick={restart} className="flex items-center gap-1 font-black text-secondary hover:underline">
                   <RotateCcw className="h-4 w-4" /> Làm lại từ đầu
                 </button>
               </span>

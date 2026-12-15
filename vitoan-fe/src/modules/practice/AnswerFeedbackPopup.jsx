@@ -31,7 +31,7 @@ export default function AnswerFeedbackPopup({ result, correctAnswer, primaryLabe
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
-        className="feedback-pop w-full max-w-lg overflow-clip rounded-[2rem] bg-white shadow-[0_30px_70px_-20px_rgba(11,35,64,0.55)]"
+        className="feedback-pop w-full max-w-lg overflow-clip rounded-[1.5rem] bg-white shadow-[0_30px_70px_-20px_rgba(11,35,64,0.55)]"
       >
         {/* Đầu popup: màu theo đúng / sai */}
         <div className={cn("relative flex items-center gap-4 px-6 pb-5 pt-6", correct ? "bg-gradient-to-br from-emerald-400 to-primary" : "bg-gradient-to-br from-rose-400 to-red-500")}>
@@ -59,7 +59,7 @@ export default function AnswerFeedbackPopup({ result, correctAnswer, primaryLabe
             </div>
             {result.explanation && (
               <div className="rounded-2xl bg-amber-50 px-4 py-3 ring-1 ring-amber-100">
-                <p className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-amber-700">
+                <p className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-amber-700">
                   <Lightbulb className="h-4 w-4 fill-amber-300 text-amber-500" /> Giải thích
                 </p>
                 <p className="mt-1 text-body leading-relaxed text-slate-700">{result.explanation}</p>

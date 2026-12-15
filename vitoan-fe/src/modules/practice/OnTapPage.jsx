@@ -51,12 +51,12 @@ export default function OnTapPage() {
 
       <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
         {subjects.map((subject) => {
-          const style = SUBJECT_STYLES[subject.slug] || { bg: "from-green-100 to-lime-100", icons: ["books"], sub: "", btn: "from-primary to-emerald-500" };
+          const style = SUBJECT_STYLES[subject.slug] || { bg: "from-green-100 to-lime-100", icons: ["books"], sub: "", btn: "from-primary to-sky-500" };
           return (
             <Link
               key={subject._id}
               to={`/lop/${user.grade.slug}/${subject.slug}`}
-              className={`group relative flex items-center gap-5 overflow-clip rounded-[2rem] bg-gradient-to-br p-6 shadow-elevation-2 transition hover:-translate-y-1 ${style.bg}`}
+              className={`group relative flex items-center gap-5 overflow-clip rounded-[1.5rem] bg-gradient-to-br p-6 shadow-elevation-2 transition hover:-translate-y-1 ${style.bg}`}
             >
               <span aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/50 blur-2xl" />
               <div className="relative flex shrink-0 items-end">

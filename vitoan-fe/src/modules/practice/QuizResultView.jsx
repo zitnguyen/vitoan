@@ -109,7 +109,7 @@ function FeedbackPanel({ feedback, attemptId, service }) {
       </ul>
       {feedback.byLesson?.length > 1 && (
         <div className="mt-3 space-y-1.5">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Theo phần kiến thức</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Theo phần kiến thức</p>
           {feedback.byLesson.map((g) => (
             <div key={g.lesson} className="flex items-center gap-2">
               <Link to={`/bai/${g.lesson}`} className="w-1/2 break-words text-xs font-semibold text-slate-600 hover:text-primary">
@@ -319,7 +319,7 @@ export default function QuizResultView({
     <div className="lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[24rem_minmax(0,1fr)]">
       <div className="space-y-4 lg:sticky lg:top-6">
         <div
-          className="relative overflow-clip rounded-[2rem] p-8 text-center text-white shadow-[0_24px_50px_-24px_rgba(11,35,64,0.55)]"
+          className="relative overflow-clip rounded-[1.5rem] p-8 text-center text-white shadow-[0_24px_50px_-24px_rgba(11,35,64,0.55)]"
           style={{
             background:
               tier.stars >= 2
@@ -346,7 +346,7 @@ export default function QuizResultView({
             {heading && <h1 className="mt-2 text-sm font-semibold text-white/85">{heading}</h1>}
             {isTestAttempt ? (
               <>
-                <p className="mt-3 text-sm font-semibold uppercase tracking-wide text-white/80">Điểm số</p>
+                <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-white/80">Điểm số</p>
                 <p className="font-display text-6xl font-black leading-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.18)]">
                   {score10.toLocaleString("vi-VN")}
                   <span className="text-2xl text-white/70">/10</span>
@@ -375,7 +375,7 @@ export default function QuizResultView({
             {!guest && !pointsEarned && typeof previousBest === "number" && (
               <span className="mt-3 max-w-md rounded-2xl bg-white/15 px-4 py-2 text-center text-sm font-bold">
                 <Gem className="mb-0.5 mr-1 inline h-4 w-4 text-amber-300" />
-                Chưa vượt kỷ lục ({previousBest} câu đúng)
+                Chưa vượt kỷ lục cũ: {Math.min(previousBest, attempt.totalQuestions)} câu đúng
               </span>
             )}
           </div>
@@ -470,7 +470,7 @@ export default function QuizResultView({
               <span
                 key={i}
                 title={a.correct ? "Đúng" : "Sai"}
-                className={cn("flex h-9 w-9 items-center justify-center rounded-xl text-sm font-black text-white", a.correct ? "bg-emerald-500" : "bg-rose-400")}
+                className={cn("flex h-9 w-9 items-center justify-center rounded-xl text-sm font-extrabold text-white", a.correct ? "bg-emerald-500" : "bg-rose-400")}
               >
                 {i + 1}
               </span>

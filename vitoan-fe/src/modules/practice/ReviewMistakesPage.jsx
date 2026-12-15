@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import useLockScroll from "../../lib/useLockScroll.js";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { RotateCcw, Gem, Volume2, ChevronLeft } from "../../components/ui/icons.jsx";
 import { reviewSessionService } from "../../api/services";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -43,13 +43,13 @@ export default function ReviewMistakesPage() {
     return () => stopSpeaking();
   }, [loadSummary]);
 
-  async function start() {
+  async function start(lesson) {
     setBusy(true);
     setError("");
     try {
-      const res = await reviewSessionService.session();
+      const res = await reviewSessionService.session(lesson);
       if (res.data.questions.length === 0) {
-        setSummary({ due: 0, byLesson: [] });
+        await loadSummary();
         return;
       }
       setQuestions(res.data.questions);
@@ -65,6 +65,17 @@ export default function ReviewMistakesPage() {
       setBusy(false);
     }
   }
+
+  // Đến từ nút "Ôn lại" ở trang Thống kê: vào thẳng câu sai của bài đó.
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const lesson = location.state?.lesson;
+    if (!lesson) return;
+    navigate(location.pathname, { replace: true, state: null });
+    start(lesson);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.state]);
 
   const q = questions?.[idx];
   const isFill = q && FILL_TYPES.includes(q.type);
@@ -104,7 +115,7 @@ export default function ReviewMistakesPage() {
   // Cột phải khi đang ôn / vừa ôn xong: tiến độ lượt này + mẹo
   const sidebar = (
     <aside className="space-y-5">
-      <section className="rounded-[1.75rem] bg-white p-6 shadow-elevation-1">
+      <section className="rounded-[1.25rem] bg-white p-6 shadow-elevation-1">
         <h2 className="font-display text-xl font-black text-[#0b2340]">Lượt ôn này</h2>
         <div className="mt-3 grid grid-cols-5 gap-2">
           {(questions || []).map((_, i) => (
@@ -135,7 +146,7 @@ export default function ReviewMistakesPage() {
             <p className="text-xs font-bold text-slate-500">điểm</p>
           </div>
         </div>
-        {due !== null && <p className="mt-4 text-center text-sm font-semibold text-slate-500">Còn <b className="text-slate-700">{due}</b> câu cần ôn trong tổng số</p>}
+        {due !== null && <p className="mt-4 text-center text-sm font-semibold text-slate-500">Còn <b className="text-slate-700">{due}</b> câu cần ôn</p>}
       </section>
     </aside>
   );
@@ -145,7 +156,7 @@ export default function ReviewMistakesPage() {
     return (
       <div className="page">
         <div className={TWO_COL}>
-          <section className="rounded-[2rem] bg-white p-8 text-center shadow-elevation-2 sm:p-10">
+          <section className="rounded-[1.5rem] bg-white p-8 text-center shadow-elevation-2 sm:p-10">
             <OwlMascot className="mx-auto h-32 w-32" />
             <p className="mt-3 font-display text-4xl font-black text-slate-800">Ôn xong rồi!</p>
             <p className="mt-2 text-lg font-semibold text-slate-500">
@@ -159,8 +170,8 @@ export default function ReviewMistakesPage() {
             <p className="mt-4 text-slate-500">{due > 0 ? `Còn ${due} câu cần ôn — mỗi ngày ôn một lượt là đủ nhé!` : "Em đã ôn hết các câu hay sai. Giỏi quá!"}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               {due > 0 && (
-                <Button onClick={start} className="rounded-full px-8 py-3 text-lg">
-                  <RotateCcw className="h-5 w-5" /> Ôn tiếp 10 câu
+                <Button onClick={() => start()} className="rounded-full px-8 py-3 text-lg">
+                  <RotateCcw className="h-5 w-5" /> Ôn tiếp {due} câu
                 </Button>
               )}
               <Button to="/" variant="outline" className="rounded-full px-8 py-3 text-lg">Về trang chủ</Button>
@@ -178,7 +189,7 @@ export default function ReviewMistakesPage() {
     return (
       <div className="fixed inset-0 z-40 flex flex-col bg-gradient-to-b from-violet-50 to-sky-50">
         <div className="mx-auto flex min-h-0 w-full max-w-[92rem] flex-1 flex-col p-3 sm:p-4 lg:px-8">
-          <section className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-[2rem] bg-white p-4 shadow-elevation-2 sm:p-6">
+          <section className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-[1.5rem] bg-white p-4 shadow-elevation-2 sm:p-6">
             <div className="flex shrink-0 items-center gap-3">
               <button
                 type="button"
@@ -245,7 +256,7 @@ export default function ReviewMistakesPage() {
                         feedback && !right && !wrong && "bg-white text-slate-400 ring-slate-100"
                       )}
                     >
-                      <span className={cn("absolute left-3 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-sm font-black text-slate-500", choiceImgs ? "top-2" : "top-1/2 -translate-y-1/2")}>{LETTERS[i]}</span>
+                      <span className={cn("absolute left-3 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-sm font-extrabold text-slate-500", choiceImgs ? "top-2" : "top-1/2 -translate-y-1/2")}>{LETTERS[i]}</span>
                       {q.choiceImages?.[i] && <ChoiceImage src={q.choiceImages[i]} />}
                       {c}
                     </button>
@@ -268,7 +279,6 @@ export default function ReviewMistakesPage() {
                 <Button onClick={next} className="ml-auto rounded-full px-8">{idx + 1 >= questions.length ? "Xong" : "Câu tiếp theo"}</Button>
               </div>
             )}
-            {error && <p className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
             {error && <p className="mt-3 shrink-0 text-sm font-semibold text-red-600">{error}</p>}
           </section>
         </div>
@@ -281,7 +291,7 @@ export default function ReviewMistakesPage() {
     <div className="page">
       <PageHeader icon={RotateCcw} tone="violet" title="Ôn lại câu sai" subtitle="Ôn lại những câu em hay làm sai" />
       <div className="mt-5">
-        <section className="rounded-[2rem] bg-white p-8 shadow-elevation-1 sm:p-10">
+        <section className="rounded-[1.5rem] bg-white p-8 shadow-elevation-1 sm:p-10">
           {due === null ? (
             <div className="py-12"><Spinner /></div>
           ) : due === 0 ? (
@@ -289,7 +299,7 @@ export default function ReviewMistakesPage() {
               <OwlMascot className="mx-auto h-32 w-32" />
               <p className="mt-3 font-display text-3xl font-black text-slate-800">Em chưa có câu nào cần ôn</p>
               <p className="mt-2 text-lg text-slate-500">Các câu em làm sai sẽ hiện ở đây.</p>
-              <Link to="/" className="mt-6 inline-block rounded-full bg-primary px-8 py-3 text-lg font-black text-white shadow-[0_4px_0_0_#049245]">Đi học tiếp</Link>
+              <Link to="/" className="mt-6 inline-block rounded-full bg-primary px-8 py-3 text-lg font-black text-white shadow-[0_4px_0_0_#1d4ed8]">Đi học tiếp</Link>
             </div>
           ) : (
             <div className="grid gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
@@ -298,9 +308,9 @@ export default function ReviewMistakesPage() {
                 <p className="mt-2 font-display text-xl font-black text-slate-800">câu em cần ôn lại</p>
               </div>
               <div>
-                <p className="text-lg font-semibold text-slate-600">Mỗi lượt 10 câu · +2 điểm mỗi câu đúng</p>
+                <p className="text-lg font-semibold text-slate-600">+2 điểm mỗi câu đúng</p>
                 {error && <p className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
-                <Button onClick={start} disabled={busy} className="mt-5 rounded-full px-10 py-3 text-lg">{busy ? "Đang chuẩn bị..." : "Bắt đầu ôn"}</Button>
+                <Button onClick={() => start()} disabled={busy} className="mt-5 rounded-full px-10 py-3 text-lg">{busy ? "Đang chuẩn bị..." : "Bắt đầu ôn"}</Button>
               </div>
             </div>
           )}
@@ -311,13 +321,19 @@ export default function ReviewMistakesPage() {
               <ul className="mt-3 grid gap-2.5 md:grid-cols-2">
                 {summary.byLesson.map((l) => (
                   <li key={l.lesson} className="min-w-0">
-                    <Link to={`/bai/${l.lesson}`} className="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3 transition hover:bg-slate-100">
+                    <button type="button" onClick={() => start(l.lesson)} disabled={busy} className="flex w-full items-center gap-3 text-left rounded-2xl bg-slate-50 px-4 py-3 transition hover:bg-slate-100">
                       <span className="min-w-0 flex-1 break-words font-bold text-slate-800 sm:truncate">{l.title}</span>
-                      <span className="shrink-0 rounded-full bg-violet-100 px-3 py-1 text-sm font-black text-violet-700">{l.count} câu</span>
-                    </Link>
+                      <span className="shrink-0 rounded-full bg-violet-100 px-3 py-1 text-sm font-extrabold text-violet-700">{l.count} câu</span>
+                    </button>
                   </li>
                 ))}
               </ul>
+              {/* Danh sách chỉ có vài bài sai nhiều nhất: nói rõ số còn lại để cộng đúng bằng tổng */}
+              {due > summary.byLesson.reduce((n, l) => n + l.count, 0) && (
+                <p className="mt-3 text-center font-semibold text-slate-500">
+                  Và {due - summary.byLesson.reduce((n, l) => n + l.count, 0)} câu nữa ở các bài khác
+                </p>
+              )}
             </div>
           )}
         </section>
