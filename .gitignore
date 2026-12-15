@@ -17,3 +17,7 @@ vitoan-be/uploads/
 
 .DS_Store
 *.log
+
+# Bản sao lưu .env do script đổi DB tạo ra
+.env.bak
+*/.env.bak
