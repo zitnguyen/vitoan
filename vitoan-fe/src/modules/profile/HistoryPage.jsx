@@ -11,10 +11,10 @@ import LoadError from "../../components/ui/LoadError.jsx";
 
 function EmptyState({ text }) {
   return (
-    <div className="flex flex-col items-center rounded-[1.75rem] bg-white p-10 text-center shadow-elevation-1">
+    <div className="flex flex-col items-center rounded-[1.25rem] bg-white p-10 text-center shadow-elevation-1">
       <OwlMascot className="h-24 w-24" />
       <p className="mt-3 font-display text-lg font-black text-[#0b2340]">{text}</p>
-      <Link to="/" className="mt-4 rounded-full bg-primary px-6 py-2.5 font-black text-white shadow-[0_4px_0_0_#049245] transition hover:-translate-y-0.5">
+      <Link to="/" className="mt-4 rounded-full bg-primary px-6 py-2.5 font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5">
         Học ngay thôi!
       </Link>
     </div>
@@ -94,12 +94,12 @@ function PracticeSummary({ summary }) {
           <div className="mt-3 flex h-28 items-end gap-1.5">
             {summary.recentDays.map((d) => (
               <div key={d.day} className="flex flex-1 flex-col items-center justify-end gap-1" title={`${d.day}: ${d.attempts} lượt`}>
-                <span className="text-[10px] font-bold text-slate-400">{d.attempts || ""}</span>
+                <span className="text-xs font-bold text-slate-400">{d.attempts || ""}</span>
                 <span
                   className={cn("w-full rounded-t-md", d.attempts ? "bg-primary/70" : "bg-slate-100")}
                   style={{ height: `${d.attempts ? Math.max(12, (d.attempts / maxDay) * 80) : 6}px` }}
                 />
-                <span className="text-[10px] text-slate-400">{d.day.slice(8)}</span>
+                <span className="text-xs text-slate-400">{d.day.slice(8)}</span>
               </div>
             ))}
           </div>

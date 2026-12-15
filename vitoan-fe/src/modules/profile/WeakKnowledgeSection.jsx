@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, MessageSquareQuote, PenLine, Target, XCircle } from "../../components/ui/icons.jsx";
+import { AlertTriangle, MessageSquareQuote, PenLine } from "../../components/ui/icons.jsx";
 import { attemptService, subjectService } from "../../api/services";
 import Spinner from "../../components/ui/Spinner.jsx";
 import { cn } from "../../lib/utils";
@@ -20,6 +20,7 @@ export default function WeakKnowledgeSection() {
   const [subjects, setSubjects] = useState([]);
   const [subjectFilter, setSubjectFilter] = useState("");
   const [weak, setWeak] = useState(null);
+  const [showAll, setShowAll] = useState(false); // nhận xét dài: hiện 3 ý đầu
 
   useEffect(() => {
     subjectService
@@ -111,19 +112,24 @@ export default function WeakKnowledgeSection() {
               </div>
             )}
             <ul className="mt-2 space-y-1.5">
-              {(ai.status === "ok" ? ai.lines : ai.status === "loading" && weak.totalAnswered > 0 ? [] : weak.remarks).map((r, i) => (
+              {(ai.status === "ok" ? ai.lines : ai.status === "loading" && weak.totalAnswered > 0 ? [] : weak.remarks).slice(0, showAll ? undefined : 3).map((r, i) => (
                 <li key={i} className="flex items-start gap-2 text-body text-slate-700">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" /> {r}
                 </li>
               ))}
             </ul>
+            {(ai.status === "ok" ? ai.lines : weak.remarks).length > 3 && (
+              <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-2 text-sm font-extrabold text-secondary hover:underline">
+                {showAll ? "Thu gọn" : "Xem thêm"}
+              </button>
+            )}
           </div>
 
           {weakLessons.length > 0 && (
             <div className="rounded-2xl bg-white p-5 shadow-elevation-1">
-              <p className="font-display font-bold text-slate-800">Tỉ lệ sai theo bài học</p>
+              <p className="font-display font-bold text-slate-800">Bài em sai nhiều nhất</p>
               <div className="mt-3 space-y-3">
-                {weakLessons.slice(0, 10).map((g) => (
+                {weakLessons.slice(0, 5).map((g) => (
                   <div key={g.lesson} className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
                     <div className="min-w-0 flex-1 basis-full sm:basis-auto">
                       <p className="max-sm:break-words sm:truncate font-bold text-slate-800">{g.title}</p>
@@ -138,58 +144,14 @@ export default function WeakKnowledgeSection() {
                       </p>
                     </div>
                     <Link
-                      to={`/bai/${g.lesson}`}
+                      to="/on-lai-cau-sai"
+                      state={{ lesson: g.lesson }}
                       className="flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-bold text-primary hover:bg-primary/20"
                     >
                       <PenLine className="h-3.5 w-3.5" /> Ôn lại
                     </Link>
                   </div>
                 ))}
-              </div>
-            </div>
-          )}
-
-          {weak.chapters?.length > 0 && (
-            <div className="rounded-2xl bg-white p-5 shadow-elevation-1">
-              <p className="flex items-center gap-2 font-display font-bold text-slate-800">
-                <Target className="h-5 w-5 text-violet-500" /> Tỉ lệ sai theo chủ đề
-              </p>
-              <div className="mt-3 space-y-2">
-                {weak.chapters.map((c) => (
-                  <div key={c.chapter} className="flex items-center gap-3">
-                    <span className="w-1/2 max-sm:break-words sm:truncate text-sm font-semibold text-slate-700">{c.title}</span>
-                    <div className="flex-1">
-                      <WrongBar percent={c.wrongPercent} />
-                    </div>
-                    <span className="w-12 text-right text-sm font-bold text-slate-500">{c.wrongPercent}%</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {weak.frequentWrongQuestions?.length > 0 && (
-            <div className="rounded-2xl bg-white p-5 shadow-elevation-1">
-              <p className="flex items-center gap-2 font-display font-bold text-slate-800">
-                <XCircle className="h-5 w-5 text-red-400" /> Các câu em hay sai nhất
-              </p>
-              <div className="mt-3 space-y-2">
-                {weak.frequentWrongQuestions.map((item) => {
-                  const q = item.question;
-                  const isFill = q.type === "fill_blank" || q.type === "listen_fill";
-                  const answer = isFill ? q.correctText : q.type === "multi_choice" ? (q.correctIndexes || []).map((i) => q.choices?.[i]).join(" · ") : q.choices?.[q.correctIndex];
-                  return (
-                    <div key={q._id} className="rounded-xl bg-slate-50 p-3">
-                      <p className="font-semibold text-slate-800">{q.text.replace(/___/g, "…").replace(/\n/g, " ")}</p>
-                      <p className="mt-1 text-sm text-slate-500">
-                        Sai {item.wrong}/{item.total} lần · Đáp án đúng: <b className="text-primary">{answer}</b> ·{" "}
-                        <Link to={`/bai/${item.lesson}`} className="font-semibold text-secondary hover:underline">
-                          {item.lessonTitle}
-                        </Link>
-                      </p>
-                    </div>
-                  );
-                })}
               </div>
             </div>
           )}

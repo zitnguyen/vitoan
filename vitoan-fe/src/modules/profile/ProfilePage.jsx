@@ -157,11 +157,11 @@ export default function ProfilePage() {
   return (
     <div className="page">
       {/* Header */}
-      <div className="relative overflow-clip rounded-[2rem] p-6 sm:p-8" style={{ background: "linear-gradient(120deg,#d4ecff 0%,#e7dcff 55%,#ffdcee 100%)" }}>
+      <div className="relative overflow-clip rounded-[1.25rem] p-4 sm:p-5" style={{ background: "linear-gradient(120deg,#d4ecff 0%,#e7dcff 55%,#ffdcee 100%)" }}>
         <div aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/45 blur-2xl" />
         <div className="relative flex items-center gap-5">
           <div className="relative shrink-0 rounded-full bg-white p-1.5 shadow-lg">
-            <UserAvatar user={user} size="h-24 w-24" decoSize="text-2xl" />
+            <UserAvatar user={user} size="h-20 w-20" decoSize="text-xl" />
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -180,19 +180,19 @@ export default function ProfilePage() {
             />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-black uppercase tracking-wide text-slate-500">Hồ sơ của em</p>
-            <h1 className="mt-1 font-display text-3xl font-black sm:text-4xl">
-              <UserName user={user} name={form.fullName || user?.username} className="whitespace-normal break-words text-3xl sm:text-4xl" />
+            <p className="text-sm font-extrabold uppercase tracking-wider text-slate-500">Hồ sơ của em</p>
+            <h1 className="font-display text-2xl font-black sm:text-3xl">
+              <UserName user={user} name={form.fullName || user?.username} className="whitespace-normal break-words text-2xl sm:text-3xl" />
             </h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-white/85 px-3 py-1 text-sm font-bold text-slate-500">
                 @{user?.username}
               </span>
-              <span className="flex items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-sm font-black text-sky-600">
+              <span className="flex items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-sm font-extrabold text-sky-600">
                 <Img3D name="gem" className="h-4 w-4" /> {(user?.points ?? 0).toLocaleString("vi-VN")} điểm
               </span>
               {user?.grade?.name && (
-                <span className="flex items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-sm font-black text-primary">
+                <span className="flex items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-sm font-extrabold text-primary">
                   <GraduationCap className="h-3.5 w-3.5" /> {user.grade.name}
                 </span>
               )}
@@ -267,7 +267,7 @@ export default function ProfilePage() {
             </Button>
           </div>
           <p className="mt-2.5 text-caption text-slate-500">
-            Lớp này quyết định nội dung mặc định khi em bấm "Vào học" ở trang chủ và thanh menu.
+            Đây là lớp sẽ mở khi em bấm "Vào học" ở trang chủ và thanh menu.
           </p>
         </div>
       )}
