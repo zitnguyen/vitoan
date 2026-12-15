@@ -4,6 +4,7 @@
 const Attempt = require("../models/Attempt");
 const TestAttempt = require("../models/TestAttempt");
 const Subject = require("../models/Subject");
+const User = require("../models/User");
 const { vnDayKey, prevDayKey } = require("../utils/vnDate");
 const { chatCompletion } = require("./ai/gemini");
 const { computeStreak } = require("./badgeService");
@@ -61,7 +62,7 @@ function summaryRemarks({ totalAttempts, accuracy, trendDiff, weakest, activeDay
 async function practiceSummary(studentId) {
   const attempts = await Attempt.find({ student: studentId })
     .select("lesson score totalQuestions durationSeconds createdAt")
-    .populate({ path: "lesson", select: "title chapter order subject", populate: { path: "subject", select: "name slug" } })
+    .populate({ path: "lesson", select: "title chapter order subject grade", populate: { path: "subject", select: "name slug" } })
     .sort({ createdAt: 1 })
     .lean();
   const totalAttempts = attempts.length;
@@ -82,8 +83,12 @@ async function practiceSummary(studentId) {
     byLessonMap.set(key, g);
   }
   const byLesson = [...byLessonMap.values()].map((g) => ({ ...g, wrong: g.total - g.correct, accuracy: percentOf(g.correct, g.total) }));
-  const mostPracticed = [...byLesson].sort((x, y) => y.attempts - x.attempts).slice(0, 5);
-  const weakest = byLesson.filter((g) => g.total >= 5).sort((x, y) => x.accuracy - y.accuracy).slice(0, 5);
+  // Hai danh sách gợi ý có link mở bài nên chỉ lấy bài của lớp đang học (số tổng vẫn tính mọi lượt).
+  const myGrade = (await User.findById(studentId).select("grade").lean())?.grade;
+  const gradeOfLesson = new Map(attempts.filter((a) => a.lesson).map((a) => [String(a.lesson._id), String(a.lesson.grade)]));
+  const openable = byLesson.filter((g) => !myGrade || gradeOfLesson.get(g.lesson) === String(myGrade));
+  const mostPracticed = [...openable].sort((x, y) => y.attempts - x.attempts).slice(0, 5);
+  const weakest = openable.filter((g) => g.total >= 5).sort((x, y) => x.accuracy - y.accuracy).slice(0, 5);
 
   // 14 ngày gần nhất
   const dayMap = new Map(recentDayKeys().map((d) => [d, { day: d, attempts: 0, correct: 0, total: 0 }]));
@@ -125,14 +130,22 @@ async function practiceSummary(studentId) {
 
 // Trang Thống kê: số lượt, % trung bình, chuỗi ngày, theo môn, 14 ngày.
 async function stats(studentId) {
-  const attempts = await Attempt.find({ student: studentId }).select("lesson score totalQuestions createdAt").populate("lesson", "subject");
+  // Đếm cùng một kiểu với phần "kiến thức hay sai": chỉ lớp đang học, gồm cả luyện tập và kiểm tra.
+  const [practice, tests, user] = await Promise.all([
+    Attempt.find({ student: studentId }).select("lesson score totalQuestions createdAt").populate("lesson", "subject grade").lean(),
+    TestAttempt.find({ student: studentId }).select("test score totalQuestions createdAt").populate("test", "subject grade").lean(),
+    User.findById(studentId).select("grade").lean(),
+  ]);
+  const attempts = [...practice.map((a) => ({ ...a, source: a.lesson })), ...tests.map((a) => ({ ...a, source: a.test }))].filter(
+    (a) => a.totalQuestions > 0 && (!user?.grade || String(a.source?.grade) === String(user.grade)),
+  );
   const totalAttempts = attempts.length;
   const avgPercent = totalAttempts ? Math.round((attempts.reduce((sum, a) => sum + a.score / a.totalQuestions, 0) / totalAttempts) * 100) : 0;
   const streak = await computeStreak(studentId);
 
   const bySubjectAgg = new Map();
   for (const a of attempts) {
-    const sid = a.lesson?.subject ? String(a.lesson.subject) : null;
+    const sid = a.source?.subject ? String(a.source.subject) : null;
     if (!sid) continue;
     const entry = bySubjectAgg.get(sid) || { count: 0, correct: 0, total: 0 };
     entry.count += 1;
@@ -161,11 +174,12 @@ async function stats(studentId) {
 
 // Lỗi sai (luyện tập + kiểm tra) gom theo bài/chủ đề.
 async function myWeakKnowledge(studentId, subject) {
-  const [attempts, testAttempts] = await Promise.all([
+  const [attempts, testAttempts, user] = await Promise.all([
     Attempt.find({ student: studentId }).select("answers").lean(),
     TestAttempt.find({ student: studentId }).select("answers").lean(),
+    User.findById(studentId).select("grade").lean(),
   ]);
-  return weakKnowledge([...attempts, ...testAttempts], { subject });
+  return weakKnowledge([...attempts, ...testAttempts], { subject, grade: user?.grade });
 }
 
 // Nhận xét lỗi sai bằng AI (giữ trong bộ nhớ 1 ngày nếu số liệu không đổi).

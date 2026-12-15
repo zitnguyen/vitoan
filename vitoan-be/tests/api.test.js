@@ -173,7 +173,7 @@ test("ôn câu sai: có phiên ôn, chấm phía máy chủ, không lộ đáp �
   const sum = await call("GET", "/practice-review/summary", student);
   assert.equal(sum.status, 200);
   const sess = (await call("POST", "/practice-review/session", student)).body.data;
-  assert.ok(sess.questions.length <= 10);
+  assert.equal(sess.questions.length, sess.totalDue);
   if (sess.questions.length) {
     assert.ok(sess.questions.every((q) => !("correctIndex" in q) && !("correctText" in q)));
     const a = await call("POST", "/practice-review/answer", student, { question: sess.questions[0]._id, selectedIndex: 0, textAnswer: "" });

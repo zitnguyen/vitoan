@@ -96,7 +96,7 @@ async function buildTestFeedback(attempt, previousAttempts) {
   };
 }
 
-async function weakKnowledge(attempts, { subject } = {}) {
+async function weakKnowledge(attempts, { subject, grade } = {}) {
   const tally = new Map(); // questionId -> { total, wrong }
   for (const attempt of attempts) {
     for (const a of attempt.answers || []) {
@@ -113,6 +113,7 @@ async function weakKnowledge(attempts, { subject } = {}) {
   const lessonIds = [...new Set(questions.filter((q) => q.lesson).map((q) => String(q.lesson)))];
   const lessonFilter = { _id: { $in: lessonIds } };
   if (subject) lessonFilter.subject = subject;
+  if (grade) lessonFilter.grade = grade; // học sinh: chỉ gợi ý bài của lớp đang học
   const lessons = await Lesson.find(lessonFilter)
     .select("title chapter subject grade")
     .populate("subject", "name slug")

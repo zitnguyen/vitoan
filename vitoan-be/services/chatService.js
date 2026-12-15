@@ -1,5 +1,5 @@
 // ============================================================================
-// BẠN ĐỒNG HÀNH – TRỢ LÝ AI (chỉ trả lời Toán & Tiếng Việt tiểu học)
+// TRỢ LÝ AI (chỉ trả lời Toán & Tiếng Việt tiểu học)
 // ============================================================================
 const Conversation = require("../models/Conversation");
 const ChatMessage = require("../models/ChatMessage");
