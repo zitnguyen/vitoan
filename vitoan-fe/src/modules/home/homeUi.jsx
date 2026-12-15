@@ -4,7 +4,7 @@ import { Img3D } from "../../lib/icons3d.jsx";
 
 export const NAVY = "#0b2340";
 
-export const CARD = "rounded-[1.75rem] bg-white shadow-[0_14px_40px_-18px_rgba(11,35,64,0.28)]";
+export const CARD = "rounded-[1.25rem] bg-white shadow-[0_14px_40px_-18px_rgba(11,35,64,0.28)]";
 
 export function SectionTitle({ icon, children, to, linkText = "Xem tất cả" }) {
   return (
@@ -13,7 +13,7 @@ export function SectionTitle({ icon, children, to, linkText = "Xem tất cả" }
         {icon && <Img3D name={icon} className="h-7 w-7" />} {children}
       </h2>
       {to && (
-        <Link to={to} className="flex items-center gap-0.5 text-sm font-black text-primary hover:underline">
+        <Link to={to} className="flex items-center gap-0.5 text-sm font-extrabold text-primary hover:underline">
           {linkText} <ChevronRight className="h-4 w-4" />
         </Link>
       )}

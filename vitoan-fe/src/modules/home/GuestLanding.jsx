@@ -80,21 +80,21 @@ function Hero() {
 
       <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-4 px-4 pb-44 pt-28 sm:px-6 md:grid-cols-[1.05fr_1fr] md:pb-56 md:pt-32 xl:max-w-7xl">
         <div className="text-center md:text-left">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-1.5 text-sm font-black text-primary shadow-sm">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-1.5 text-sm font-extrabold text-primary shadow-sm">
             <Img3D name="sparkles" className="h-5 w-5" /> Toán & Tiếng Việt tiểu học
           </span>
           <h1 className="mt-5 font-display text-[2.4rem] font-black leading-[1.12] sm:text-5xl lg:text-[3.6rem]" style={{ color: NAVY }}>
             Nền tảng tự học
             <br />
-            <span className="bg-gradient-to-r from-primary to-emerald-500 bg-clip-text text-transparent">vui như chơi</span> cho bé
+            <span className="bg-gradient-to-r from-primary to-sky-500 bg-clip-text text-transparent">vui như chơi</span> cho bé
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-lg font-semibold leading-relaxed text-slate-600 md:mx-0">
-            Video bài giảng, luyện tập chấm từng câu, trợ lý AI cú ViToan — dành cho học sinh lớp 1 đến lớp 5, hoàn toàn miễn phí.
+            Xem video bài giảng, làm bài được chấm ngay, chưa hiểu thì hỏi cú ViToan. Dành cho học sinh lớp 1 đến lớp 5, miễn phí.
           </p>
           <div className="mt-8 flex flex-col items-center gap-5 sm:flex-row md:justify-start">
             <Link
               to="/dang-ky"
-              className="btn-shine inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 font-display text-lg font-black text-white shadow-[0_6px_0_0_#049245,0_14px_28px_-10px_rgba(0,177,79,0.6)] transition hover:-translate-y-0.5 active:translate-y-1 active:shadow-none"
+              className="btn-shine inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 font-display text-lg font-black text-white shadow-[0_6px_0_0_#1d4ed8,0_14px_28px_-10px_rgba(37,99,235,0.6)] transition hover:-translate-y-0.5 active:translate-y-1 active:shadow-none"
             >
               Học thử miễn phí <span aria-hidden>›</span>
             </Link>
@@ -216,7 +216,7 @@ function Programs() {
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <Reveal className="text-center">
           <h2 className="font-display text-3xl font-black sm:text-[2.5rem]" style={{ color: NAVY }}>
-            Chương trình học được yêu thích
+            Chương trình học
           </h2>
           <p className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-bold text-slate-500 shadow-[0_6px_20px_-10px_rgba(11,35,64,0.3)]">
             <Img3D name="cap" className="h-6 w-6" /> Bám sát sách giáo khoa lớp 1 – 5
@@ -239,7 +239,7 @@ function Programs() {
                   <Link
                     key={g._id}
                     to={`/lop/${g.slug}/${p.slug}`}
-                    className="rounded-full bg-white px-4 py-1.5 text-sm font-black text-slate-600 shadow-sm transition hover:bg-primary hover:text-white"
+                    className="rounded-full bg-white px-4 py-1.5 text-sm font-extrabold text-slate-600 shadow-sm transition hover:bg-primary hover:text-white"
                   >
                     {g.name}
                   </Link>
@@ -251,7 +251,7 @@ function Programs() {
         <div className="mt-12 text-center">
           <Link
             to="/dang-ky"
-            className="inline-flex rounded-full bg-primary px-9 py-3.5 font-display text-lg font-black text-white shadow-[0_5px_0_0_#049245] transition hover:-translate-y-0.5"
+            className="inline-flex rounded-full bg-primary px-9 py-3.5 font-display text-lg font-black text-white shadow-[0_5px_0_0_#1d4ed8] transition hover:-translate-y-0.5"
           >
             Học thử ngay
           </Link>
@@ -270,7 +270,7 @@ function PodiumPerson({ row, first }) {
       {first && <Img3D name="crown" className="-mb-1 h-10 w-10" />}
       <div className="relative rounded-full bg-white p-1.5 shadow-lg">
         <UserAvatar user={{ avatarUrl: row.avatarUrl, fullName: row.name }} size={first ? "h-24 w-24" : "h-20 w-20"} />
-        <span className={cn("absolute -bottom-2 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full text-sm font-black ring-4 ring-white", MEDALS[row.rank - 1] || MEDALS[2])}>
+        <span className={cn("absolute -bottom-2 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full text-sm font-extrabold ring-4 ring-white", MEDALS[row.rank - 1] || MEDALS[2])}>
           {row.rank}
         </span>
       </div>
@@ -335,7 +335,7 @@ function HallOfFame() {
               Bảng vàng đang chờ em!
             </p>
             <p className="mt-1 font-semibold text-slate-500">Chưa bạn nào của lớp này ghi điểm. Học ngay để là người đầu tiên nhé.</p>
-            <Link to="/dang-ky" className="mt-5 inline-flex rounded-full bg-primary px-6 py-2.5 font-black text-white shadow-[0_4px_0_0_#049245]">
+            <Link to="/dang-ky" className="mt-5 inline-flex rounded-full bg-primary px-6 py-2.5 font-black text-white shadow-[0_4px_0_0_#1d4ed8]">
               Bắt đầu học
             </Link>
           </div>

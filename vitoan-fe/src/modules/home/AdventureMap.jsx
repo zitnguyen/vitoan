@@ -106,7 +106,7 @@ export function AdventureMap({ user, subjects: rawSubjects, onCurrent }) {
               key={s._id}
               type="button"
               onClick={() => setSubjectSlug(s.slug)}
-              className={cn("rounded-full px-4 py-1.5 text-sm font-black transition", s.slug === subjectSlug ? cn("bg-gradient-to-r text-white shadow", (SUBJECT_UI[s.slug] || SUBJECT_UI.toan).grad) : "text-slate-500 hover:text-slate-800")}
+              className={cn("rounded-full px-4 py-1.5 text-sm font-extrabold transition", s.slug === subjectSlug ? cn("bg-gradient-to-r text-white shadow", (SUBJECT_UI[s.slug] || SUBJECT_UI.toan).grad) : "text-slate-500 hover:text-slate-800")}
             >
               {s.name}
             </button>
@@ -131,7 +131,7 @@ export function AdventureMap({ user, subjects: rawSubjects, onCurrent }) {
                 key={s}
                 type="button"
                 onClick={() => setSemester(s)}
-                className={cn("rounded-full px-4 py-1.5 text-sm font-black transition", s === semester ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-500 hover:text-slate-800")}
+                className={cn("rounded-full px-4 py-1.5 text-sm font-extrabold transition", s === semester ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-500 hover:text-slate-800")}
               >
                 Học kỳ {s} <span className="text-xs font-bold opacity-70">({SEMESTER_RANGE[s]}{currentSemester() === s ? " · hiện tại" : ""})</span>
               </button>
@@ -158,7 +158,7 @@ export function AdventureMap({ user, subjects: rawSubjects, onCurrent }) {
                 >
                   {isCurrent && (
                     <span className="absolute -top-16 left-1/2 flex -translate-x-1/2 flex-col items-center">
-                      <span className="whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-black text-primary shadow">Học tiếp nè!</span>
+                      <span className="whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-extrabold text-primary shadow">Học tiếp nè!</span>
                       <OwlMascot className="-mt-1 h-12 w-12" />
                     </span>
                   )}
@@ -180,7 +180,7 @@ export function AdventureMap({ user, subjects: rawSubjects, onCurrent }) {
                       labelLeft ? "right-full mr-4" : "left-full ml-4"
                     )}
                   >
-                    <span className="line-clamp-2 text-sm font-black leading-snug" style={{ color: NAVY }}>
+                    <span className="line-clamp-2 text-sm font-extrabold leading-snug" style={{ color: NAVY }}>
                       {n.title}
                     </span>
                     <span className="mt-1 flex items-center gap-2">
