@@ -6,10 +6,16 @@ const Question = require("../../models/Question");
 const { dedupeQuestions } = require("../../utils/dedupe");
 const { badRequest } = require("../../utils/httpError");
 const { getArenaConfig } = require("./arenaConfig");
-const { ARENA_SIZE, QUESTION_SECONDS, CHOICE_TYPES, DIFFICULTY_RANK } = require("./constants");
+const {
+  ARENA_SIZE,
+  QUESTION_SECONDS,
+  CHOICE_TYPES,
+  DIFFICULTY_RANK,
+} = require("./constants");
 
 // LỌC: kho câu dùng cho đấu trường của một lớp + môn.
-async function arenaPool(gradeId, subjectId, cfg) { // [ĐT] LỌC kho câu
+async function arenaPool(gradeId, subjectId, cfg) {
+  // [ĐT] LỌC kho câu
   cfg = cfg || (await getArenaConfig());
   // 1) Bài cùng lớp, cùng môn, đã xuất bản, không bị admin tắt đấu trường
   const lessons = await Lesson.find({
@@ -19,7 +25,9 @@ async function arenaPool(gradeId, subjectId, cfg) { // [ĐT] LỌC kho câu
     arenaEnabled: { $ne: false },
   }).select("_id");
   // 2) Chỉ câu trắc nghiệm / đúng sai (câu nghe khi admin bật), bỏ câu admin loại riêng
-  const types = cfg.includeListening ? CHOICE_TYPES : CHOICE_TYPES.filter((t) => t !== "listen_choice");
+  const types = cfg.includeListening
+    ? CHOICE_TYPES
+    : CHOICE_TYPES.filter((t) => t !== "listen_choice");
   const questions = await Question.find({
     lesson: { $in: lessons.map((l) => l._id) },
     type: { $in: types }, // [ĐT] chỉ câu trắc nghiệm / đúng sai
@@ -30,7 +38,8 @@ async function arenaPool(gradeId, subjectId, cfg) { // [ĐT] LỌC kho câu
 }
 
 // XÁO: Fisher–Yates, mọi thứ tự có xác suất như nhau. Làm trên bản sao, không sửa mảng gốc.
-function shuffle(arr) { // [ĐT] XÁO trộn Fisher–Yates
+function shuffle(arr) {
+  // [ĐT] XÁO trộn Fisher–Yates
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1)); // [ĐT] j ngẫu nhiên trong [0, i]
@@ -39,15 +48,17 @@ function shuffle(arr) { // [ĐT] XÁO trộn Fisher–Yates
   return a;
 }
 
-// CHỌN: 10 câu theo tỉ lệ dễ/vừa/khó của cấu hình, thiếu thì bù, xếp dễ → khó.
+// CHỌN:
 // Trả về null nếu kho không đủ 10 câu.
-async function pickQuestions(gradeId, subjectId, n = ARENA_SIZE) { // [ĐT] CHỌN 10 câu cho một lượt
+async function pickQuestions(gradeId, subjectId, n = ARENA_SIZE) {
+  // [ĐT] CHỌN 10 câu cho một lượt
   const cfg = await getArenaConfig();
   const pool = await arenaPool(gradeId, subjectId, cfg);
   if (pool.length < n) return null; // [ĐT] kho dưới 10 câu → không đủ để thi
 
   const byLevel = { easy: [], medium: [], hard: [] };
-  for (const q of shuffle(pool)) (byLevel[q.difficulty] || byLevel.easy).push(q); // [ĐT] chia 3 nhóm dễ / vừa / khó
+  for (const q of shuffle(pool))
+    (byLevel[q.difficulty] || byLevel.easy).push(q); // [ĐT] chia 3 nhóm dễ / vừa / khó
 
   const want = { easy: cfg.mixEasy, medium: cfg.mixMedium, hard: cfg.mixHard };
   const picked = [];
@@ -60,7 +71,11 @@ async function pickQuestions(gradeId, subjectId, n = ARENA_SIZE) { // [ĐT] CH�
 
   return picked
     .slice(0, n)
-    .sort((a, b) => (DIFFICULTY_RANK[a.difficulty] ?? 0) - (DIFFICULTY_RANK[b.difficulty] ?? 0)); // [ĐT] xếp dễ → khó
+    .sort(
+      (a, b) =>
+        (DIFFICULTY_RANK[a.difficulty] ?? 0) -
+        (DIFFICULTY_RANK[b.difficulty] ?? 0),
+    ); // [ĐT] xếp dễ → khó
 }
 
 // Bốc câu, báo lỗi rõ ràng nếu không đủ.
@@ -71,7 +86,8 @@ async function pickQuestionIds(gradeId, subjectId) {
 }
 
 // Đề gửi xuống trình duyệt: chỉ nội dung + lựa chọn, KHÔNG có đáp án.
-const publicQuestion = (q) => ({ // [ĐT] đề gửi xuống KHÔNG có đáp án
+const publicQuestion = (q) => ({
+  // [ĐT] đề gửi xuống KHÔNG có đáp án
   _id: q._id,
   type: q.type,
   text: q.text,
@@ -88,8 +104,17 @@ async function startPayload(run) {
     runId: run._id,
     total: run.questions.length,
     secondsPerQuestion: QUESTION_SECONDS,
-    questions: run.questions.map((id) => publicQuestion(qs.find((q) => String(q._id) === String(id)))),
+    questions: run.questions.map((id) =>
+      publicQuestion(qs.find((q) => String(q._id) === String(id))),
+    ),
   };
 }
 
-module.exports = { arenaPool, shuffle, pickQuestions, pickQuestionIds, publicQuestion, startPayload };
+module.exports = {
+  arenaPool,
+  shuffle,
+  pickQuestions,
+  pickQuestionIds,
+  publicQuestion,
+  startPayload,
+};
