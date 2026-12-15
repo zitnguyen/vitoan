@@ -13,6 +13,7 @@ import { NEXT_DELAY } from "./arenaUi.jsx";
 import ArenaLobby from "./ArenaLobby.jsx";
 import MatchResult from "./MatchResult.jsx";
 import MatchScreen from "./MatchScreen.jsx";
+import LiveMatch from "./LiveMatch.jsx";
 
 export default function ArenaPage() {
   const { user, refreshUser } = useAuth();
@@ -20,7 +21,6 @@ export default function ArenaPage() {
   const [subjects, setSubjects] = useState([]);
   const [subjectId, setSubjectId] = useState("");
   const [ov, setOv] = useState(null);
-  const [tab, setTab] = useState("week");
   const [phase, setPhase] = useState("lobby"); // lobby | play | result
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -49,7 +49,7 @@ export default function ArenaPage() {
 
   // --- trạng thái đang chơi ---
   const [run, setRun] = useState(null);
-  useLockScroll(phase === "play" && !!run);
+  useLockScroll((phase === "play" && !!run) || phase === "matching" || phase === "live");
   const [idx, setIdx] = useState(0);
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -66,7 +66,6 @@ export default function ArenaPage() {
   const [allNotes, setAllNotes] = useState(false);
   // --- đấu trực tuyến (realtime) ---
   const [live, setLive] = useState(null); // { challengeId, opponentName }
-  const [oppProg, setOppProg] = useState(null);
   const [liveFinal, setLiveFinal] = useState(null);
   const [pending, setPending] = useState(null);
   const [countdown, setCountdown] = useState(null);
@@ -102,6 +101,14 @@ export default function ArenaPage() {
     return () => stopSpeaking();
   }, [phase, run, idx]);
 
+  // Ở sảnh, mọi lời báo hiện thành hộp thông báo giữa màn hình.
+  useEffect(() => {
+    if (!error || phase !== "lobby") return;
+    dialog.alert({ message: error });
+    setError("");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [error, phase]);
+
   // ---- vào trận ----
   function beginRun(data) { // [ĐT] vào trận: đặt lại trạng thái, bắt đầu đếm giờ
     setRun(data);
@@ -117,8 +124,7 @@ export default function ArenaPage() {
     setRemaining(data.secondsPerQuestion);
     locked.current = false;
     qStart.current = Date.now();
-    setLive(data.live ? { challengeId: data.challengeId, opponentName: data.opponentName || null } : null);
-    setOppProg(null);
+    setLive(null);
     setLiveFinal(null);
     setPending(null);
     setCountdown(null);
@@ -171,21 +177,15 @@ export default function ArenaPage() {
   useEffect(() => {
     if (phase !== "matching" || countdown === null) return undefined;
     const t = setTimeout(() => {
-      if (countdown <= 1) beginRun(pending);
+      if (countdown <= 1) {
+        setCountdown(null);
+        setPhase("live"); // vào phòng realtime: cả hai cùng thấy một câu
+      }
       else setCountdown(countdown - 1);
     }, 1000);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, countdown, pending]);
-
-  // Đang chơi trận trực tuyến: cập nhật tiến độ của đối thủ.
-  useEffect(() => {
-    if (phase !== "play" || !live?.challengeId) return undefined;
-    const t = setInterval(() => {
-      arenaService.liveStatus(live.challengeId).then((r) => setOppProg(r.data)).catch(() => {});
-    }, 1500);
-    return () => clearInterval(t);
-  }, [phase, live?.challengeId]);
 
   // Đã xong mà bạn kia chưa xong: chờ kết quả cuối.
   useEffect(() => {
@@ -313,11 +313,9 @@ export default function ArenaPage() {
   }, [run, idx, refreshUser, loadOverview]);
 
   async function quitRun() { // [ĐT] nút Thoát → gọi finish, câu chưa làm tính sai
-    const msg = live
-      ? "Thoát trận đấu trực tuyến? Các câu chưa làm tính là sai, nếu đối thủ chơi xong em sẽ bị tính thua."
-      : run?.challengeId
-      ? "Thoát trận thách đấu? Các câu chưa làm tính là sai và kết quả được tính luôn."
-      : "Thoát lượt thi? Các câu chưa làm tính là sai, lượt thi được nộp với số câu đã làm.";
+    const msg = run?.challengeId
+      ? "Thoát trận thách đấu? Các câu chưa làm tính là sai và nộp bài luôn."
+      : "Thoát giữa chừng? Các câu chưa làm tính là sai.";
     if (!(await dialog.confirm({ message: msg, confirmText: "Thoát", cancelText: "Chơi tiếp", danger: true }))) return;
     locked.current = true;
     stopSpeaking();
@@ -382,8 +380,8 @@ export default function ArenaPage() {
   // ====================== MÀN GHÉP CẶP ======================
   if (phase === "matching") {
     return (
-      <div className="page">
-        <div className="mx-auto max-w-xl rounded-[2rem] bg-white p-8 text-center shadow-elevation-2">
+      <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-gradient-to-b from-violet-50 to-sky-50 p-4">
+        <div className="m-auto w-full max-w-xl rounded-[1.5rem] bg-white p-8 text-center shadow-elevation-2">
           <OwlMascot className="mx-auto h-24 w-24" />
           {countdown === null ? (
             <>
@@ -406,13 +404,39 @@ export default function ArenaPage() {
     );
   }
 
+  // ====================== MÀN ĐẤU TRỰC TUYẾN (REALTIME) ======================
+  if (phase === "live" && live?.challengeId) {
+    return (
+      <LiveMatch
+        challengeId={live.challengeId}
+        opponentName={live.opponentName}
+        subjectName={subjectName}
+        onEnd={(res, final) => {
+          setResult(res);
+          setLiveFinal(final);
+          setPending(null);
+          setPhase("result");
+          refreshUser?.().catch?.(() => {});
+          loadOverview();
+        }}
+        onLeave={() => {
+          setPending(null);
+          setLive(null);
+          setPhase("lobby");
+          refreshUser?.().catch?.(() => {});
+          loadOverview();
+        }}
+      />
+    );
+  }
+
   // ====================== MÀN CHƠI ======================
   if (phase === "play" && run) {
     const q = run.questions[idx];
     const isFifty = q.choices.length >= 3;
     const choiceImgs = hasChoiceImages(q);
     return (
-      <MatchScreen busy={busy} choiceImgs={choiceImgs} combo={combo} error={error} feedback={feedback} hidden={hidden} idx={idx} isFifty={isFifty} lifeUsed={lifeUsed} live={live} marks={marks} oppProg={oppProg} picked={picked} q={q} quitRun={quitRun} remaining={remaining} run={run} score={score} secondsPerQuestion={secondsPerQuestion} subjectName={subjectName} submitAnswer={submitAnswer} useFifty={useFifty} />
+      <MatchScreen busy={busy} choiceImgs={choiceImgs} combo={combo} error={error} feedback={feedback} hidden={hidden} idx={idx} isFifty={isFifty} lifeUsed={lifeUsed} marks={marks} picked={picked} q={q} quitRun={quitRun} remaining={remaining} run={run} score={score} secondsPerQuestion={secondsPerQuestion} subjectName={subjectName} submitAnswer={submitAnswer} useFifty={useFifty} />
     );
   }
 
@@ -442,11 +466,11 @@ export default function ArenaPage() {
             cls: "from-violet-500 to-indigo-600",
             sub: `${duel.direct ? "Bạn ấy" : "Các bạn trong lớp"} có ${duel.hours || 24} giờ để nhận lời. Có kết quả, bị từ chối hay hết hạn em đều được báo.`,
           }
-        : { text: result.score >= 9 ? "Xuất sắc!" : result.score >= 6 ? "Giỏi lắm!" : "Cố lên nào!", cls: "from-primary to-emerald-500", sub: `${subjectName} · ${result.total} câu` };
+        : { text: result.score >= 9 ? "Xuất sắc!" : result.score >= 6 ? "Giỏi lắm!" : "Cố lên nào!", cls: "from-primary to-sky-500", sub: `${subjectName} · ${result.total} câu` };
     return (
       <div>
         <div className="page">
-          <MatchResult banner={banner} loadOverview={loadOverview} marks={marks} ov={ov} result={result} setOv={setOv} setPhase={setPhase} />
+          <MatchResult banner={banner} loadOverview={loadOverview} ov={ov} result={result} setOv={setOv} setPhase={setPhase} />
         </div>
       </div>
     );
@@ -456,7 +480,7 @@ export default function ArenaPage() {
   const tier = ov?.tier;
   return (
     <div>
-      <ArenaLobby acceptChallenge={acceptChallenge} allNotes={allNotes} busy={busy} cancelChallenge={cancelChallenge} declineChallenge={declineChallenge} duelCardRef={duelCardRef} duelOpen={duelOpen} error={error} friends={friends} loadOverview={loadOverview} openDuelPicker={openDuelPicker} ov={ov} setAllNotes={setAllNotes} setDuelOpen={setDuelOpen} setSubjectId={setSubjectId} setTab={setTab} setTarget={setTarget} startChallenge={startChallenge} startLive={startLive} startSolo={startSolo} subjectId={subjectId} subjectName={subjectName} subjects={subjects} tab={tab} target={target} tier={tier} user={user} />
+      <ArenaLobby acceptChallenge={acceptChallenge} allNotes={allNotes} busy={busy} cancelChallenge={cancelChallenge} declineChallenge={declineChallenge} duelCardRef={duelCardRef} duelOpen={duelOpen} friends={friends} loadOverview={loadOverview} openDuelPicker={openDuelPicker} ov={ov} setAllNotes={setAllNotes} setDuelOpen={setDuelOpen} setSubjectId={setSubjectId} setTarget={setTarget} startChallenge={startChallenge} startLive={startLive} startSolo={startSolo} subjectId={subjectId} subjectName={subjectName} subjects={subjects} target={target} tier={tier} user={user} />
     </div>
   );
 }

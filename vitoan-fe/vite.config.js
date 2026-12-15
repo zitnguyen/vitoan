@@ -20,6 +20,11 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
+      "/socket.io": {
+        target: "http://localhost:9002",
+        ws: true,
+        changeOrigin: true,
+      },
       "/uploads": {
         target: "http://localhost:9002",
         changeOrigin: true,
