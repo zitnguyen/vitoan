@@ -162,7 +162,7 @@ export default function App() {
     <div className={isChatRoute ? "flex h-dvh flex-col overflow-hidden" : "flex min-h-screen flex-col"}>
       <ScrollToTop />
       {!hideChrome && <SiteHeader />}
-      <main className={isChatRoute ? "min-h-0 flex-1" : "min-h-[75vh] flex-1"}>
+      <main className={isChatRoute ? "min-h-0 flex-1" : "min-h-screen flex-1"}>
         <Routes>
           {[...publicRoutes, ...studentRoutes, ...sharedRoutes, ...adminRoutes].map(([path, element]) => (
             <Route key={path} path={path} element={element} />

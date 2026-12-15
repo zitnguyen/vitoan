@@ -43,7 +43,7 @@ export default function ChatReply({ text }) {
           const items = line.replace(/^(VD|Ví dụ)\s*:/i, "").split(/[|;]/).map((s) => s.trim()).filter(Boolean);
           return (
             <div key={i} className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-extrabold uppercase tracking-wide text-slate-400">Ví dụ</span>
+              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Ví dụ</span>
               {items.map((it, k) => (
                 <span key={k} className={cn("rounded-full px-3 py-1 text-sm font-bold", CHIP_COLORS[k % CHIP_COLORS.length])}>
                   {it}

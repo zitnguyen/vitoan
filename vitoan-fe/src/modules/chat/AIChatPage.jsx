@@ -229,7 +229,7 @@ export default function AIChatPage() {
               <button
                 type="button"
                 onClick={() => (listening ? stop() : start())}
-                aria-label="Nói bằng giọng"
+                aria-label="Hỏi bằng giọng nói"
                 className={cn(
                   "flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition",
                   listening ? "bg-red-100 text-red-500" : "bg-slate-100 text-slate-500 hover:bg-primary/10 hover:text-primary"

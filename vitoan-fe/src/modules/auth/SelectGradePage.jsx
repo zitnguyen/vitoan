@@ -51,7 +51,7 @@ export default function SelectGradePage() {
         <OwlMascot className="mx-auto h-32 w-32 drop-shadow-[0_16px_20px_rgba(11,35,64,0.18)]" />
         <h1 className="mt-4 font-display text-4xl font-black text-[#0b2340] sm:text-5xl">Em đang học lớp mấy?</h1>
         <p className="mt-3 text-lg font-semibold text-slate-500">
-          Chọn lớp để ViToan gợi ý đúng bài học phù hợp với em nhé.
+          Chọn lớp để ViToan mở đúng bài của em nhé.
         </p>
 
         {loading ? (
@@ -69,7 +69,7 @@ export default function SelectGradePage() {
                   type="button"
                   disabled={Boolean(submittingId)}
                   onClick={() => handleSelect(grade._id)}
-                  className={`group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-[1.75rem] bg-gradient-to-br px-3 pb-5 pt-6 text-center shadow-elevation-1 transition hover:-translate-y-1.5 hover:shadow-elevation-2 disabled:cursor-not-allowed disabled:opacity-60 ${st.bg}`}
+                  className={`group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-[1.25rem] bg-gradient-to-br px-3 pb-5 pt-6 text-center shadow-elevation-1 transition hover:-translate-y-1.5 hover:shadow-elevation-2 disabled:cursor-not-allowed disabled:opacity-60 ${st.bg}`}
                 >
                   <Img3D name={st.icon} className="absolute right-2 top-2 h-9 w-9 opacity-90 transition group-hover:rotate-12 group-hover:scale-110" />
                   <span className={`flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br font-display text-5xl font-black text-white shadow-lg transition group-hover:scale-110 ${st.num}`}>

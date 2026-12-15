@@ -11,9 +11,9 @@ const GOALS = [
   { n: 10, label: "Thử thách", hint: "10 bài mỗi ngày · cho bạn nhỏ siêng năng" },
 ];
 const FEATURES = [
-  { icon: "books", title: "Học & luyện tập", text: "Video, kiến thức cần nhớ và bài luyện tập chấm từng câu." },
+  { icon: "books", title: "Học & luyện tập", text: "Video, kiến thức cần nhớ và bài luyện tập được chấm ngay." },
   { icon: "brain", title: "Ôn câu hay sai", text: "ViToan nhắc em ôn đúng những câu đã sai để nhớ chắc." },
-  { icon: "game", title: "Thi đấu đấu trường", text: "Thi đấu với bạn cùng lớp, lên hạng Đồng → Kim cương." },
+  { icon: "game", title: "Đấu trường", text: "Thi đấu với bạn cùng lớp, lên hạng Đồng → Kim cương." },
   { icon: "gift", title: "Đổi quà", text: "Điểm thưởng đổi khung ảnh, danh hiệu, màu tên." },
 ];
 
@@ -35,12 +35,12 @@ export default function OnboardingModal() {
 
   return (
     <Overlay className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 px-4 backdrop-blur-sm" label="Chào mừng em đến ViToan">
-      <div className="w-full max-w-lg overflow-clip rounded-[2rem] bg-white shadow-[0_30px_80px_-20px_rgba(11,35,64,0.6)]">
+      <div className="w-full max-w-lg overflow-clip rounded-[1.5rem] bg-white shadow-[0_30px_80px_-20px_rgba(11,35,64,0.6)]">
         <div className="relative bg-gradient-to-br from-sky-100 via-violet-100 to-pink-100 px-6 pb-4 pt-6 text-center">
           <OwlMascot className="mx-auto h-24 w-24" />
           <div className="mt-2 flex justify-center gap-1.5">
             {[0, 1, 2].map((i) => (
-              <span key={i} className={cn("h-2 rounded-full transition-all", i === step ? "w-8 bg-primary" : "w-2 bg-slate-300")} />
+              <span key={i} className={cn("h-2 rounded-full transition-[width,background-color]", i === step ? "w-8 bg-primary" : "w-2 bg-slate-300")} />
             ))}
           </div>
         </div>
@@ -50,7 +50,7 @@ export default function OnboardingModal() {
             <div className="text-center">
               <p className="font-display text-3xl font-black text-slate-800">Chào {firstName}!</p>
               <p className="mt-2 text-lg font-semibold text-slate-600">Mình là cú ViToan. Mình sẽ đồng hành cùng em học Toán và Tiếng Việt mỗi ngày thật vui!</p>
-              <button type="button" onClick={() => setStep(1)} className="mt-6 w-full rounded-full bg-primary py-3 font-display text-lg font-black text-white shadow-[0_4px_0_0_#049245] transition hover:-translate-y-0.5">
+              <button type="button" onClick={() => setStep(1)} className="mt-6 w-full rounded-full bg-primary py-3 font-display text-lg font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5">
                 Bắt đầu thôi
               </button>
             </div>
@@ -76,7 +76,7 @@ export default function OnboardingModal() {
                   </button>
                 ))}
               </div>
-              <button type="button" onClick={() => setStep(2)} className="mt-5 w-full rounded-full bg-primary py-3 font-display text-lg font-black text-white shadow-[0_4px_0_0_#049245] transition hover:-translate-y-0.5">
+              <button type="button" onClick={() => setStep(2)} className="mt-5 w-full rounded-full bg-primary py-3 font-display text-lg font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5">
                 Tiếp tục
               </button>
             </div>
@@ -94,7 +94,7 @@ export default function OnboardingModal() {
                   </div>
                 ))}
               </div>
-              <button type="button" disabled={saving} onClick={finish} className="mt-5 w-full rounded-full bg-primary py-3 font-display text-lg font-black text-white shadow-[0_4px_0_0_#049245] transition hover:-translate-y-0.5 disabled:opacity-60">
+              <button type="button" disabled={saving} onClick={finish} className="mt-5 w-full rounded-full bg-primary py-3 font-display text-lg font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5 disabled:opacity-60">
                 {saving ? "Đang lưu..." : "Vào học ngay!"}
               </button>
             </div>

@@ -156,7 +156,7 @@ export default function ForgotPasswordPage() {
     <div className="relative overflow-clip">
       <BlobBackground className="pointer-events-none absolute inset-0 -z-10" />
       <div className="mx-auto flex max-w-4xl items-center justify-center px-4 py-6 md:py-10">
-        <div className="grid w-full grid-cols-1 overflow-clip rounded-[2rem] bg-white shadow-[0_30px_70px_-30px_rgba(11,35,64,0.45)] md:grid-cols-2">
+        <div className="grid w-full grid-cols-1 overflow-clip rounded-[1.5rem] bg-white shadow-[0_30px_70px_-30px_rgba(11,35,64,0.45)] md:grid-cols-2">
           <div className="relative hidden flex-col items-center justify-center overflow-clip p-10 text-center md:flex" style={{ background: "linear-gradient(150deg,#d7f5e3 0%,#e6f7d4 55%,#fff6d6 100%)" }}>
             <div aria-hidden className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/50 blur-2xl" />
             <OwlMascot className="relative h-44 w-44 drop-shadow-[0_16px_20px_rgba(11,35,64,0.18)]" covering={passwordFocused} shake={shake} />
