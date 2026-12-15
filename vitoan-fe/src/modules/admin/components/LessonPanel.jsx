@@ -1,3 +1,4 @@
+import { assetUrl } from "../../../lib/assetUrl.js";
 import { Link } from "react-router-dom";
 import { Plus, Pencil, Trash2, X, ArrowUp, ArrowDown, ExternalLink, ChevronRight, Video, BookOpen, ListChecks, Dumbbell } from "lucide-react";
 import Button from "../../../components/ui/Button.jsx";
@@ -196,7 +197,7 @@ export default function LessonPanel({ activeChapter, busy, chapterId, chapters, 
                         <Pencil className="h-4 w-4" />
                       </IconButton>
                       <a
-                        href={`/bai/${lesson._id}`}
+                        href={assetUrl(`/bai/${lesson._id}`)}
                         target="_blank"
                         rel="noreferrer"
                         title="Xem như học sinh"

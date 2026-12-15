@@ -1,3 +1,4 @@
+import { API_BASE } from "./assetUrl.js";
 let currentAudio = null;
 
 export function speak(text) {
@@ -6,7 +7,7 @@ export function speak(text) {
     currentAudio.pause();
     currentAudio.src = "";
   }
-  const audio = new Audio(`/api/tts/speak?text=${encodeURIComponent(text)}`);
+  const audio = new Audio(`${API_BASE}/tts/speak?text=${encodeURIComponent(text)}`);
   currentAudio = audio;
   audio.play().catch(() => {
   });

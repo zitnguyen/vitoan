@@ -1,3 +1,4 @@
+import { assetUrl } from "../../../lib/assetUrl.js";
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, BookOpen, ListChecks, Dumbbell, Image } from "lucide-react";
@@ -70,7 +71,7 @@ export default function AdminLessonHeader({ lesson, active, version = 0 }) {
         <div className="flex flex-wrap items-center gap-2">
           <IdBadge id={lesson._id} label="ID" always />
           <a
-            href={`/bai/${lesson._id}`}
+            href={assetUrl(`/bai/${lesson._id}`)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 hover:text-primary"

@@ -1,10 +1,30 @@
 import axios from "axios";
+import { API_BASE, BASE_URL, assetUrl } from "../lib/assetUrl.js";
 
 const axiosClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "/api",
+  baseURL: API_BASE,
   withCredentials: true,
   timeout: 15000,
 });
+
+
+// Khi web chạy dưới đường dẫn con (vd /vitoan/), ảnh lưu trong CSDL dạng "/uploads/.." phải được gắn
+// tiền tố khi hiển thị; ngược lại khi gửi lên máy chủ thì bỏ tiền tố để CSDL luôn lưu dạng gốc
+// (dùng chung được giữa máy dev chạy ở "/" và bản trên VPS).
+const ASSET_PREFIXES = ["/uploads/"];
+const isAsset = (v) => typeof v === "string" && ASSET_PREFIXES.some((p) => v.startsWith(p));
+function mapStrings(value, fn) {
+  if (typeof value === "string") return fn(value);
+  if (Array.isArray(value)) return value.map((v) => mapStrings(v, fn));
+  if (value && Object.getPrototypeOf(value) === Object.prototype) {
+    const out = {};
+    for (const k of Object.keys(value)) out[k] = mapStrings(value[k], fn);
+    return out;
+  }
+  return value;
+}
+const addBase = (v) => (isAsset(v) ? assetUrl(v) : v);
+const stripBase = (v) => (typeof v === "string" && v.startsWith(BASE_URL + "uploads/") ? "/" + v.slice(BASE_URL.length) : v);
 
 function getStoredAuth() {
   try {
@@ -22,6 +42,7 @@ function setStoredAuth(auth) {
 let refreshPromise = null;
 
 axiosClient.interceptors.request.use((config) => {
+  if (BASE_URL !== "/" && config.data && typeof config.data === "object") config.data = mapStrings(config.data, stripBase);
   const auth = getStoredAuth();
   if (auth?.accessToken) {
     config.headers.Authorization = `Bearer ${auth.accessToken}`;
@@ -30,7 +51,7 @@ axiosClient.interceptors.request.use((config) => {
 });
 
 axiosClient.interceptors.response.use(
-  (response) => response.data,
+  (response) => (BASE_URL === "/" ? response.data : mapStrings(response.data, addBase)),
   async (error) => {
     const original = error.config;
     const status = error.response?.status;

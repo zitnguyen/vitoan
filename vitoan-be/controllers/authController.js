@@ -2,7 +2,7 @@
 // Riêng cookie refresh token là việc của tầng HTTP nên đặt ở đây.
 const authService = require("../services/authService");
 const profileService = require("../services/profileService");
-const { setRefreshCookie } = require("../utils/tokens");
+const { setRefreshCookie, clearRefreshCookie, REFRESH_COOKIE } = require("../utils/tokens");
 const handle = require("../utils/asyncHandler");
 
 // Đăng nhập thành công: refresh token vào cookie httpOnly, access token trả trong JSON.
@@ -31,10 +31,10 @@ const uploadAvatar = handle(async (req, res) => res.json({ success: true, data: 
 const changePassword = handle(async (req, res) => res.json({ success: true, data: await profileService.changePassword(req.user._id, req.body), message: "Cập nhật mật khẩu thành công" }));
 
 // ----- Phiên đăng nhập -----
-const refresh = handle(async (req, res) => res.json({ success: true, data: await authService.refreshAccessToken(req.cookies?.refreshToken) }));
+const refresh = handle(async (req, res) => res.json({ success: true, data: await authService.refreshAccessToken(req.cookies?.[REFRESH_COOKIE]) }));
 
 function logout(req, res) {
-  res.clearCookie("refreshToken");
+  clearRefreshCookie(res);
   res.json({ success: true, data: null });
 }
 

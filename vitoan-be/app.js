@@ -38,6 +38,8 @@ const uploadRoutes = require("./routes/uploadRoutes");
 const articleRoutes = require("./routes/articleRoutes");
 
 const app = express();
+// Chạy sau nginx (VPS): lấy IP thật từ X-Forwarded-For để giới hạn lượt gọi theo từng người dùng.
+if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || 1);
 
 app.use((req, res, next) => {
   req.requestId = Math.random().toString(36).slice(2);

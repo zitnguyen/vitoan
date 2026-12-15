@@ -1,4 +1,5 @@
 import axiosClient from "./axiosClient";
+import { API_BASE } from "../lib/assetUrl.js";
 
 export const authService = {
   register: (payload) => axiosClient.post("/auth/register", payload),
@@ -151,7 +152,7 @@ export const attemptService = {
     } catch {
       // bỏ qua
     }
-    return fetch(`${import.meta.env.VITE_API_URL || "/api"}/attempts/learning`, {
+    return fetch(`${API_BASE}/attempts/learning`, {
       method: "PUT",
       keepalive: true,
       credentials: "include",
@@ -259,7 +260,7 @@ export const uploadService = {
 
 export const reviewSessionService = {
   summary: () => axiosClient.get("/practice-review/summary"),
-  session: () => axiosClient.post("/practice-review/session"),
+  session: (lesson) => axiosClient.post("/practice-review/session", { lesson }),
   answer: (payload) => axiosClient.post("/practice-review/answer", payload),
 };
 

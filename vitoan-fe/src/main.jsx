@@ -11,8 +11,15 @@ import "@fontsource/nunito/vietnamese-800.css";
 import "@fontsource/nunito/latin-800.css";
 import "@fontsource/nunito/vietnamese-900.css";
 import "@fontsource/nunito/latin-900.css";
+import "@fontsource/baloo-2/vietnamese-600.css";
+import "@fontsource/baloo-2/latin-600.css";
+import "@fontsource/baloo-2/vietnamese-700.css";
+import "@fontsource/baloo-2/latin-700.css";
+import "@fontsource/baloo-2/vietnamese-800.css";
+import "@fontsource/baloo-2/latin-800.css";
 import "./index.css";
 import App from "./App.jsx";
+import { ROUTER_BASENAME } from "./lib/assetUrl.js";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
 import { DialogProvider } from "./context/DialogContext.jsx";
@@ -30,7 +37,7 @@ const router = createBrowserRouter([
       </ToastProvider>
     ),
   },
-]);
+], { basename: ROUTER_BASENAME });
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
