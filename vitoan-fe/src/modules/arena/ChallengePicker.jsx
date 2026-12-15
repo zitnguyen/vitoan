@@ -35,7 +35,7 @@ export function ChallengePicker({ friends, target, setTarget, subjectName, hours
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 pb-4 pt-5">
           <div>
             <p className="font-display text-xl font-black text-slate-800">Đấu thách đấu</p>
-            <p className="text-sm font-semibold text-slate-500">{subjectName ? `Môn ${subjectName} · ` : ""}10 câu, em chơi trước</p>
+            <p className="text-sm font-semibold text-slate-500">{subjectName ? `Môn ${subjectName} · ` : ""}10 câu, em làm trước</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Đóng" className="rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600">
             <X className="h-5 w-5" />
@@ -72,7 +72,7 @@ export function ChallengePicker({ friends, target, setTarget, subjectName, hours
             <p className="px-3 py-6 text-center text-sm font-semibold text-slate-400">{q ? "Không tìm thấy bạn nào." : "Lớp chưa có bạn nào khác."}</p>
           ) : (
             <>
-              {!q && <p className="px-3 pb-1 pt-3 text-xs font-black uppercase tracking-wider text-slate-400">Bạn cùng lớp ({friends.length})</p>}
+              {!q && <p className="px-3 pb-1 pt-3 text-xs font-extrabold uppercase tracking-wider text-slate-400">Bạn cùng lớp ({friends.length})</p>}
               {list.map((f) => (
                 <button key={f.id} type="button" onClick={() => setTarget(f.id)} className={row(target === f.id)}>
                   <UserAvatar user={{ _id: f.id, fullName: f.name, avatarUrl: f.avatarUrl, equippedFrame: f.equippedFrame }} size="h-10 w-10" decoSize="text-xs" showVip={false} />

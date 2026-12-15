@@ -61,7 +61,7 @@ export function TimerRing({ remaining, total }) {
     <div className={cn("relative h-16 w-16 shrink-0", low && "animate-pulse")}>
       <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90">
         <circle cx="32" cy="32" r={r} stroke="#e2e8f0" strokeWidth="7" fill="none" />
-        <circle cx="32" cy="32" r={r} stroke={low ? "#ef4444" : "#00b14f"} strokeWidth="7" fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} />
+        <circle cx="32" cy="32" r={r} stroke={low ? "#ef4444" : "#2563eb"} strokeWidth="7" fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} />
       </svg>
       <span className={cn("absolute inset-0 flex items-center justify-center font-display text-2xl font-black", low ? "text-red-500" : "text-slate-800")}>{Math.ceil(remaining)}</span>
     </div>
