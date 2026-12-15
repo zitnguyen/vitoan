@@ -72,7 +72,7 @@ export function DialogProvider({ children }) {
               <button
                 ref={okRef}
                 type="button"
-                className={cn(BTN, dlg.danger ? "bg-rose-500 text-white shadow-[0_4px_0_0_#be123c] hover:bg-rose-600" : "bg-primary text-white shadow-[0_4px_0_0_#049245] hover:bg-primary-dark")}
+                className={cn(BTN, dlg.danger ? "bg-rose-500 text-white shadow-[0_4px_0_0_#be123c] hover:bg-rose-600" : "bg-primary text-white shadow-[0_4px_0_0_#1d4ed8] hover:bg-primary-dark")}
                 onClick={() => close(true)}
               >
                 {dlg.confirmText || (dlg.kind === "alert" ? "Đã hiểu" : "Đồng ý")}

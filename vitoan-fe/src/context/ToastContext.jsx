@@ -25,7 +25,7 @@ function ToastItem({ toast: t, onDismiss }) {
         <button
           type="button"
           onClick={() => onDismiss(t.id)}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-300 transition hover:bg-slate-100 hover:text-slate-500 active:scale-90"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-300 transition hover:bg-slate-100 hover:text-slate-500 active:scale-[0.96]"
           aria-label="Đóng thông báo"
         >
           <X className="h-4 w-4" strokeWidth={2.5} />

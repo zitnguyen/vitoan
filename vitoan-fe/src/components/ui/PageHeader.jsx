@@ -21,22 +21,20 @@ export function HeaderStat({ value, label, icon: Icon }) {
   );
 }
 
-export default function PageHeader({ icon: Icon, title, subtitle, tone = "green", right, className }) {
+// Tiêu đề trang gọn: một hàng, không khung màu lớn để nhường chỗ cho nội dung chính
+export default function PageHeader({ icon: Icon, title, subtitle, right, className }) {
   return (
-    <div
-      className={cn("relative flex flex-wrap items-center gap-x-5 gap-y-4 overflow-clip rounded-[1.75rem] px-5 py-5 sm:px-7", className)}
-      style={{ background: TONES[tone] || TONES.green }}
-    >
+    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-3 pb-1", className)}>
       {Icon && (
-        <span className="hidden h-16 w-16 shrink-0 items-center justify-center sm:flex">
-          <Icon className="h-16 w-16" />
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white shadow-elevation-1 ring-1 ring-slate-200">
+          <Icon className="h-8 w-8" />
         </span>
       )}
-      <div className="relative min-w-[14rem] flex-1">
-        <h1 className="font-display text-2xl font-black leading-tight text-[#0b2340] sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-2xl font-semibold text-slate-600">{subtitle}</p>}
+      <div className="min-w-[12rem] flex-1">
+        <h1 className="font-display text-2xl font-black leading-tight text-[#0b2340] sm:text-[1.7rem]">{title}</h1>
+        {subtitle && <p className="text-sm font-semibold text-slate-500 sm:text-base">{subtitle}</p>}
       </div>
-      {right && <div className="relative flex w-full flex-wrap gap-3 sm:w-auto">{right}</div>}
+      {right && <div className="flex w-full flex-wrap gap-3 sm:w-auto">{right}</div>}
     </div>
   );
 }

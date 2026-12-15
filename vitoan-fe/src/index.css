@@ -45,8 +45,9 @@ html {
 /* Biến đổ bóng cho shadow-elevation-1/2 (xem tailwind.config.js) */
 :root {
   /* Phong cách hiện đại (giống trang chủ): bóng mềm, không viền */
-  --elev-1: 0 1px 2px rgb(11 35 64 / 0.04), 0 10px 28px -14px rgb(11 35 64 / 0.22);
-  --elev-2: 0 2px 4px rgb(11 35 64 / 0.04), 0 18px 44px -20px rgb(11 35 64 / 0.3);
+  /* Claymorphism: bóng đôi, viền sáng bên trong như khối đất sét mềm */
+  --elev-1: inset 0 2px 0 rgb(255 255 255 / 0.9), inset 0 -3px 0 rgb(37 99 235 / 0.07), 0 10px 22px -12px rgb(30 64 175 / 0.32);
+  --elev-2: inset 0 2px 0 rgb(255 255 255 / 0.9), inset 0 -4px 0 rgb(37 99 235 / 0.08), 0 20px 40px -18px rgb(30 64 175 / 0.4);
 }
 .admin-ui {
   --elev-1: 0 0 0 1px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
@@ -65,19 +66,70 @@ html {
 body {
   @apply text-slate-800 antialiased;
   /* Nền chung mọi trang: hình sticker học đường (chữ, số, ngôi sao, mây…) phủ lên nền gradient pastel */
-  background-color: #f5f3ff;
-  background-image: url("/bg-stickers.svg"), linear-gradient(180deg, #e8f6ff 0%, #fdeef6 45%, #f1edff 100%);
-  background-size: 560px 560px, 100% 100%;
-  background-attachment: fixed, fixed;
+  background-color: #eff6ff;
+  /* Nền sạch: chỉ một dải xanh rất nhạt để thẻ trắng nổi lên, bỏ hình sticker gây rối mắt */
+  background-image: linear-gradient(180deg, #e6f0ff 0%, #f3f7ff 320px, #f6f9ff 100%);
+  background-attachment: fixed;
   font-family: "Nunito", system-ui, sans-serif;
   overflow-x: clip;
 }
 
 /* Khung trang dùng chung cho mọi trang học sinh: cùng độ rộng với header/footer,
    lề đều, không để khoảng trống thừa trên/dưới. */
+
+/* ===== Tinh chỉnh chữ, nhịp và tương tác nhỏ ===== */
+html {
+  /* Neo trang không bị thanh menu dính che mất tiêu đề */
+  scroll-padding-top: 5.5rem;
+}
+/* Tiêu đề: sát hơn một chút, cân đều dòng; đoạn văn không chừa một chữ lẻ ở dòng cuối */
+.font-display {
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+/* Số đổi liên tục (điểm, đồng hồ, tỉ số) giữ bề ngang cố định để không nhảy */
+.tnum, time, [data-tnum] { font-variant-numeric: tabular-nums; }
+/* Nút nhấn xuống 0.96 cho mọi nút chưa tự khai báo; nút bị khóa thì đứng yên */
+button:not(:disabled):not([class*="active:scale"]):active,
+[role="button"]:not([aria-disabled="true"]):not([class*="active:scale"]):active {
+  scale: 0.96;
+}
+button:disabled:active, [aria-disabled="true"]:active {
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  scale: 1;
+}
+/* Xuất hiện lần lượt: dùng cho các khối trang chủ, cách nhau 100ms */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.rise {
+  animation: rise-in 0.3s ease-out both;
+  animation-delay: calc(var(--i, 0) * 100ms);
+}
+
 @layer components {
   .page {
     @apply mx-auto w-full max-w-[92rem] lg:px-8 px-4 py-5 sm:px-6;
+    animation: hien-dan 0.25s ease-out;
+  }
+  /* Tải nhanh thì không kịp thấy vòng xoay, đỡ cảm giác chớp trang */
+  .spinner {
+    animation: spin 1s linear infinite, hien-dan 0.2s ease-out 0.3s backwards;
+  }
+  @keyframes hien-dan {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
   .page-title {
     @apply font-display text-h2 text-slate-800;
@@ -97,14 +149,34 @@ body {
     @apply inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 font-black text-slate-500 shadow-sm ring-1 ring-slate-200 transition hover:text-slate-800 hover:ring-slate-300;
   }
   .pill-active {
-    @apply bg-gradient-to-r from-primary to-emerald-500 text-white shadow-[0_6px_16px_-8px_rgba(0,177,79,0.8)] ring-0 hover:text-white;
+    @apply bg-gradient-to-r from-primary to-sky-500 text-white shadow-[0_6px_16px_-8px_rgba(37,99,235,0.8)] ring-0 hover:text-white;
   }
 }
 
 .font-display {
-  font-family: "Nunito", system-ui, sans-serif;
-  font-weight: 900;
-  letter-spacing: -0.01em;
+  font-family: "Baloo 2", "Nunito", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+/* Truy cập: viền focus rõ cho người dùng bàn phím, con trỏ tay cho mọi thứ bấm được */
+:where(a, button, [role="button"], summary, select, input, textarea):focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+:where(button:not(:disabled), [role="button"], summary, label[for], select) {
+  cursor: pointer;
+}
+/* Người dùng tắt hiệu ứng chuyển động trong hệ điều hành → bỏ hoạt ảnh */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @keyframes toast-in {

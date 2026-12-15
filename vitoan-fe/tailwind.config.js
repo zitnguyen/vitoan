@@ -4,16 +4,23 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      // Mặc định ease-out và có cả thuộc tính scale để nút nhấn mượt
+      transitionTimingFunction: { DEFAULT: "cubic-bezier(0, 0, 0.2, 1)" },
+      transitionProperty: { DEFAULT: "color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, scale, filter, backdrop-filter" },
       colors: {
+        // Bảng màu Claymorphism cho ứng dụng học của trẻ em (ui-ux-pro-max): xanh học tập + cam ấm + hồng vui.
+        // Xanh lá (emerald) chỉ dành cho "đúng/hoàn thành" nên không còn là màu chủ đạo.
         primary: {
-          DEFAULT: "#00b14f",
-          dark: "#049245",
-          light: "#7fe3a8",
+          DEFAULT: "#2563eb",
+          dark: "#1d4ed8",
+          light: "#93c5fd",
         },
         secondary: {
-          DEFAULT: "#0091ff",
-          dark: "#0072cc",
+          DEFAULT: "#b45309",
+          dark: "#92400e",
         },
+        accent: "#db2777",
+        sun: "#fbbf24",
         math: "#0091ff",
         vietnamese: "#ff8a00",
         navy: "#0b2340",
@@ -21,7 +28,7 @@ export default {
       },
       fontFamily: {
         sans: ["Nunito", "system-ui", "sans-serif"],
-        display: ["Nunito", "system-ui", "sans-serif"],
+        display: ['"Baloo 2"', "Nunito", "system-ui", "sans-serif"],
       },
       // Elevation scale modeled on Material Design's dp-based shadow levels:
       // each step layers a tight "key light" shadow with a softer "ambient" shadow.
@@ -56,5 +63,6 @@ export default {
       },
     },
   },
+  future: { hoverOnlyWhenSupported: true },
   plugins: [],
 };

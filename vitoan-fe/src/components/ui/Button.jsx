@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { cn } from "../../lib/utils";
 
 const VARIANTS = {
-  primary: "bg-primary text-white shadow-[0_4px_0_0_#049245] hover:-translate-y-0.5 hover:bg-[#00bf55] active:translate-y-[3px] active:shadow-none",
+  primary: "bg-primary text-white shadow-[0_4px_0_0_#1d4ed8] hover:-translate-y-0.5 hover:bg-[#3b82f6] active:translate-y-[3px] active:shadow-none",
   outline: "bg-white text-slate-700 shadow-sm ring-1 ring-slate-200 hover:text-primary hover:ring-primary/50 active:translate-y-[2px]",
   ghost: "text-slate-600 hover:bg-slate-100",
 };
