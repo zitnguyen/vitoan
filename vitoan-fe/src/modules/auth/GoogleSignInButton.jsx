@@ -9,6 +9,9 @@ export default function GoogleSignInButton({ onSuccess, onError }) {
   const { loginWithGoogle } = useAuth();
   const buttonRef = useRef(null);
   const [ready, setReady] = useState(false);
+  // Callback giữ trong ref: cha tạo hàm mới mỗi lần gõ phím, không được để effect khởi tạo lại nút Google
+  const cbRef = useRef({ loginWithGoogle, onSuccess, onError });
+  cbRef.current = { loginWithGoogle, onSuccess, onError };
 
   useEffect(() => {
     if (!CLIENT_ID) return;
@@ -21,10 +24,10 @@ export default function GoogleSignInButton({ onSuccess, onError }) {
         client_id: CLIENT_ID,
         callback: async (response) => {
           try {
-            const user = await loginWithGoogle(response.credential);
-            onSuccess?.(user);
+            const user = await cbRef.current.loginWithGoogle(response.credential);
+            cbRef.current.onSuccess?.(user);
           } catch (err) {
-            onError?.(err.apiMessage || "Đăng nhập Google thất bại");
+            cbRef.current.onError?.(err.apiMessage || "Đăng nhập Google thất bại");
           }
         },
       });
@@ -56,14 +59,15 @@ export default function GoogleSignInButton({ onSuccess, onError }) {
     return () => {
       cancelled = true;
     };
-  }, [loginWithGoogle, onSuccess, onError]);
+  }, []);
 
   if (!CLIENT_ID) return null;
 
   return (
-    <div className="flex flex-col items-center">
-      <div ref={buttonRef} />
-      {!ready && <p className="mt-1 text-caption text-slate-400">Đang tải nút đăng nhập Google...</p>}
+    // min-h = chiều cao nút Google (44px): giữ chỗ từ đầu nên form bên dưới không bị đẩy xuống khi nút tải xong
+    <div className="relative flex min-h-[44px] flex-col items-center">
+      {!ready && <div aria-hidden className="absolute inset-x-0 top-0 mx-auto h-10 w-[320px] max-w-full animate-pulse rounded-md bg-slate-100" />}
+      <div ref={buttonRef} className="relative" />
     </div>
   );
 }

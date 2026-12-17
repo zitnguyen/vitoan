@@ -28,7 +28,7 @@ export default {
       },
       fontFamily: {
         sans: ["Nunito", "system-ui", "sans-serif"],
-        display: ['"Baloo 2"', "Nunito", "system-ui", "sans-serif"],
+        display: ["Nunito", "system-ui", "sans-serif"],
       },
       // Elevation scale modeled on Material Design's dp-based shadow levels:
       // each step layers a tight "key light" shadow with a softer "ambient" shadow.

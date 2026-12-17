@@ -1,9 +1,9 @@
 // Màn đấu trực tuyến THỜI GIAN THỰC: hai bạn cùng thấy một câu, ai bấm đúng trước được điểm
 // và cả hai cùng sang câu kế. Mọi diễn biến do máy chủ quyết định (WebSocket / socket.io).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { io } from "socket.io-client";
-import { BASE_URL } from "../../lib/assetUrl.js";
-import { arenaService } from "../../api/services";
+import { useBlocker } from "react-router-dom";
+import { assetUrl, withAssetBase } from "../../lib/assetUrl.js";
+import { openArenaSocket } from "./arenaSocket.js";
 import { useDialog } from "../../context/DialogContext.jsx";
 import { ChoiceImage } from "../practice/QuestionImage.jsx";
 import QuestionStage, { choiceGridClass, hasChoiceImages } from "../practice/QuestionStage.jsx";
@@ -16,24 +16,28 @@ import { cn } from "../../lib/utils";
 import { LETTERS } from "./arenaUi.jsx";
 import { TimerRing } from "./Board.jsx";
 
-// Địa chỉ máy chủ WebSocket: cùng nơi với API (đi qua proxy của Vite khi chạy local).
-function socketOrigin() {
-  const api = import.meta.env.VITE_API_URL;
-  return api && /^https?:\/\//.test(api) ? new URL(api).origin : window.location.origin;
-}
-
-const readToken = () => {
-  try {
-    return JSON.parse(localStorage.getItem("vitoan_auth") || "null")?.accessToken || "";
-  } catch {
-    return "";
-  }
-};
+const preload = (urls = []) =>
+  urls.forEach((u) => {
+    new Image().src = assetUrl(u);
+  });
 
 export default function LiveMatch({ challengeId, opponentName, subjectName, onEnd, onLeave }) {
   const dialog = useDialog();
   const socketRef = useRef(null);
+  // Bấm Back của trình duyệt giữa trận: hỏi lại, đồng ý thì báo rời trận (bị xử thua) rồi mới đi.
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => currentLocation.pathname !== nextLocation.pathname);
+  useEffect(() => {
+    if (blocker.state !== "blocked") return;
+    (async () => {
+      const ok = await dialog.confirm({ message: "Thoát trận đấu trực tuyến? Em sẽ bị tính thua và bạn kia thắng.", confirmText: "Thoát", cancelText: "Chơi tiếp", danger: true });
+      if (!ok) return blocker.reset();
+      socketRef.current?.emit("live:leave");
+      blocker.proceed();
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocker.state]);
   const offsetRef = useRef(0); // lệch giờ giữa máy chủ và máy này
+  const leftRef = useRef(0);
   const [status, setStatus] = useState("connecting"); // connecting | lobby | starting | question | reveal
   const [error, setError] = useState("");
   const [names, setNames] = useState({ me: "Em", opp: opponentName || "Bạn ấy" });
@@ -77,8 +81,7 @@ export default function LiveMatch({ challengeId, opponentName, subjectName, onEn
   }, []);
 
   useEffect(() => {
-    let retried = false;
-    const socket = io(socketOrigin(), { auth: (cb) => cb({ token: readToken() }), transports: ["websocket", "polling"], path: `${BASE_URL}socket.io` });
+    const socket = openArenaSocket();
     socketRef.current = socket;
 
     socket.on("connect", () => {
@@ -87,16 +90,10 @@ export default function LiveMatch({ challengeId, opponentName, subjectName, onEn
         if (ack && !ack.ok) setError(ack.message || "Không vào được phòng đấu");
       });
     });
-    // Token hết hạn: gọi một API bất kỳ để hệ thống tự làm mới token, rồi nối lại một lần.
-    socket.on("connect_error", (err) => {
-      if (err?.message === "unauthorized" && !retried) {
-        retried = true;
-        arenaService.overview().catch(() => {}).finally(() => socket.connect());
-      }
-    });
-
-    socket.on("live:state", (s) => {
+    socket.on("live:state", (raw) => {
+      const s = withAssetBase(raw);
       syncClock(s.serverNow);
+      preload(s.images);
       setNames({ me: s.me.name || "Em", opp: s.opp.name });
       setOppOnline(s.opp.online);
       setTotal(s.total);
@@ -114,18 +111,19 @@ export default function LiveMatch({ challengeId, opponentName, subjectName, onEn
     });
     socket.on("live:starting", (d) => {
       syncClock(d.serverNow);
+      preload(d.images);
       setStartsAt(d.startsAt);
       setStatus("starting");
     });
-    socket.on("live:question", showQuestion);
+    socket.on("live:question", (d) => showQuestion(withAssetBase(d)));
     socket.on("live:wrong", (d) => {
       setPicked(d.selectedIndex);
       setLocked(true);
     });
     socket.on("live:oppWrong", () => setOppLocked(true));
-    socket.on("live:reveal", showReveal);
+    socket.on("live:reveal", (d) => showReveal(withAssetBase(d)));
     socket.on("live:oppStatus", (d) => setOppOnline(d.online));
-    socket.on("live:end", (d) => onEnd(d.result, d.final));
+    socket.on("live:end", (d) => onEnd(withAssetBase(d.result), withAssetBase(d.final)));
     socket.on("live:gone", () => {
       setError("Trận đấu này đã kết thúc");
       setTimeout(onLeave, 1500);
@@ -140,9 +138,9 @@ export default function LiveMatch({ challengeId, opponentName, subjectName, onEn
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [challengeId]);
 
-  // Đồng hồ: cập nhật 4 lần mỗi giây để vòng đếm giờ chạy mượt.
+  // Đồng hồ: cập nhật 10 lần mỗi giây để vòng đếm giờ chạy mượt.
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 250);
+    const t = setInterval(() => setNow(Date.now()), 100);
     return () => clearInterval(t);
   }, []);
 
@@ -171,7 +169,8 @@ export default function LiveMatch({ challengeId, opponentName, subjectName, onEn
   }
 
   const serverNow = now + offsetRef.current;
-  const remaining = cur && status === "question" ? Math.max(0, (cur.endsAt - serverNow) / 1000) : 0;
+  if (cur && status === "question") leftRef.current = Math.max(0, (cur.endsAt - serverNow) / 1000);
+  const remaining = leftRef.current; // hiện đáp án thì kim dừng tại chỗ, không nhảy về 0
   const startIn = startsAt ? Math.max(0, Math.ceil((startsAt - serverNow) / 1000)) : 0;
 
   // ---------- chưa vào trận ----------
@@ -229,7 +228,7 @@ export default function LiveMatch({ challengeId, opponentName, subjectName, onEn
     <div className="fixed inset-0 z-40 flex flex-col bg-gradient-to-b from-sky-50 to-violet-50">
       <div className="mx-auto flex min-h-0 w-full max-w-[92rem] flex-1 flex-col p-3 sm:p-4 lg:px-8">
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-[1.5rem] bg-white p-4 shadow-elevation-2 sm:p-6">
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="-order-2 flex flex-wrap items-center gap-4">
             <button type="button" onClick={quit} title="Thoát trận" aria-label="Thoát trận" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700">
               <ChevronLeft className="h-6 w-6" />
             </button>
@@ -260,6 +259,7 @@ export default function LiveMatch({ challengeId, opponentName, subjectName, onEn
 
           <QuestionStage
             className="mt-4"
+            compact
             imageUrl={q.imageUrl}
             hasChoiceImages={imgs}
             prompt={
@@ -286,8 +286,8 @@ export default function LiveMatch({ challengeId, opponentName, subjectName, onEn
                       disabled={disabled}
                       onClick={() => choose(i)}
                       className={cn(
-                        "relative flex min-h-[4.5rem] flex-col items-center justify-center gap-1 rounded-2xl px-12 py-3 text-center text-xl font-bold ring-2 transition sm:text-2xl",
-                        imgs && "h-full min-h-0 px-3 pb-2 pt-10",
+                        "relative flex min-h-[3.25rem] flex-col sm:min-h-[4.5rem] items-center justify-center gap-1 rounded-2xl px-12 py-2 text-center text-xl sm:py-3 font-bold ring-2 transition sm:text-2xl",
+                        imgs && "h-full min-h-0 px-2 pb-1 pt-8 text-base leading-tight sm:px-3 sm:pb-2 sm:pt-10 sm:text-2xl",
                         isRight && "bg-emerald-50 text-emerald-700 ring-emerald-400",
                         mineWrong && "bg-rose-50 text-rose-600 ring-rose-400",
                         !isRight && !mineWrong && !disabled && "bg-white text-slate-700 shadow-[0_4px_0_0_#e2e8f0] ring-slate-200 hover:-translate-y-0.5 hover:ring-sky-300 active:translate-y-0.5",
@@ -308,12 +308,12 @@ export default function LiveMatch({ challengeId, opponentName, subjectName, onEn
             }
           />
 
-          <div className="mt-3 min-h-[3.5rem] shrink-0">
-            <div className={cn("flex items-center gap-3 rounded-2xl px-4 py-3", banner.cls)}>
-              <OwlMascot className="h-10 w-10 shrink-0" animated={false} covering={revealing ? reveal.winner !== "me" : locked} />
+          <div className="-order-1 mt-2 h-14 shrink-0 sm:order-none sm:mt-3 sm:h-auto sm:min-h-[3.5rem]">
+            <div className={cn("flex h-full items-center gap-3 overflow-hidden rounded-2xl px-3 py-1 sm:px-4 sm:py-3", banner.cls)}>
+              <OwlMascot className="hidden h-10 w-10 shrink-0 sm:block" animated={false} covering={revealing ? reveal.winner !== "me" : locked} />
               <div className="min-w-0">
-                <p className="font-display text-lg font-black">{banner.text}</p>
-                {revealing && reveal.winner !== "me" && reveal.explanation && <p className="text-sm font-semibold">Giải thích: {reveal.explanation}</p>}
+                <p className="font-display text-sm font-black leading-tight sm:text-lg">{banner.text}</p>
+                {revealing && reveal.winner !== "me" && reveal.explanation && <p className="line-clamp-2 text-xs font-semibold leading-tight sm:line-clamp-none sm:text-sm">Giải thích: {reveal.explanation}</p>}
               </div>
             </div>
           </div>

@@ -5,6 +5,17 @@ import autoprefixer from "autoprefixer";
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        // Thư viện lớn tách riêng: ít đổi nên trình duyệt giữ cache lâu, mỗi lần cập nhật chỉ tải lại phần code của web.
+        manualChunks: {
+          react: ["react", "react-dom", "react-router-dom"],
+          socket: ["socket.io-client"],
+        },
+      },
+    },
+  },
   css: {
     postcss: {
       plugins: [tailwindcss, autoprefixer],

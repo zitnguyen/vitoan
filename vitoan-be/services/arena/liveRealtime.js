@@ -19,9 +19,12 @@ const { getAllowedOrigins } = require("../../config/corsOrigins");
 const { publicQuestion } = require("./questionService");
 const { finishRun } = require("./runService");
 const { settleForfeit, finalizeAbandonedRun } = require("./cleanupService");
+const { setIo } = require("./realtimeBus");
+const { cancelLive } = require("./liveService");
 const { LIVE_QUESTION_SECONDS, LIVE_START_DELAY_MS, LIVE_REVEAL_MS, LIVE_RECONNECT_MS } = require("./constants");
 
 const JOIN_GRACE_MS = 60 * 1000; // vào phòng trễ quá 60 giây thì coi như bỏ trận
+const WAIT_DROP_MS = 5000; // người đang tìm trận đóng trang quá 5 giây thì huỷ phòng chờ
 const KEEP_ENDED_MS = 2 * 60 * 1000; // giữ phòng đã xong 2 phút cho bạn nào rớt mạng còn nhận được kết quả
 
 let io = null;
@@ -80,6 +83,13 @@ function questionFor(room, uid) {
   };
 }
 
+// Ảnh của cả bộ câu (không lộ đáp án) để hai máy tải trước, sang câu là hiện ngay.
+const imagesOf = (room) =>
+  room.questions.flatMap((doc) => {
+    const q = publicQuestion(doc);
+    return [q.imageUrl, ...(q.choiceImages || [])].filter(Boolean);
+  });
+
 // Toàn bộ trạng thái hiện tại: gửi khi vào phòng hoặc khi nối lại sau khi rớt mạng.
 function snapshot(room, uid) {
   const me = room.players.get(uid);
@@ -93,6 +103,7 @@ function snapshot(room, uid) {
     scores: scoresFor(room, uid),
     marks: room.results.map((r) => (r.winner === null ? "none" : r.winner === uid ? "me" : "opp")),
     startsAt: room.startsAt || null,
+    images: imagesOf(room),
     question: room.q && (room.phase === "question" || room.phase === "reveal") ? questionFor(room, uid) : null,
     reveal: room.phase === "reveal" ? revealFor(room, uid) : null,
   };
@@ -133,7 +144,7 @@ async function buildRoom(challengeId, userId) {
     final: {}, // kết quả cuối từng người (gửi lại nếu họ nối lại muộn)
   };
   // ai không vào phòng trong 60 giây → bỏ trận
-  for (const p of room.players.values()) p.offlineTimer = setTimeout(() => dropPlayer(room, p.id), JOIN_GRACE_MS);
+  for (const p of room.players.values()) p.offlineTimer = setTimeout(() => dropPlayer(room, p.id, "absent"), JOIN_GRACE_MS);
   return room;
 }
 
@@ -160,7 +171,7 @@ function maybeStart(room) {
   if (![...room.players.values()].every((p) => p.online)) return;
   room.phase = "starting";
   room.startsAt = Date.now() + LIVE_START_DELAY_MS;
-  emitAll(room, "live:starting", () => ({ startsAt: room.startsAt, serverNow: Date.now() }));
+  emitAll(room, "live:starting", () => ({ startsAt: room.startsAt, serverNow: Date.now(), images: imagesOf(room) }));
   room.timer = setTimeout(() => nextQuestion(room), LIVE_START_DELAY_MS);
 }
 
@@ -257,7 +268,7 @@ async function finishMatch(room) {
 }
 
 // Một bạn bỏ trận / mất kết nối quá lâu: bạn còn lại thắng.
-async function dropPlayer(room, loserUid) {
+async function dropPlayer(room, loserUid, reason = "disconnect") {
   if (room.ended) return;
   const winnerUid = otherOf(room, loserUid);
   const winner = room.players.get(winnerUid);
@@ -273,7 +284,7 @@ async function dropPlayer(room, loserUid) {
       if (r.modifiedCount) await Promise.all([...room.players.values()].map((p) => finalizeAbandonedRun(p.runId)));
       return;
     }
-    if (!(await settleForfeit(ch, winnerUid))) return; // đã được xử ở nơi khác
+    if (!(await settleForfeit(ch, winnerUid, { reason }))) return; // đã được xử ở nơi khác
     const result = await finishRun({ _id: winnerUid }, winner.runId);
     const loserRun = await ArenaRun.findById(room.players.get(loserUid).runId).select("score").lean();
     room.final[winnerUid] = { result, final: { result: "win", myScore: result.score, theirScore: loserRun?.score ?? 0, forfeit: true } };
@@ -291,12 +302,13 @@ function attach(server) {
   io = new Server(server, {
     cors: { origin: (origin, cb) => cb(null, !origin || allowed.length === 0 || allowed.includes(origin)), credentials: true },
   });
+  setIo(io);
 
   // Đăng nhập bằng cùng access token với API.
   io.use(async (socket, next) => {
     try {
       const decoded = jwt.verify(socket.handshake.auth?.token || "", process.env.JWT_SECRET);
-      const user = await User.findById(decoded.id).select("fullName role isActive status").lean();
+      const user = await User.findById(decoded.id).select("fullName role isActive status grade").lean();
       if (!user || !user.isActive || user.status !== "active" || user.role !== "Student") return next(new Error("unauthorized"));
       socket.data.user = user;
       next();
@@ -307,6 +319,13 @@ function attach(server) {
 
   io.on("connection", (socket) => {
     const uid = String(socket.data.user._id);
+    socket.join(`user:${uid}`); // nhận tin "đã ghép trận", "có lời thách"...
+    if (socket.data.user.grade) socket.join(`grade:${socket.data.user.grade}`);
+
+    // Đang ở màn "tìm đối thủ": ghi nhớ để huỷ phòng chờ nếu đóng trang.
+    socket.on("arena:waiting", (payload) => {
+      socket.data.waiting = payload?.challengeId || null;
+    });
 
     socket.on("live:join", async (payload, ack) => {
       try {
@@ -338,10 +357,18 @@ function attach(server) {
     // Nút Thoát: bạn kia thắng.
     socket.on("live:leave", () => {
       const room = rooms.get(socket.data.roomKey);
-      if (room) dropPlayer(room, uid);
+      if (room) dropPlayer(room, uid, "left");
     });
 
     socket.on("disconnect", () => {
+      const waiting = socket.data.waiting;
+      if (waiting) {
+        setTimeout(async () => {
+          const others = await io.in(`user:${uid}`).fetchSockets();
+          if (others.some((s) => s.data.waiting === waiting)) return; // đã nối lại
+          cancelLive({ _id: uid }, waiting).catch(() => {}); // chỉ xoá nếu phòng còn đang chờ
+        }, WAIT_DROP_MS);
+      }
       const room = rooms.get(socket.data.roomKey);
       const p = room?.players.get(uid);
       if (!p) return;

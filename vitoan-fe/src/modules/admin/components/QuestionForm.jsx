@@ -130,8 +130,6 @@ export default function QuestionForm({ changeType, closeForm, editingId, error, 
                           return { ...f, choiceImages: imgs };
                         })
                       }
-                      choiceText={choice}
-                      questionText={form.text}
                     />
                   )}
                 </div>

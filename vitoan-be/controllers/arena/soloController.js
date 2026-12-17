@@ -1,6 +1,7 @@
 const lobbyService = require("../../services/arena/lobbyService");
 const runService = require("../../services/arena/runService");
 const challengeService = require("../../services/arena/challengeService");
+const historyService = require("../../services/arena/historyService");
 const handle = require("../../utils/asyncHandler");
 
 const overview = handle(async (req, res) => {
@@ -50,4 +51,14 @@ const finish = handle(async (req, res) => {
   });
 });
 
-module.exports = { overview, classmates, startRun, answer, fifty, finish };
+// GET /arena/history – lịch sử các trận đã chơi (bấm vào "Trận đã chơi")
+const history = handle(async (req, res) => {
+  res.json({ success: true, data: await historyService.listHistory(req.user, req.query) });
+});
+
+// GET /arena/runs/:id – xem lại một ván đã chơi
+const runDetail = handle(async (req, res) => {
+  res.json({ success: true, data: await historyService.getRunDetail(req.user, req.params.id) });
+});
+
+module.exports = { overview, classmates, startRun, answer, fifty, finish, history, runDetail };

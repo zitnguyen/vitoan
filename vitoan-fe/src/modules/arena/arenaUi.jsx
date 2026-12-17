@@ -20,7 +20,7 @@ export const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${Str
 
 export function countdownText(endsAt) {
   const ms = new Date(endsAt).getTime() - Date.now();
-  if (ms <= 0) return "sắp hết giờ";
+  if (ms <= 0) return "chưa tới 1 phút";
   const d = Math.floor(ms / 86400000);
   const h = Math.floor((ms % 86400000) / 3600000);
   const m = Math.floor((ms % 3600000) / 60000);

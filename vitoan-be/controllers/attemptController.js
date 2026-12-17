@@ -4,13 +4,15 @@ const practiceService = require("../services/practiceService");
 const learningService = require("../services/learningService");
 const studyStatsService = require("../services/studyStatsService");
 const handle = require("../utils/asyncHandler");
+const { readyMissionsSafely } = require("../services/missionService");
 
 const PASS_PERCENT = learningService.PASS_PERCENT;
 
 // ----- Nộp bài & kết quả -----
 const submit = handle(async (req, res) => {
   const { attempt, ...rest } = await practiceService.submitPractice(req.user, req.body);
-  res.status(201).json({ success: true, data: attempt, ...rest });
+  const missionsReady = await readyMissionsSafely(req.user._id);
+  res.status(201).json({ success: true, data: attempt, ...rest, missionsReady });
 });
 
 const submitGuest = handle(async (req, res) => {
@@ -65,12 +67,13 @@ const myHistory = handle(async (req, res) => {
   res.json({ success: true, data: attempts, total });
 });
 
-const practiceSummary = handle(async (req, res) => {
-  res.json({ success: true, data: await studyStatsService.practiceSummary(req.user._id) });
+const historyList = handle(async (req, res) => {
+  const { subject, kind, range, page, limit } = req.query;
+  res.json({ success: true, data: await studyStatsService.history(req.user._id, { subject: subject || "", kind, range, page, limit }) });
 });
 
 const stats = handle(async (req, res) => {
-  res.json({ success: true, data: await studyStatsService.stats(req.user._id) });
+  res.json({ success: true, data: await studyStatsService.stats(req.user._id, req.query.subject || "", req.query.range || "all") });
 });
 
 const myWeakKnowledge = handle(async (req, res) => {
@@ -78,15 +81,6 @@ const myWeakKnowledge = handle(async (req, res) => {
 });
 
 // Nhận xét AI: lỗi từ dịch vụ AI (statusCode) trả nguyên thông báo cho học sinh.
-async function myWeakReview(req, res, next) {
-  try {
-    res.json({ success: true, data: await studyStatsService.myWeakReview(req.user._id, req.query.subject) });
-  } catch (err) {
-    if (err.statusCode) return res.status(err.statusCode).json({ success: false, message: err.message });
-    next(err);
-  }
-}
-
 // POST /attempts/:id/ai-review – nhận xét AI (lỗi từ dịch vụ AI trả nguyên thông báo)
 async function aiReview(req, res, next) {
   try {
@@ -97,24 +91,13 @@ async function aiReview(req, res, next) {
   }
 }
 
-// GET /attempts/practice-summary/ai-review
-async function historyReview(req, res, next) {
-  try {
-    res.json({ success: true, data: await studyStatsService.myHistoryReview(req.user._id) });
-  } catch (err) {
-    if (err.statusCode) return res.status(err.statusCode).json({ success: false, message: err.message });
-    next(err);
-  }
-}
-
 module.exports = {
-  historyReview,
   aiReview,
   submit,
   submitGuest,
   getOne,
   myHistory,
-  practiceSummary,
+  historyList,
   completedLessons,
   lessonStatus,
   stats,
@@ -123,7 +106,6 @@ module.exports = {
   clearProgress,
   myProgressList,
   myWeakKnowledge,
-  myWeakReview,
   getRecord,
   getLearning,
   saveLearning,

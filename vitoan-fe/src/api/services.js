@@ -133,14 +133,12 @@ export const attemptService = {
   submitGuest: (payload) => axiosClient.post("/attempts/guest", payload),
   getOne: (id) => axiosClient.get(`/attempts/${id}`),
   aiReview: (id) => axiosClient.post(`/attempts/${id}/ai-review`),
-  historyReview: () => axiosClient.get("/attempts/practice-summary/ai-review"),
   myHistory: () => axiosClient.get("/attempts/me"),
-  practiceSummary: () => axiosClient.get("/attempts/practice-summary"),
+  history: (params) => axiosClient.get("/attempts/history", { params }),
   completedLessons: () => axiosClient.get("/attempts/completed-lessons"),
   lessonStatus: (chapter) => axiosClient.get("/attempts/lesson-status", { params: { chapter } }),
-  stats: () => axiosClient.get("/attempts/stats"),
+  stats: (params) => axiosClient.get("/attempts/stats", { params }),
   weakKnowledge: (params) => axiosClient.get("/attempts/weak-knowledge", { params }),
-  weakReview: (params) => axiosClient.get("/attempts/weak-knowledge/ai-review", { params, timeout: 60000 }),
   record: (params) => axiosClient.get("/attempts/record", { params }),
   getLearning: (lesson) => axiosClient.get("/attempts/learning", { params: { lesson } }),
   saveLearning: (payload) => axiosClient.put("/attempts/learning", payload),
@@ -189,6 +187,8 @@ export const testService = {
 export const arenaService = {
   overview: (subject) => axiosClient.get("/arena/overview", { params: { subject } }),
   classmates: () => axiosClient.get("/arena/classmates"),
+  history: (params) => axiosClient.get("/arena/history", { params }),
+  runDetail: (id) => axiosClient.get(`/arena/runs/${id}`),
   startRun: (payload) => axiosClient.post("/arena/runs", payload),
   createChallenge: (payload) => axiosClient.post("/arena/challenges", payload),
   declineChallenge: (id) => axiosClient.post(`/arena/challenges/${id}/decline`),
@@ -210,6 +210,8 @@ export const adminStatsService = {
   lookup: (id) => axiosClient.get(`/admin/lookup/${encodeURIComponent(id)}`),
   catalog: () => axiosClient.get("/admin/catalog"),
   comments: (params) => axiosClient.get("/admin/comments", { params }),
+  chats: (params) => axiosClient.get("/admin/chats", { params }),
+  chat: (id) => axiosClient.get(`/admin/chats/${id}`),
   deleteComments: (ids) => axiosClient.post("/admin/comments/bulk-delete", { ids }),
   redemptions: (params) => axiosClient.get("/admin/redemptions", { params }),
   updateRedemption: (id, payload) => axiosClient.patch(`/admin/redemptions/${id}`, payload),
@@ -250,7 +252,6 @@ export const articleService = {
 };
 
 export const uploadService = {
-  aiImage: (prompt) => axiosClient.post("/uploads/ai-image", { prompt }, { timeout: 90000 }),
   image: (file) => {
     const formData = new FormData();
     formData.append("image", file);
@@ -260,7 +261,7 @@ export const uploadService = {
 
 export const reviewSessionService = {
   summary: () => axiosClient.get("/practice-review/summary"),
-  session: (lesson) => axiosClient.post("/practice-review/session", { lesson }),
+  session: (lesson, subject) => axiosClient.post("/practice-review/session", { lesson, subject }),
   answer: (payload) => axiosClient.post("/practice-review/answer", payload),
 };
 

@@ -11,7 +11,7 @@ const { badRequest, forbidden, notFound } = require("../utils/httpError");
 const { attemptReview } = require("./ai/attemptReview");
 const { buildTestFeedback } = require("./analysisService");
 const { checkAndAwardBadges } = require("./badgeService");
-const { learningStatus } = require("./testService");
+const { learningStatus, hasAttempted } = require("./testService");
 
 const TEST_POINTS_PER_CORRECT = 15; // mỗi câu vượt kỷ lục được 15 điểm
 const TEST_PERFECT_BONUS = 30; // lần đầu đạt tuyệt đối thêm 30
@@ -34,7 +34,7 @@ async function submitTest(user, { test: testId, answers, durationSeconds }) {
   const test = await Test.findById(testId).select("_id questions subject grade chapter semester isActive");
   if (!test || (!test.isActive && !isStaff(user))) throw notFound("Không tìm thấy bài kiểm tra");
   // Khoá ở server: chưa học đủ bài thì không nộp được (kể cả gọi thẳng API).
-  if (user.role === "Student" && (await learningStatus(test, user._id)).locked) {
+  if (user.role === "Student" && (await learningStatus(test, user._id)).locked && !(await hasAttempted(test._id, user._id))) {
     throw forbidden("Em cần học xong các bài trong phạm vi đề trước khi nộp bài kiểm tra");
   }
 

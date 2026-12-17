@@ -20,7 +20,11 @@ export default function NotificationBell() {
   }, [load, pathname]);
   useEffect(() => {
     const t = setInterval(load, 60000);
-    return () => clearInterval(t);
+    window.addEventListener("notifications-changed", load);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener("notifications-changed", load);
+    };
   }, [load]);
   useEffect(() => {
     const close = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);

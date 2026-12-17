@@ -115,7 +115,6 @@ export default function NewsPage() {
           icon={Newspaper}
           tone="blue"
           title="Tin tức giáo dục"
-          subtitle="Tin giáo dục, tiểu học và góc phụ huynh"
         />
 
         <div className="mt-5 flex flex-wrap items-center gap-2">

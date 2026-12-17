@@ -2,6 +2,8 @@ const MODELS = [
   process.env.GEMINI_MODEL || "gemini-3.1-flash-lite",
   ...(process.env.GEMINI_FALLBACK_MODELS || "gemini-3.5-flash,gemini-flash-latest").split(",").map((s) => s.trim()).filter(Boolean),
 ];
+// Câu trả lời khi bộ lọc an toàn của Gemini chặn hoặc không có nội dung.
+const NO_ANSWER_TEXT = "Câu này mình chưa trả lời được. Em thử hỏi cách khác hoặc hỏi thầy cô nhé!";
 const cooldownUntil = new Map();
 const REQUEST_TIMEOUT_MS = 20_000;
 
@@ -79,7 +81,7 @@ async function chatCompletion(messages, { maxTokens = 300, temperature = 0.7 } =
   const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim();
   if (text) return text;
   // Bị bộ lọc an toàn chặn hoặc không có nội dung.
-  return "Câu này mình chưa trả lời được. Em thử hỏi cách khác hoặc hỏi thầy cô nhé!";
+  return NO_ANSWER_TEXT;
 }
 
 function parseJsonLoose(raw) {
@@ -90,4 +92,4 @@ function parseJsonLoose(raw) {
   return JSON.parse(jsonSlice);
 }
 
-module.exports = { chatCompletion, parseJsonLoose };
+module.exports = { chatCompletion, parseJsonLoose, NO_ANSWER_TEXT };

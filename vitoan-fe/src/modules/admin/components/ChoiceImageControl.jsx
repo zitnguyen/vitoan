@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
-import { ImagePlus, Loader2, Sparkles, X } from "lucide-react";
+import { ImagePlus, Loader2, X } from "lucide-react";
 import { uploadService } from "../../../api/services";
 
-export default function ChoiceImageControl({ value, onChange, choiceText, questionText }) {
+export default function ChoiceImageControl({ value, onChange }) {
   const fileRef = useRef(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -22,24 +22,6 @@ export default function ChoiceImageControl({ value, onChange, choiceText, questi
     }
   }
 
-  async function generate() {
-    const seed = (choiceText || "").trim();
-    const prompt = window.prompt(
-      "Mô tả ảnh AI cần vẽ cho đáp án này (VD: một con mèo màu cam):",
-      seed ? `${seed}` : ""
-    );
-    if (!prompt || !prompt.trim()) return;
-    setBusy("ai");
-    setError("");
-    try {
-      onChange((await uploadService.aiImage(`${prompt.trim()}${questionText ? ` (ngữ cảnh câu hỏi: ${questionText.slice(0, 80)})` : ""}`)).data.url);
-    } catch (err) {
-      setError(err.apiMessage || "AI chưa tạo được ảnh");
-    } finally {
-      setBusy("");
-    }
-  }
-
   return (
     <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-1">
       {value && (
@@ -52,9 +34,6 @@ export default function ChoiceImageControl({ value, onChange, choiceText, questi
       )}
       <button type="button" onClick={() => fileRef.current?.click()} disabled={!!busy} className="flex items-center gap-1 rounded-lg bg-secondary/10 px-2 py-1 text-xs font-bold text-secondary hover:bg-secondary/20 disabled:opacity-60">
         {busy === "upload" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImagePlus className="h-3.5 w-3.5" />} {value ? "Đổi ảnh" : "Tải ảnh"}
-      </button>
-      <button type="button" onClick={generate} disabled={!!busy} className="flex items-center gap-1 rounded-lg bg-violet-50 px-2 py-1 text-xs font-bold text-violet-700 hover:bg-violet-100 disabled:opacity-60" title="AI vẽ ảnh minh hoạ cho đáp án">
-        {busy === "ai" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />} AI tạo ảnh
       </button>
       <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="hidden" onChange={upload} />
       {error && <p className="w-full text-xs text-red-600">{error}</p>}

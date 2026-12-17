@@ -16,6 +16,8 @@ router.post("/restore", protect, requirePermission("system.backup"), importBacku
 router.get("/catalog", protect, authorize("Manager"), m.catalog);
 router.get("/comments", protect, authorize("Manager"), m.listComments);
 router.post("/comments/bulk-delete", protect, authorize("Manager"), m.bulkDeleteComments);
+router.get("/chats", protect, authorize("Manager"), m.listChats);
+router.get("/chats/:id", protect, authorize("Manager"), m.getChat);
 router.get("/redemptions", protect, authorize("Manager"), m.listRedemptions);
 router.patch("/redemptions/:id", protect, authorize("Manager"), m.updateRedemption);
 router.get("/broadcasts", protect, authorize("Manager"), m.listBroadcasts);

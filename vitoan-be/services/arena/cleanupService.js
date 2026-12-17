@@ -32,13 +32,13 @@ async function finalizeAbandonedRun(runId) {
 }
 
 // Xử thua cho người bỏ trận, người còn lại thắng (+30) và cả hai nhận thông báo.
-async function settleForfeit(ch, winnerId, { minutes } = {}) {
+async function settleForfeit(ch, winnerId, { minutes, reason } = {}) {
   const winnerIsCreator = String(winnerId) === String(ch.creator);
   const loserId = winnerIsCreator ? ch.opponent : ch.creator;
   // chỉ xử khi trận còn "accepted" → không xử hai lần
   const r = await ArenaChallenge.updateOne(
     { _id: ch._id, status: "accepted" },
-    { $set: { status: "done", winner: winnerId, draw: false, forfeit: true, respondedAt: new Date() } },
+    { $set: { status: "done", winner: winnerId, draw: false, forfeit: true, forfeitReason: reason, respondedAt: new Date() } },
   );
   if (!r.modifiedCount) return false;
 
@@ -110,7 +110,7 @@ async function sweepChallenges({ force = false } = {}) {
   const late = await ArenaChallenge.find({ status: "accepted", expiresAt: { $lt: now } }).lean();
   for (const ch of late) {
     if (!ch.live) {
-      await settleForfeit(ch, ch.creator, { minutes: cfg.playMinutes }); // thách đấu thường: người nhận lời bỏ → thua
+      await settleForfeit(ch, ch.creator, { minutes: cfg.playMinutes, reason: "timeout" }); // thách đấu thường: người nhận lời bỏ → thua
       continue;
     }
     const [a, b] = await Promise.all([
@@ -120,7 +120,7 @@ async function sweepChallenges({ force = false } = {}) {
     const aDone = a?.status === "done";
     const bDone = b?.status === "done";
     if (aDone !== bDone) {
-      await settleForfeit(ch, aDone ? ch.creator : ch.opponent); // một bên xong, một bên bỏ
+      await settleForfeit(ch, aDone ? ch.creator : ch.opponent, { reason: "timeout" }); // một bên xong, một bên bỏ
     } else if (!aDone && !bDone) {
       // cả hai cùng bỏ → không tính thắng thua
       const r = await ArenaChallenge.updateOne({ _id: ch._id, status: "accepted" }, { $set: { status: "expired", respondedAt: now } });

@@ -41,6 +41,7 @@ export default function AIChatPage() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [remaining, setRemaining] = useState(null); // số câu còn được hỏi hôm nay
   const [loadingList, setLoadingList] = useState(true);
   const scrollRef = useRef(null);
   const [showAll, setShowAll] = useState(false);
@@ -96,8 +97,12 @@ export default function AIChatPage() {
       setMessages((prev) => [...prev, { role: "assistant", content: res.data.reply, _id: `tmp-a-${Date.now()}` }]);
       if (!activeId) setActiveId(res.data.conversationId);
       await loadList();
+      if (typeof res.data.remaining === "number") setRemaining(res.data.remaining);
     } catch (err) {
-      setError(err.apiMessage || "Không thể gửi tin nhắn lúc này");
+      // Lỗi thì bỏ tin vừa gửi khỏi khung chat và trả câu hỏi về ô nhập để em gửi lại, không phải gõ lại.
+      setMessages((prev) => prev.filter((m) => !String(m._id).startsWith("tmp-") || m.role !== "user" || m.content !== text));
+      setInput(text);
+      setError(err.apiMessage || "Cú đang bận, em thử lại sau một lúc nhé!");
     } finally {
       setSending(false);
     }
@@ -222,7 +227,8 @@ export default function AIChatPage() {
             )}
           </div>
 
-          {error && <p className="px-5 text-caption text-red-600">{error}</p>}
+          {error && <p className="px-5 pb-1 text-sm font-semibold text-red-600">{error}</p>}
+          {!error && remaining !== null && remaining <= 5 && <p className="px-5 pb-1 text-sm font-semibold text-amber-600">Hôm nay em còn {remaining} câu hỏi.</p>}
 
           <form onSubmit={handleSend} className="flex items-center gap-2 border-t border-slate-100 p-3">
             {micSupported && (

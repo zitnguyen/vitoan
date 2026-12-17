@@ -173,7 +173,7 @@ test("ôn câu sai: có phiên ôn, chấm phía máy chủ, không lộ đáp �
   const sum = await call("GET", "/practice-review/summary", student);
   assert.equal(sum.status, 200);
   const sess = (await call("POST", "/practice-review/session", student)).body.data;
-  assert.equal(sess.questions.length, sess.totalDue);
+  assert.ok(sess.questions.length <= Math.min(10, sess.totalDue)); // mỗi lượt tối đa 10 câu
   if (sess.questions.length) {
     assert.ok(sess.questions.every((q) => !("correctIndex" in q) && !("correctText" in q)));
     const a = await call("POST", "/practice-review/answer", student, { question: sess.questions[0]._id, selectedIndex: 0, textAnswer: "" });
@@ -205,7 +205,7 @@ test("điểm danh/nhiệm vụ: không nhận thưởng hai lần", async () =>
   const missions = (await call("GET", "/missions", student)).body.data;
   const claimed = missions.find((m) => m.claimed);
   if (claimed) assert.equal((await call("POST", `/missions/${claimed._id}/claim`, student)).status, 409);
-  const notDone = missions.find((m) => m.progress < m.goalValue);
+  const notDone = missions.find((m) => !m.claimed && m.progress < m.goalValue);
   if (notDone) assert.equal((await call("POST", `/missions/${notDone._id}/claim`, student)).status, 400);
 });
 

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { gradeService, subjectService, attemptService, missionService, userService, reviewSessionService, badgeService } from "../../api/services";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { useDialog } from "../../context/DialogContext.jsx";
 import { cn } from "../../lib/utils";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
 import OnboardingModal from "../auth/OnboardingModal.jsx";
@@ -21,23 +20,6 @@ function StudentHome({ user }) {
   const [subjects, setSubjects] = useState([]);
   const [stats, setStats] = useState(null);
   const [missions, setMissions] = useState(null);
-  const [claimingId, setClaimingId] = useState(null);
-  const dialog = useDialog();
-  const { refreshUser } = useAuth();
-
-  // Nút "Nhận thưởng!" ở trang chủ: nhận điểm ngay tại chỗ, không chuyển trang.
-  async function claimMission(mission) {
-    setClaimingId(mission._id);
-    try {
-      await missionService.claim(mission._id);
-      const [list] = await Promise.all([missionService.list(), refreshUser()]);
-      setMissions(list.data);
-    } catch (e) {
-      dialog.alert({ message: e.apiMessage || "Không thể nhận thưởng lúc này" });
-    } finally {
-      setClaimingId(null);
-    }
-  }
   const [rank, setRank] = useState(null);
   const [badges, setBadges] = useState({ earned: 0, total: 0 });
   const [continueItem, setContinueItem] = useState(null);
@@ -76,7 +58,8 @@ function StudentHome({ user }) {
   return (
     <div className="mx-auto max-w-[92rem] lg:px-8 space-y-6 px-4 pb-16 pt-6 sm:px-6">
       {!user.onboarded && <OnboardingModal />}
-      <div className="rise" style={{ "--i": 0 }}>
+      {/* relative z-20: hoạt ảnh .rise tạo khung xếp lớp riêng, thiếu dòng này thì cửa sổ "Mục tiêu hôm nay" bung ra bị thẻ Điểm danh phía sau đè lên */}
+      <div className="rise relative z-20" style={{ "--i": 0 }}>
         <Hero user={user} stats={stats} />
       </div>
       {loadFail && <LoadError compact />}
@@ -102,10 +85,7 @@ function StudentHome({ user }) {
             <ReviewCard due={reviewDue} />
           </div>
           <div className="rise" style={{ "--i": 3 }}>
-            <QuickTiles
-              gradeSlug={user.grade?.slug}
-              claimable={(missions || []).filter((m) => m.progress >= m.goalValue && !m.claimed).length}
-            />
+            <QuickTiles gradeSlug={user.grade?.slug} />
           </div>
           {user.grade && subjects.length > 0 && <AdventureMap user={user} subjects={subjects} onCurrent={(x) => setSuggest((p) => p || x)} />}
           {!user.grade && (
@@ -116,7 +96,7 @@ function StudentHome({ user }) {
         </div>
         <aside className="rise space-y-6" style={{ "--i": 2 }}>
           <CheckInCard compact onCheckedIn={() => missionService.list().then((r) => setMissions(r.data)).catch(() => {})} />
-          <DailyMissions missions={missions} onClaim={claimMission} claimingId={claimingId} />
+          <DailyMissions missions={missions} />
           <WeekActivity stats={stats} />
           <ClassRank rows={rank} />
           <BadgeCard {...badges} />

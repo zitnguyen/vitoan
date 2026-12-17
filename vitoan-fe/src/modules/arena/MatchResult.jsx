@@ -39,13 +39,13 @@ export default function MatchResult({ banner, loadOverview, ov, result, setOv, s
             {result.breakdown.combo > 0 && <li className="flex justify-between"><span>Thưởng đúng liên tiếp</span><b>+{result.breakdown.combo}</b></li>}
             {result.breakdown.speed > 0 && <li className="flex justify-between"><span>Trả lời nhanh</span><b>+{result.breakdown.speed}</b></li>}
             {result.breakdown.perfect > 0 && <li className="flex justify-between"><span>Tuyệt đối 10/10</span><b>+{result.breakdown.perfect}</b></li>}
-            {result.breakdown.duel > 0 && <li className="flex justify-between"><span>Thưởng thách đấu</span><b>+{result.breakdown.duel}</b></li>}
+            {result.breakdown.duel > 0 && <li className="flex justify-between"><span>Thưởng thắng trận</span><b>+{result.breakdown.duel}</b></li>}
           </ul>
           {(result.pointsEarned > 0 || !(result.paidLeft > 0)) && (
-            <p className="mt-3 flex items-center gap-1.5 rounded-xl bg-sky-50 px-3 py-2 text-sm font-bold text-sky-700">
+            <p className="mt-3 flex flex-wrap items-center gap-1.5 rounded-xl bg-sky-50 px-3 py-2 text-sm font-bold text-sky-700">
               <Gem className="h-5 w-5" />
               {result.pointsEarned > 0 ? `+${result.pointsEarned} điểm thưởng` : "Hôm nay đã hết lượt có thưởng"}
-              {result.paidLeft > 0 && <span className="ml-auto text-xs text-sky-500">còn {result.paidLeft} lượt có thưởng</span>}
+              {result.paidLeft > 0 && <span className="ml-auto whitespace-nowrap text-xs text-sky-500">còn {result.paidLeft} lượt có thưởng</span>}
             </p>
           )}
         </div>

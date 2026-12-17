@@ -2,9 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useLockScroll from "../../lib/useLockScroll.js";
 import { hasChoiceImages } from "../practice/QuestionStage.jsx";
 import { useDialog } from "../../context/DialogContext.jsx";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Navigate, useBlocker, useSearchParams } from "react-router-dom";
 import { arenaService, subjectService } from "../../api/services";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { useToast } from "../../context/ToastContext.jsx";
+import { openArenaSocket } from "./arenaSocket.js";
+import { reloadIfOutdated } from "../../lib/appUpdate.js";
 import Spinner from "../../components/ui/Spinner.jsx";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
 import { playCorrectSound, playWrongSound } from "../../lib/sound.js";
@@ -23,8 +26,9 @@ export default function ArenaPage() {
   const [ov, setOv] = useState(null);
   const [phase, setPhase] = useState("lobby"); // lobby | play | result
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false); // "solo" | "live" | true: nút nào đang chạy
   const [friends, setFriends] = useState(null);
+
   const [duelOpen, setDuelOpen] = useState(false);
   const [target, setTarget] = useState("");
   const [oppLabel, setOppLabel] = useState("");
@@ -49,6 +53,28 @@ export default function ArenaPage() {
 
   // --- trạng thái đang chơi ---
   const [run, setRun] = useState(null);
+
+  // Đang làm trận mà bấm Back của trình duyệt hay đổi trang: hỏi lại, đồng ý thì nộp trận (câu chưa làm tính sai) rồi mới đi.
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => phase === "play" && !!run && currentLocation.pathname !== nextLocation.pathname);
+  useEffect(() => {
+    if (blocker.state !== "blocked") return;
+    (async () => {
+      const ok = await dialog.confirm({
+        message: run?.challengeId ? "Thoát trận thách đấu? Các câu chưa làm tính là sai và nộp bài luôn." : "Thoát giữa chừng? Các câu chưa làm tính là sai.",
+        confirmText: "Thoát",
+        cancelText: "Chơi tiếp",
+        danger: true,
+      });
+      if (!ok) return blocker.reset();
+      try {
+        await arenaService.finish(run.runId);
+      } catch {
+        /* trận đã đóng hoặc mất mạng: vẫn cho em đi */
+      }
+      blocker.proceed();
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocker.state]);
   useLockScroll((phase === "play" && !!run) || phase === "matching" || phase === "live");
   const [idx, setIdx] = useState(0);
   useEffect(() => {
@@ -68,7 +94,10 @@ export default function ArenaPage() {
   const [live, setLive] = useState(null); // { challengeId, opponentName }
   const [liveFinal, setLiveFinal] = useState(null);
   const [pending, setPending] = useState(null);
-  const [countdown, setCountdown] = useState(null);
+  const toast = useToast();
+  const socketRef = useRef(null);
+  const waitingRef = useRef(null); // mã phòng đang chờ đối thủ
+  const liveEventsRef = useRef({});
   const qStart = useRef(0);
   const locked = useRef(false);
 
@@ -79,18 +108,29 @@ export default function ArenaPage() {
     });
   }, []);
 
+  // Chỉ bảng xếp hạng phụ thuộc môn; phần còn lại (hạng, số liệu, thách đấu) giữ nguyên khi đổi môn
+  // nên không xoá dữ liệu cũ: trang không co lại rồi bung ra, và bỏ qua kết quả đến muộn của môn trước.
+  const overviewReq = useRef(0);
+  const [switching, setSwitching] = useState(false);
+
   const loadOverview = useCallback(() => {
-    if (!subjectId) return;
-    arenaService
+    if (!subjectId) return Promise.resolve();
+    const req = ++overviewReq.current;
+    return arenaService
       .overview(subjectId)
-      .then((r) => setOv(r.data))
-      .catch((e) => setError(e.apiMessage || "Không tải được Đấu trường"));
+      .then((r) => {
+        if (req === overviewReq.current) setOv(r.data);
+      })
+      .catch((e) => {
+        if (req === overviewReq.current) setError(e.apiMessage || "Không tải được Đấu trường");
+      });
   }, [subjectId]);
 
   useEffect(() => {
-    setOv(null);
-    loadOverview();
-  }, [loadOverview]);
+    if (!subjectId) return;
+    setSwitching(true);
+    loadOverview().finally(() => setSwitching(false));
+  }, [loadOverview, subjectId]);
 
   const secondsPerQuestion = run?.secondsPerQuestion || 20;
 
@@ -127,19 +167,20 @@ export default function ArenaPage() {
     setLive(null);
     setLiveFinal(null);
     setPending(null);
-    setCountdown(null);
     setPhase("play");
   }
 
   async function startLive() {
     setError("");
-    setBusy(true);
+    setBusy("live");
     try {
+      // tab để mở từ trước khi web cập nhật: tải bản mới rồi mới vào đấu
+      if (await reloadIfOutdated({ force: true })) return;
       const data = (await arenaService.liveQueue(subjectId)).data;
       setPending(data);
       setLive({ challengeId: data.challengeId, opponentName: data.opponentName || null });
-      setCountdown(data.matched ? 3 : null);
-      setPhase("matching");
+      // ghép được ngay thì vào phòng luôn (máy chủ đếm 3-2-1 chung cho cả hai)
+      setPhase(data.matched ? "live" : "matching");
     } catch (e) {
       setError(e.apiMessage || "Chưa tìm được đối thủ lúc này");
     } finally {
@@ -154,38 +195,73 @@ export default function ArenaPage() {
     setPhase("lobby");
   }
 
-  useEffect(() => {
-    if (phase !== "matching" || !pending || countdown !== null) return undefined;
-    const t = setInterval(async () => {
-      try {
-        const st = (await arenaService.liveStatus(pending.challengeId)).data;
-        if (st.state === "expired") {
-          setError("Chưa có bạn nào cùng tìm trận. Thử lại sau nhé!");
-          setPending(null);
-          setPhase("lobby");
-        } else if (st.state !== "waiting") {
-          setLive((l) => ({ ...l, opponentName: st.opponentName }));
-          setCountdown(3);
-        }
-      } catch {
-        // mạng chập chờn: thử lại ở lần sau
-      }
-    }, 1500);
-    return () => clearInterval(t);
-  }, [phase, pending, countdown]);
+  // Đang tìm đối thủ: vào phòng ngay khi ghép được.
+  function enterRoom(opponentName) {
+    waitingRef.current = null;
+    setLive((l) => (l ? { ...l, opponentName } : l));
+    setPhase("live");
+  }
+
+  async function checkWaiting() {
+    const id = waitingRef.current;
+    if (!id) return;
+    try {
+      const st = (await arenaService.liveStatus(id)).data;
+      if (waitingRef.current !== id) return;
+      if (st.state === "expired") {
+        waitingRef.current = null;
+        setError("Chưa có bạn nào cùng tìm trận. Thử lại sau nhé!");
+        setPending(null);
+        setPhase("lobby");
+      } else if (st.state !== "waiting") enterRoom(st.opponentName);
+    } catch {
+      // mạng chập chờn: thử lại ở lần sau
+    }
+  }
+
+  // Máy chủ báo tin tức thời. Gán lại mỗi lần vẽ để luôn dùng giá trị mới nhất.
+  liveEventsRef.current = {
+    connect: () => {
+      if (!waitingRef.current) return;
+      socketRef.current?.emit("arena:waiting", { challengeId: waitingRef.current });
+      checkWaiting(); // có thể đã ghép trong lúc chưa nối xong
+    },
+    matched: (d) => {
+      if (d.challengeId === waitingRef.current) enterRoom(d.opponentName);
+    },
+    changed: (d) => {
+      loadOverview();
+      window.dispatchEvent(new Event("notifications-changed"));
+      if (d?.title && phase === "lobby") toast.info(d.title);
+    },
+  };
 
   useEffect(() => {
-    if (phase !== "matching" || countdown === null) return undefined;
-    const t = setTimeout(() => {
-      if (countdown <= 1) {
-        setCountdown(null);
-        setPhase("live"); // vào phòng realtime: cả hai cùng thấy một câu
-      }
-      else setCountdown(countdown - 1);
-    }, 1000);
-    return () => clearTimeout(t);
+    const socket = openArenaSocket();
+    socketRef.current = socket;
+    socket.on("connect", () => liveEventsRef.current.connect());
+    socket.on("arena:matched", (d) => liveEventsRef.current.matched(d));
+    socket.on("arena:changed", (d) => liveEventsRef.current.changed(d));
+    return () => {
+      socket.removeAllListeners();
+      socket.disconnect();
+    };
+  }, []);
+
+  // Trong lúc chờ: báo cho máy chủ, và hỏi lại thưa (dự phòng khi mất kết nối socket).
+  useEffect(() => {
+    if (phase !== "matching" || !pending) return undefined;
+    waitingRef.current = pending.challengeId;
+    socketRef.current?.emit("arena:waiting", { challengeId: pending.challengeId });
+    checkWaiting();
+    const t = setInterval(checkWaiting, 4000);
+    return () => {
+      clearInterval(t);
+      waitingRef.current = null;
+      socketRef.current?.emit("arena:waiting", null);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, countdown, pending]);
+  }, [phase, pending]);
 
   // Đã xong mà bạn kia chưa xong: chờ kết quả cuối.
   useEffect(() => {
@@ -206,7 +282,7 @@ export default function ArenaPage() {
 
   async function startSolo() { // [ĐT] nút Chơi ngay
     setError("");
-    setBusy(true);
+    setBusy("solo");
     try {
       setOppLabel("");
       beginRun((await arenaService.startRun({ subject: subjectId })).data);
@@ -383,22 +459,12 @@ export default function ArenaPage() {
       <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-gradient-to-b from-violet-50 to-sky-50 p-4">
         <div className="m-auto w-full max-w-xl rounded-[1.5rem] bg-white p-8 text-center shadow-elevation-2">
           <OwlMascot className="mx-auto h-24 w-24" />
-          {countdown === null ? (
-            <>
-              <p className="mt-3 font-display text-2xl font-black text-slate-800">Đang tìm đối thủ…</p>
-              <p className="mt-1 font-semibold text-slate-500">Chờ một bạn cùng lớp, cùng môn {subjectName}. Tối đa 2 phút.</p>
-              <div className="mt-4 flex justify-center"><Spinner /></div>
-              <button type="button" onClick={cancelLive} className="mt-5 rounded-full border-2 border-slate-200 px-6 py-2.5 font-display font-black text-slate-600 hover:border-red-300 hover:text-red-500">
-                Huỷ tìm trận
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="mt-3 font-display text-2xl font-black text-violet-700">Đã tìm thấy đối thủ!</p>
-              <p className="font-semibold text-slate-600">{live?.opponentName || "Một bạn cùng lớp"}</p>
-              <p className="mt-4 font-display text-8xl font-black text-primary">{countdown}</p>
-            </>
-          )}
+          <p className="mt-3 font-display text-2xl font-black text-slate-800">Đang tìm đối thủ…</p>
+          <p className="mt-1 font-semibold text-slate-500">Chờ một bạn cùng lớp, cùng môn {subjectName}. Tối đa 2 phút.</p>
+          <div className="mt-4 flex justify-center"><Spinner /></div>
+          <button type="button" onClick={cancelLive} className="mt-5 rounded-full border-2 border-slate-200 px-6 py-2.5 font-display font-black text-slate-600 hover:border-red-300 hover:text-red-500">
+            Huỷ tìm trận
+          </button>
         </div>
       </div>
     );
@@ -449,17 +515,17 @@ export default function ArenaPage() {
       ? { ...rawDuel, role: "opponent" }
       : rawDuel;
     const oppName = live?.opponentName || oppLabel || "đối thủ";
-    const scoreLine = duel?.theirScore !== undefined ? `Em ${result.score} – ${duel.theirScore} ${oppName}` : "";
+    const scoreLine = duel?.theirScore !== undefined ? `Số câu đúng: Em ${result.score} – ${duel.theirScore} ${oppName}` : "";
     const sameScore = duel?.theirScore === result.score;
     const banner =
       rawDuel?.live && !duel.result
         ? { text: "Em đã về đích", cls: "from-violet-500 to-indigo-600", sub: `Đang chờ ${oppName} làm xong để chốt kết quả.` }
         : duel?.role === "opponent"
         ? duel.result === "win"
-          ? { text: `Em thắng ${oppName}!`, cls: "from-amber-400 to-orange-500", sub: `${scoreLine} câu đúng${sameScore ? " · em nhanh hơn" : ""}` }
+          ? { text: `Em thắng ${oppName}!`, cls: "from-amber-400 to-orange-500", sub: `${scoreLine}${sameScore ? " · em nhanh hơn" : ""}` }
           : duel.result === "draw"
-          ? { text: "Hoà nhau", cls: "from-sky-400 to-indigo-500", sub: `${scoreLine} câu đúng · cùng thời gian` }
-          : { text: `${oppName.charAt(0).toUpperCase()}${oppName.slice(1)} thắng trận này`, cls: "from-slate-500 to-slate-700", sub: `${scoreLine} câu đúng${sameScore ? " · bạn ấy nhanh hơn" : ""}. Luyện thêm rồi thách đấu lại nhé.` }
+          ? { text: "Hoà nhau", cls: "from-sky-400 to-indigo-500", sub: `${scoreLine} · cùng thời gian` }
+          : { text: `${oppName.charAt(0).toUpperCase()}${oppName.slice(1)} thắng trận này`, cls: "from-slate-500 to-slate-700", sub: `${scoreLine}${sameScore ? " · bạn ấy nhanh hơn" : ""}. Luyện thêm rồi thách đấu lại nhé.` }
         : duel?.role === "creator"
         ? {
             text: "Đã gửi thách đấu",
@@ -480,7 +546,7 @@ export default function ArenaPage() {
   const tier = ov?.tier;
   return (
     <div>
-      <ArenaLobby acceptChallenge={acceptChallenge} allNotes={allNotes} busy={busy} cancelChallenge={cancelChallenge} declineChallenge={declineChallenge} duelCardRef={duelCardRef} duelOpen={duelOpen} friends={friends} loadOverview={loadOverview} openDuelPicker={openDuelPicker} ov={ov} setAllNotes={setAllNotes} setDuelOpen={setDuelOpen} setSubjectId={setSubjectId} setTarget={setTarget} startChallenge={startChallenge} startLive={startLive} startSolo={startSolo} subjectId={subjectId} subjectName={subjectName} subjects={subjects} target={target} tier={tier} user={user} />
+      <ArenaLobby acceptChallenge={acceptChallenge} allNotes={allNotes} busy={busy} cancelChallenge={cancelChallenge} declineChallenge={declineChallenge} duelCardRef={duelCardRef} duelOpen={duelOpen} friends={friends} loadOverview={loadOverview} openDuelPicker={openDuelPicker} ov={ov} setAllNotes={setAllNotes} setDuelOpen={setDuelOpen} setSubjectId={setSubjectId} setTarget={setTarget} startChallenge={startChallenge} startLive={startLive} startSolo={startSolo} subjectId={subjectId} subjectName={subjectName} subjects={subjects} switching={switching} target={target} tier={tier} user={user} />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 // PHÂN THẮNG THUA KHI MỘT LƯỢT THÁCH ĐẤU / ĐẤU TRỰC TIẾP KẾT THÚC
 // runService.finishRun gọi resolveDuel(); hàm trả về thông tin trận + điểm thưởng thắng/thua.
 // ============================================================================
+const { pushToGrade } = require("./realtimeBus");
 const User = require("../../models/User");
 const Subject = require("../../models/Subject");
 const ArenaRun = require("../../models/ArenaRun");
@@ -40,6 +41,7 @@ async function openChallenge(ch, run, mine) {
   ch.status = "open";
   ch.expiresAt = new Date(Date.now() + cfg.challengeHours * 3600000);
   await ch.save();
+  if (!ch.opponent) pushToGrade(ch.grade, "arena:changed"); // lời thách cả lớp
   if (ch.opponent) {
     const [fromName, subject] = await Promise.all([nameOf(run.student), subjectNameOf(ch.subject)]);
     await notify(

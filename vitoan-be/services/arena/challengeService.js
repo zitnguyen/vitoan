@@ -5,6 +5,7 @@
 const User = require("../../models/User");
 const ArenaChallenge = require("../../models/ArenaChallenge");
 const { notify } = require("../../utils/notify");
+const { pushToUser, pushToGrade } = require("./realtimeBus");
 const { badRequest, forbidden, notFound } = require("../../utils/httpError");
 const { challengeClosed } = require("./arenaNotices");
 const { getArenaConfig } = require("./arenaConfig");
@@ -206,6 +207,7 @@ async function declineChallenge(user, challengeId) {
 
 // Người thách huỷ lời mời (chỉ khi bạn chưa nhận lời).
 async function cancelChallenge(user, challengeId) {
+  const invite = await ArenaChallenge.findById(challengeId).select("opponent grade").lean();
   const r = await ArenaChallenge.updateOne(
     { _id: challengeId, creator: user._id, status: "open" },
     { $set: { status: "cancelled", respondedAt: new Date() } },
@@ -213,6 +215,9 @@ async function cancelChallenge(user, challengeId) {
   if (!r.modifiedCount)
     throw badRequest("Không huỷ được: bạn ấy đã nhận lời hoặc lời mời đã đóng");
   await closeInvites(challengeId);
+  // lời mời biến mất ngay trên máy bạn kia
+  if (invite?.opponent) pushToUser(invite.opponent, "arena:changed");
+  else if (invite) pushToGrade(invite.grade, "arena:changed");
   return null;
 }
 

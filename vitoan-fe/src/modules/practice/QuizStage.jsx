@@ -15,7 +15,7 @@ export default function QuizStage({ answeredCount, choiceImgs, current, currentR
         disabled={hintLoading}
         aria-label={hintLoading ? "AI đang nghĩ gợi ý..." : "Xin gợi ý từ AI"}
         title="Gợi ý AI"
-        className="absolute -right-3 -top-5 flex h-14 w-14 items-center justify-center rounded-full bg-violet-100 shadow-elevation-2 ring-4 ring-white transition hover:bg-violet-200 disabled:opacity-70 sm:-right-5"
+        className="absolute -right-3 -top-5 hidden sm:flex sm:-right-5 h-14 w-14 items-center justify-center rounded-full bg-violet-100 shadow-elevation-2 ring-4 ring-white transition hover:bg-violet-200 disabled:opacity-70"
       >
         <OwlMascot className="h-12 w-12" animated shake={hintLoading} />
         <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-violet-500 px-2 py-0.5 text-xs font-black leading-none text-white shadow">
@@ -24,8 +24,8 @@ export default function QuizStage({ answeredCount, choiceImgs, current, currentR
       </button>
       <div ref={questionBoxRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-3xl bg-white p-4 shadow-elevation-2 sm:p-6">
 
-      <div className="flex items-center justify-between pr-12">
-        <span className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2 sm:pr-12">
+        <span className="flex items-center gap-2 whitespace-nowrap">
           <span className="font-display text-lg font-bold text-slate-800">Câu hỏi số {current + 1}</span>
           <button
             type="button"
@@ -36,8 +36,21 @@ export default function QuizStage({ answeredCount, choiceImgs, current, currentR
             <Volume2 className="h-4 w-4" />
           </button>
         </span>
-        <span className="text-caption font-semibold text-slate-400">
-          {answeredCount}/{questions.length} đã trả lời
+        <span className="flex items-center gap-2 whitespace-nowrap">
+          <span className="text-caption font-semibold text-slate-400">
+            {answeredCount}/{questions.length}<span className="hidden sm:inline"> đã trả lời</span>
+          </span>
+          {/* Điện thoại: nút gợi ý nằm trong dòng tiêu đề để không đè lên thẻ câu hỏi */}
+          <button
+            type="button"
+            onClick={handleGetHint}
+            disabled={hintLoading}
+            aria-label={hintLoading ? "AI đang nghĩ gợi ý..." : "Xin gợi ý từ AI"}
+            className="flex items-center gap-1 rounded-full bg-violet-100 py-0.5 pl-1 pr-2.5 text-xs font-black text-violet-700 disabled:opacity-70 sm:hidden"
+          >
+            <OwlMascot className="h-7 w-7" animated shake={hintLoading} />
+            Gợi ý
+          </button>
         </span>
       </div>
 

@@ -2,6 +2,7 @@
 // nhận request → gọi service → trả JSON.
 const catalogService = require("../services/catalogService");
 const commentService = require("../services/commentService");
+const chatService = require("../services/chatService");
 const rewardService = require("../services/rewardService");
 const broadcastService = require("../services/broadcastService");
 const arenaAdmin = require("../services/arena/adminService");
@@ -16,6 +17,13 @@ const listComments = handle(async (req, res) => {
   res.json({ success: true, data: items, total, pages });
 });
 const bulkDeleteComments = handle(async (req, res) => res.json({ success: true, data: await commentService.bulkDelete(req.body.ids) }));
+
+// ----- Trợ lý AI: xem lại cuộc trò chuyện -----
+const listChats = handle(async (req, res) => {
+  const { items, total, pages } = await chatService.adminList(req.query);
+  res.json({ success: true, data: items, total, pages });
+});
+const getChat = handle(async (req, res) => res.json({ success: true, data: await chatService.adminOne(req.params.id) }));
 
 // ----- Đơn đổi quà -----
 const listRedemptions = handle(async (req, res) => {
@@ -40,6 +48,8 @@ module.exports = {
   catalog,
   listComments,
   bulkDeleteComments,
+  listChats,
+  getChat,
   listRedemptions,
   updateRedemption,
   listBroadcasts,

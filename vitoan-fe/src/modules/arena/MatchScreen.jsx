@@ -14,7 +14,7 @@ export default function MatchScreen({ busy, choiceImgs, combo, error, feedback, 
       <div className="mx-auto flex min-h-0 w-full max-w-[92rem] flex-1 flex-col p-3 sm:p-4 lg:px-8">
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-[1.5rem] bg-white p-4 shadow-elevation-2 sm:p-6">
           {/* HUD */}
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="-order-2 flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={quitRun}
@@ -64,6 +64,7 @@ export default function MatchScreen({ busy, choiceImgs, combo, error, feedback, 
           {/* Câu hỏi */}
           <QuestionStage
             className="mt-4"
+            compact
             imageUrl={q.imageUrl}
             hasChoiceImages={choiceImgs}
             prompt={
@@ -79,7 +80,7 @@ export default function MatchScreen({ busy, choiceImgs, combo, error, feedback, 
             choices={
               <div className={choiceGridClass(choiceImgs, q.choices.length)}>
             {q.choices.map((c, i) => {
-              if (hidden.includes(i)) return <div key={i} className="min-h-[4.5rem] rounded-2xl bg-slate-50 ring-2 ring-dashed ring-slate-200" />;
+              if (hidden.includes(i)) return <div key={i} className="min-h-[3.25rem] sm:min-h-[4.5rem] rounded-2xl bg-slate-50 ring-2 ring-dashed ring-slate-200" />;
               const showRight = feedback && i === feedback.correctIndex;
               const showWrong = feedback && picked === i && !feedback.correct;
               return (
@@ -89,8 +90,8 @@ export default function MatchScreen({ busy, choiceImgs, combo, error, feedback, 
                   disabled={!!feedback}
                   onClick={() => submitAnswer(i)}
                   className={cn(
-                    "relative flex min-h-[4.5rem] flex-col items-center justify-center gap-1 rounded-2xl px-12 py-3 text-center text-xl font-bold ring-2 transition sm:text-2xl",
-                    choiceImgs && "h-full min-h-0 px-3 pb-2 pt-10",
+                    "relative flex min-h-[3.25rem] flex-col items-center justify-center gap-1 rounded-2xl px-12 py-2 text-center text-xl font-bold ring-2 transition sm:min-h-[4.5rem] sm:py-3 sm:text-2xl",
+                    choiceImgs && "h-full min-h-0 px-2 pb-1 pt-8 text-base leading-tight sm:px-3 sm:pb-2 sm:pt-10 sm:text-2xl",
                     showRight && "bg-emerald-50 text-emerald-700 ring-emerald-400",
                     showWrong && "bg-rose-50 text-rose-600 ring-rose-400",
                     !feedback && "bg-white text-slate-700 shadow-[0_4px_0_0_#e2e8f0] ring-slate-200 hover:-translate-y-0.5 hover:ring-sky-300 active:translate-y-0.5",
@@ -110,15 +111,18 @@ export default function MatchScreen({ busy, choiceImgs, combo, error, feedback, 
           />
 
           {/* Phản hồi tức thì — chỗ cố định để màn không nhảy */}
-          <div className="mt-3 min-h-[3.5rem] shrink-0">
+          <div className="-order-1 mt-2 h-14 shrink-0 sm:order-none sm:mt-3 sm:h-auto sm:min-h-[3.5rem]">
+            {!feedback && !error && (
+              <p className="flex h-full items-center rounded-2xl bg-violet-50 px-3 text-sm font-bold text-violet-700 sm:hidden">Chọn đáp án đúng, nhanh tay nhé!</p>
+            )}
             {feedback && (
-              <div className={cn("flex items-center gap-3 rounded-2xl px-4 py-3", feedback.correct ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-700")}>
-                <OwlMascot className="h-10 w-10 shrink-0" animated={false} covering={!feedback.correct} />
+              <div className={cn("flex h-full items-center gap-3 overflow-hidden rounded-2xl px-3 py-1 sm:px-4 sm:py-3", feedback.correct ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-700")}>
+                <OwlMascot className="hidden h-10 w-10 shrink-0 sm:block" animated={false} covering={!feedback.correct} />
                 <div className="min-w-0">
-                  <p className="font-display text-lg font-black">
-                    {picked === -1 ? "Hết giờ rồi!" : feedback.correct ? (feedback.combo >= 3 ? `Đúng ${feedback.combo} câu liên tiếp!` : "Chính xác!") : "Chưa đúng rồi 😅"}
+                  <p className="font-display text-sm font-black leading-tight sm:text-lg">
+                    {picked === -1 ? "Hết giờ rồi!" : feedback.correct ? (feedback.combo >= 3 ? `Đúng ${feedback.combo} câu liên tiếp!` : "Chính xác!") : "Chưa đúng rồi"}
                   </p>
-                  {!feedback.correct && feedback.explanation && <p className="text-sm font-semibold">Giải thích: {feedback.explanation}</p>}
+                  {!feedback.correct && feedback.explanation && <p className="line-clamp-2 text-xs font-semibold leading-tight sm:line-clamp-none sm:text-sm">Giải thích: {feedback.explanation}</p>}
                 </div>
               </div>
             )}

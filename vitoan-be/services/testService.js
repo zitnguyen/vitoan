@@ -50,6 +50,41 @@ async function learningStatus(test, studentId, cache = new Map()) {
   };
 }
 
+// Em đã từng làm đề này thì đề không bị khoá lại nữa (khoá chỉ chặn lần đầu).
+async function hasAttempted(testId, studentId) {
+  return !!(await TestAttempt.exists({ test: testId, student: studentId }));
+}
+
+// Trạng thái học của cả danh sách đề: chỉ 3 truy vấn, thay vì vài truy vấn cho từng đề.
+async function learningStatusMany(tests, studentId) {
+  const allQuestionIds = [...new Set(tests.flatMap((t) => (t.questions || []).map(String)))];
+  const qRows = await Question.find({ _id: { $in: allQuestionIds } }).select("lesson").lean();
+  const lessonOfQuestion = new Map(qRows.filter((q) => q.lesson).map((q) => [String(q._id), String(q.lesson)]));
+  const allLessonIds = [...new Set(lessonOfQuestion.values())];
+  const [lessons, progress] = await Promise.all([
+    Lesson.find({ _id: { $in: allLessonIds }, isPublished: true }).select("_id title order").lean(),
+    lessonProgressMap(studentId, allLessonIds),
+  ]);
+  const lessonById = new Map(lessons.map((l) => [String(l._id), l]));
+  const result = new Map();
+  for (const test of tests) {
+    const ids = [...new Set((test.questions || []).map((q) => lessonOfQuestion.get(String(q))).filter((id) => id && lessonById.has(id)))];
+    const missing = ids.filter((id) => !progress.get(id)?.passed);
+    missing.sort((a, b) => (lessonById.get(a).order ?? 0) - (lessonById.get(b).order ?? 0)); // bài đầu tiên còn thiếu
+    const total = ids.length;
+    const required = test.testType === "topic" ? total : Math.ceil(total * REQUIRED_RATIO);
+    const learned = total - missing.length;
+    result.set(String(test._id), {
+      totalLessons: total,
+      requiredLessons: required,
+      learnedLessons: learned,
+      locked: learned < required,
+      nextLessonId: missing[0] || null,
+    });
+  }
+  return result;
+}
+
 // Bộ lọc danh sách đề từ query.
 function listFilter(query, admin) {
   const filter = {};
@@ -124,9 +159,7 @@ async function listTests(user, query) {
   // Trạng thái khoá cho học sinh
   const statusByTest = new Map();
   if (user && user.role === "Student") {
-    const cache = new Map();
-    for (const t of tests)
-      statusByTest.set(String(t._id), await learningStatus(t, user._id, cache));
+    for (const [k, v] of await learningStatusMany(tests, user._id)) statusByTest.set(k, v);
   }
 
   return tests.map((t) => {
@@ -154,7 +187,8 @@ async function listTests(user, query) {
         totalLessons: ls.totalLessons,
         requiredLessons: ls.requiredLessons,
         learnedLessons: ls.learnedLessons,
-        locked: ls.locked,
+        locked: ls.locked && !obj.attemptCount, // đã làm rồi thì không khoá lại
+        nextLessonId: ls.nextLessonId,
       });
     return obj;
   });
@@ -172,7 +206,7 @@ async function getTest(user, testId) {
   const admin = isStaff(user);
   if (!admin) {
     const ls = await learningStatus(test, user._id);
-    if (ls.locked) {
+    if (ls.locked && !(await hasAttempted(test._id, user._id))) {
       throw forbidden(
         `Em cần học xong các bài mà đề này hỏi tới trước (mới xong ${ls.learnedLessons}/${ls.requiredLessons} bài cần thiết).`,
         {
@@ -235,6 +269,7 @@ module.exports = {
   REQUIRED_RATIO,
   learningScope,
   learningStatus,
+  hasAttempted,
   listTests,
   getTest,
   createTest,

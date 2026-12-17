@@ -7,6 +7,7 @@ const Attempt = require("../models/Attempt");
 const TestAttempt = require("../models/TestAttempt");
 const CheckIn = require("../models/CheckIn");
 const User = require("../models/User");
+const Notification = require("../models/Notification");
 const { badRequest, notFound, conflict } = require("../utils/httpError");
 const { vnDayKey } = require("../utils/vnDate");
 const { isStaff } = require("../utils/rbac");
@@ -47,8 +48,8 @@ async function computeMissionProgress(studentId, mission, now = new Date()) {
       return Attempt.countDocuments({ ...query, $expr: { $eq: ["$score", "$totalQuestions"] } });
     case "checkin_days": // điểm danh lưu theo ngày giờ VN ("YYYY-MM-DD") nên so theo dayKey
       return CheckIn.countDocuments({ student: studentId, dayKey: { $gte: vnDayKey(start), $lt: vnDayKey(end) } });
-    case "tests_completed": // số bài kiểm tra
-      return TestAttempt.countDocuments(query);
+    case "tests_completed": // số bài kiểm tra khác nhau (làm lại cùng một đề chỉ tính một lần)
+      return (await TestAttempt.distinct("test", query)).length;
     case "correct_answers": { // tổng câu đúng
       const [row] = await Attempt.aggregate([{ $match: query }, { $group: { _id: null, total: { $sum: "$score" } } }]);
       return row?.total || 0;
@@ -60,31 +61,59 @@ async function computeMissionProgress(studentId, mission, now = new Date()) {
   }
 }
 
-// Danh sách nhiệm vụ; học sinh thì kèm tiến độ và đã nhận thưởng kỳ này chưa.
-async function listMissions(user) {
-  const missions = await Mission.find(isStaff(user) ? {} : { isActive: true }).sort({ type: 1, createdAt: 1 });
-  if (!user || user.role !== "Student") {
-    return missions.map((m) => ({ ...m.toObject(), progress: 0, claimed: false }));
-  }
-  const now = new Date();
+// Đọc tiến độ + đã nhận thưởng chưa của MỌI nhiệm vụ cùng lúc (song song), thay vì hỏi từng nhiệm vụ một.
+// Trước đây mỗi nhiệm vụ đợi xong mới tới nhiệm vụ sau, nên trang chậm khi cơ sở dữ liệu ở xa.
+function loadStates(studentId, missions, now) {
   return Promise.all(
     missions.map(async (mission) => {
       const { periodKey } = getPeriodRange(mission.type, now);
-      const [progress, claim] = await Promise.all([
-        computeMissionProgress(user._id, mission, now),
-        MissionClaim.findOne({ student: user._id, mission: mission._id, periodKey }),
+      const [claim, progress] = await Promise.all([
+        MissionClaim.exists({ student: studentId, mission: mission._id, periodKey }),
+        computeMissionProgress(studentId, mission, now),
       ]);
-      return { ...mission.toObject(), progress, claimed: !!claim, periodKey };
+      return { mission, periodKey, claimed: !!claim, progress };
     }),
   );
 }
 
-// Nhận thưởng: đếm lại tiến độ, đủ mới cho nhận; mỗi kỳ chỉ một lần.
+// Nhiệm vụ đã đủ tiến độ mà chưa nhận thưởng: học sinh được báo và tự bấm "Nhận thưởng" (claimMission).
+const readyFromStates = (states) =>
+  states
+    .filter((st) => !st.claimed && st.progress >= st.mission.goalValue)
+    .map(({ mission }) => ({ _id: mission._id, title: mission.title, type: mission.type, rewardPoints: mission.rewardPoints }));
+
+async function readyMissions(studentId, now = new Date()) {
+  const missions = await Mission.find({ isActive: true }).sort({ type: 1, createdAt: 1 });
+  return readyFromStates(await loadStates(studentId, missions, now));
+}
+
+// Dùng sau khi nộp bài / điểm danh để báo "có nhiệm vụ chờ nhận thưởng"; lỗi ở đây không được làm hỏng việc vừa làm.
+const readyMissionsSafely = (studentId) =>
+  readyMissions(studentId).catch((err) => {
+    console.error("[mission] không đọc được nhiệm vụ chờ nhận:", err.message);
+    return [];
+  });
+
+// Danh sách nhiệm vụ; học sinh thì kèm tiến độ, đã nhận thưởng kỳ này chưa và đã đủ điều kiện nhận chưa (ready).
+async function listMissions(user) {
+  const missions = await Mission.find(isStaff(user) ? {} : { isActive: true }).sort({ type: 1, createdAt: 1 });
+  if (!user || user.role !== "Student") return missions.map((m) => ({ ...m.toObject(), progress: 0, claimed: false, ready: false }));
+  const states = await loadStates(user._id, missions, new Date());
+  return states.map((st) => ({
+    ...st.mission.toObject(),
+    progress: st.progress,
+    claimed: st.claimed,
+    ready: !st.claimed && st.progress >= st.mission.goalValue,
+    periodKey: st.periodKey,
+  }));
+}
+
 async function claimMission(studentId, missionId) {
   const mission = await Mission.findById(missionId);
   if (!mission || !mission.isActive) throw notFound("Không tìm thấy nhiệm vụ");
   const now = new Date();
   const { periodKey } = getPeriodRange(mission.type, now);
+  if (await MissionClaim.exists({ student: studentId, mission: mission._id, periodKey })) throw conflict("Nhiệm vụ này đã được nhận thưởng rồi");
   const progress = await computeMissionProgress(studentId, mission, now); // không tin số ở giao diện
   if (progress < mission.goalValue) throw badRequest("Chưa hoàn thành nhiệm vụ này");
 
@@ -96,6 +125,14 @@ async function claimMission(studentId, missionId) {
     throw err;
   }
   const user = await User.findByIdAndUpdate(studentId, { $inc: { points: mission.rewardPoints } }, { returnDocument: "after" });
+  await Notification.create({
+    user: studentId,
+    type: "mission",
+    icon: "gift",
+    title: `Đã nhận thưởng nhiệm vụ: ${mission.title}`,
+    body: `Em được cộng ${mission.rewardPoints} điểm thưởng.`,
+    link: "/nhiem-vu",
+  }).catch(() => {});
   return { points: user.points, rewardPoints: mission.rewardPoints };
 }
 
@@ -113,4 +150,4 @@ const removeMission = async (id) => {
   return null;
 };
 
-module.exports = { getPeriodRange, computeMissionProgress, listMissions, claimMission, createMission, updateMission, removeMission };
+module.exports = { getPeriodRange, computeMissionProgress, readyMissions, readyMissionsSafely, listMissions, claimMission, createMission, updateMission, removeMission };

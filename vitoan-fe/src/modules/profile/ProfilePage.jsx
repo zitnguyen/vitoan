@@ -207,7 +207,6 @@ export default function ProfilePage() {
       {user?.role === "Student" && (
         <div className="mb-6 break-inside-avoid rounded-3xl bg-white p-6 shadow-elevation-1 sm:p-8">
           <h2 className="font-display text-xl font-black text-slate-800">Chọn cú đại diện của em</h2>
-          <p className="mt-1 text-slate-500">Chọn một chú cú hoặc tải ảnh của em lên.</p>
           <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-4">
             {OWLS.map((o, i) => {
               const selected = user.avatarUrl === `owl:${i}` || (!user.avatarUrl && owlIndexFor(user) === i);
@@ -266,9 +265,6 @@ export default function ProfilePage() {
               {savingGrade ? "Đang lưu..." : "Đổi lớp"}
             </Button>
           </div>
-          <p className="mt-2.5 text-caption text-slate-500">
-            Đây là lớp sẽ mở khi em bấm "Vào học" ở trang chủ và thanh menu.
-          </p>
         </div>
       )}
 
@@ -341,7 +337,6 @@ export default function ProfilePage() {
           <p className="flex items-center gap-1.5 font-display font-bold text-slate-800">
             <KeyRound className="h-4 w-4 text-slate-400" /> Đổi mật khẩu
           </p>
-          <p className="text-caption text-slate-500">Cập nhật mật khẩu để bảo vệ tài khoản của em</p>
         </div>
         <ChevronRight className="h-5 w-5 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-primary" />
       </Link>

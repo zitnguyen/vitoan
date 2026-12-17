@@ -7,7 +7,7 @@ import UserName from "../../components/common/UserName.jsx";
 import { CARD, SectionTitle, NAVY } from "./homeUi.jsx";
 
 // ---------- 5. Cột phải ----------
-export function DailyMissions({ missions, onClaim, claimingId }) {
+export function DailyMissions({ missions }) {
   const daily = (missions || []).filter((m) => m.type === "daily").slice(0, 3);
   return (
     <section className={cn(CARD, "p-4")}>
@@ -33,6 +33,10 @@ export function DailyMissions({ missions, onClaim, claimingId }) {
                   </p>
                   {m.claimed ? (
                     <Img3D name="check" className="h-6 w-6 shrink-0" />
+                  ) : m.ready ? (
+                    <Link to="/nhiem-vu" className="shrink-0 rounded-full bg-amber-400 px-3 py-0.5 text-xs font-black text-white shadow-[0_2px_0_0_#d97706]">
+                      Nhận +{m.rewardPoints}
+                    </Link>
                   ) : (
                     <span className="flex shrink-0 items-center gap-1 rounded-full bg-white px-2 py-0.5 text-xs font-extrabold text-sky-600">
                       <Img3D name="gem" className="h-4 w-4" />+{m.rewardPoints}
@@ -47,11 +51,6 @@ export function DailyMissions({ missions, onClaim, claimingId }) {
                     {Math.min(m.progress, m.goalValue)}/{m.goalValue}
                   </span>
                 </div>
-                {done && !m.claimed && (
-                  <button type="button" onClick={() => onClaim(m)} disabled={claimingId === m._id} className="mt-2 block w-full rounded-xl bg-amber-400 py-1.5 text-center text-sm font-extrabold text-white hover:bg-amber-500 disabled:opacity-60">
-                    {claimingId === m._id ? "Đang nhận..." : "Nhận thưởng!"}
-                  </button>
-                )}
               </div>
             );
           })}

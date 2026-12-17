@@ -1,5 +1,5 @@
 import axios from "axios";
-import { API_BASE, BASE_URL, assetUrl } from "../lib/assetUrl.js";
+import { API_BASE, BASE_URL, mapStrings, withAssetBase } from "../lib/assetUrl.js";
 
 const axiosClient = axios.create({
   baseURL: API_BASE,
@@ -11,19 +11,6 @@ const axiosClient = axios.create({
 // Khi web chạy dưới đường dẫn con (vd /vitoan/), ảnh lưu trong CSDL dạng "/uploads/.." phải được gắn
 // tiền tố khi hiển thị; ngược lại khi gửi lên máy chủ thì bỏ tiền tố để CSDL luôn lưu dạng gốc
 // (dùng chung được giữa máy dev chạy ở "/" và bản trên VPS).
-const ASSET_PREFIXES = ["/uploads/"];
-const isAsset = (v) => typeof v === "string" && ASSET_PREFIXES.some((p) => v.startsWith(p));
-function mapStrings(value, fn) {
-  if (typeof value === "string") return fn(value);
-  if (Array.isArray(value)) return value.map((v) => mapStrings(v, fn));
-  if (value && Object.getPrototypeOf(value) === Object.prototype) {
-    const out = {};
-    for (const k of Object.keys(value)) out[k] = mapStrings(value[k], fn);
-    return out;
-  }
-  return value;
-}
-const addBase = (v) => (isAsset(v) ? assetUrl(v) : v);
 const stripBase = (v) => (typeof v === "string" && v.startsWith(BASE_URL + "uploads/") ? "/" + v.slice(BASE_URL.length) : v);
 
 function getStoredAuth() {
@@ -51,7 +38,12 @@ axiosClient.interceptors.request.use((config) => {
 });
 
 axiosClient.interceptors.response.use(
-  (response) => (BASE_URL === "/" ? response.data : mapStrings(response.data, addBase)),
+  (response) => {
+    // Có nhiệm vụ đã đủ điều kiện mà chưa nhận → hiện bảng "Nhận thưởng" (MissionReward).
+    const ready = response.data?.missionsReady;
+    if (ready?.length) window.dispatchEvent(new CustomEvent("missions-ready", { detail: ready }));
+    return withAssetBase(response.data);
+  },
   async (error) => {
     const original = error.config;
     const status = error.response?.status;

@@ -16,19 +16,19 @@ export function Board({ data, label }) {
         <li
           key={r.student}
           className={cn(
-            "flex items-center gap-3 rounded-2xl px-3 py-2.5",
+            "flex items-center gap-2 rounded-2xl px-2 py-2.5 sm:gap-3 sm:px-3",
             r.isMe ? "bg-primary/10 ring-2 ring-primary/30" : r.rank <= 3 ? "bg-amber-50" : "bg-slate-50"
           )}
         >
-          <span className="flex w-8 justify-center font-display text-xl font-black text-slate-500">{r.rank <= 3 ? <Img3D name="medal" className={cn("h-7 w-7", RANK_COLOR[r.rank - 1])} /> : r.rank}</span>
-          <span className="min-w-0 flex-1 break-words font-bold text-slate-800">
+          <span className="flex w-7 shrink-0 justify-center sm:w-8 font-display text-xl font-black text-slate-500">{r.rank <= 3 ? <Img3D name="medal" className={cn("h-7 w-7", RANK_COLOR[r.rank - 1])} /> : r.rank}</span>
+          <span className="min-w-0 flex-1 break-words text-sm font-bold leading-tight text-slate-800 sm:text-base">
             {r.name}
             {r.isMe && <span className="ml-1 text-primary"> (em)</span>}
           </span>
-          <span className="font-display text-lg font-black text-emerald-600">
+          <span className="font-display text-base font-black text-emerald-600 sm:text-lg">
             {r.score}/{r.totalQuestions}
           </span>
-          <span className="flex w-20 items-center justify-end gap-1 font-semibold text-slate-500">
+          <span className="flex shrink-0 items-center justify-end gap-1 text-sm font-semibold text-slate-500 sm:w-20 sm:text-base">
             <Clock className="h-4 w-4" />
             {mmss(r.durationSeconds)}
           </span>

@@ -68,24 +68,37 @@ async function redeem(studentId, rewardId) {
     throw badRequest("Em đã có món này rồi, vào Tủ đồ để dùng nhé!");
   }
 
-  // Trừ điểm NGUYÊN TỬ: chỉ trừ khi điểm ≥ giá, trong cùng một lệnh → bấm 2 lần cùng lúc không bị âm điểm.
+  // Ba bước "giữ chỗ" nguyên tử, bước sau hỏng thì trả lại bước trước:
+  // 1) ghi đơn (đồ trang trí: index unique chặn mua 2 lần), 2) giữ 1 món trong kho, 3) trừ điểm.
+  let redemption;
+  try {
+    redemption = await RewardRedemption.create({
+      student: studentId,
+      reward: reward._id,
+      pointsSpent: reward.costPoints,
+      status: reward.type === "other" ? "pending" : "done", // quà hiện vật chờ admin giao
+      once: COSMETIC_TYPES.includes(reward.type) || undefined,
+    });
+  } catch (err) {
+    if (err.code === 11000) throw badRequest("Em đã có món này rồi, vào Tủ đồ để dùng nhé!");
+    throw err;
+  }
+  const limited = reward.stock > 0; // stock < 0 = không giới hạn
+  if (limited && !(await Reward.findOneAndUpdate({ _id: reward._id, stock: { $gt: 0 } }, { $inc: { stock: -1 } }))) {
+    await redemption.deleteOne();
+    throw badRequest("Phần quà này đã hết");
+  }
+  // Chỉ trừ khi điểm ≥ giá, trong cùng một lệnh → bấm 2 lần cùng lúc không bị âm điểm.
   const user = await User.findOneAndUpdate(
     { _id: studentId, points: { $gte: reward.costPoints } },
     { $inc: { points: -reward.costPoints } },
     { returnDocument: "after" },
   );
-  if (!user) throw badRequest("Em chưa đủ điểm để đổi phần quà này");
-
-  if (reward.stock > 0) {
-    reward.stock -= 1;
-    await reward.save();
+  if (!user) {
+    await redemption.deleteOne();
+    if (limited) await Reward.updateOne({ _id: reward._id }, { $inc: { stock: 1 } });
+    throw badRequest("Em chưa đủ điểm để đổi phần quà này");
   }
-  const redemption = await RewardRedemption.create({
-    student: studentId,
-    reward: reward._id,
-    pointsSpent: reward.costPoints,
-    status: reward.type === "other" ? "pending" : "done", // quà hiện vật chờ admin giao
-  });
 
   // Đổi xong dùng luôn; VIP thì cộng dồn thời hạn từ ngày hết hạn cũ.
   if (reward.type === "vip") {

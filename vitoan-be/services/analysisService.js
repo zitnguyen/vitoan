@@ -96,7 +96,12 @@ async function buildTestFeedback(attempt, previousAttempts) {
   };
 }
 
-async function weakKnowledge(attempts, { subject, grade } = {}) {
+// Gom lỗi sai theo bài / chủ đề.
+// - Không truyền `review`: đếm mọi lần sai từ trước đến nay (báo cáo của quản trị).
+// - Truyền `review` ({ dueIds, masteredIds } từ reviewState): chế độ "tiến độ của em". Mỗi bài đếm theo SỐ CÂU KHÁC NHAU:
+//   total = số câu đã làm, wrong = số câu còn chưa nhớ chắc. Làm đúng lại một lần thì câu đó hết bị tính là sai.
+// Tổng số câu, số lần sai và % đúng luôn tính theo từng lần trả lời, để cả mục dùng chung một con số.
+async function weakKnowledge(attempts, { subject, grade, review } = {}) {
   const tally = new Map(); // questionId -> { total, wrong }
   for (const attempt of attempts) {
     for (const a of attempt.answers || []) {
@@ -127,10 +132,16 @@ async function weakKnowledge(attempts, { subject, grade } = {}) {
 
   const byLesson = new Map();
   const questionStats = [];
+  let totalAnswered = 0;
+  let totalWrong = 0;
+  let masteredCount = 0;
   for (const q of questions) {
     const lesson = lessonMap.get(String(q.lesson));
     if (!lesson) continue;
     const t = tally.get(String(q._id));
+    const qid = String(q._id);
+    totalAnswered += t.total;
+    totalWrong += t.wrong;
     const key = String(lesson._id);
     const g = byLesson.get(key) || {
       lesson: key,
@@ -141,10 +152,18 @@ async function weakKnowledge(attempts, { subject, grade } = {}) {
       total: 0,
       wrong: 0,
     };
-    g.total += t.total;
-    g.wrong += t.wrong;
+    // Câu còn phải ôn (chế độ tiến độ) hoặc câu từng sai (chế độ cũ)
+    const open = review ? review.dueIds.has(qid) : t.wrong > 0;
+    if (review) {
+      g.total += 1;
+      if (open) g.wrong += 1;
+      if (review.masteredIds.has(qid)) masteredCount += 1;
+    } else {
+      g.total += t.total;
+      g.wrong += t.wrong;
+    }
     byLesson.set(key, g);
-    if (t.wrong > 0) {
+    if (open) {
       questionStats.push({
         question: { _id: q._id, text: q.text, type: q.type, choices: q.choices, correctIndex: q.correctIndex, correctIndexes: q.correctIndexes, correctText: q.correctText },
         lessonTitle: lesson.title,
@@ -157,7 +176,8 @@ async function weakKnowledge(attempts, { subject, grade } = {}) {
 
   const lessonsStats = [...byLesson.values()]
     .map((g) => ({ ...g, wrongPercent: Math.round((g.wrong / g.total) * 100) }))
-    .sort((a, b) => b.wrongPercent - a.wrongPercent || b.wrong - a.wrong);
+    // Chế độ tiến độ: bài còn nhiều câu chưa nhớ nhất đứng đầu (khớp trang Ôn tập); chế độ cũ: theo tỉ lệ sai.
+    .sort(review ? (a, b) => b.wrong - a.wrong || b.wrongPercent - a.wrongPercent : (a, b) => b.wrongPercent - a.wrongPercent || b.wrong - a.wrong);
 
   const chapterTally = new Map();
   for (const g of lessonsStats) {
@@ -172,14 +192,17 @@ async function weakKnowledge(attempts, { subject, grade } = {}) {
     .map((c) => ({ ...c, wrongPercent: Math.round((c.wrong / c.total) * 100) }))
     .sort((a, b) => b.wrongPercent - a.wrongPercent);
 
-  const weakLessons = lessonsStats.filter((g) => g.wrong > 0 && g.wrongPercent >= 30);
+  const weakLessons = lessonsStats.filter((g) => g.wrong > 0 && (review ? true : g.wrongPercent >= 30));
+  const needReview = lessonsStats.reduce((n, g) => n + (review ? g.wrong : 0), 0);
   const remarks = [];
-  const totalAnswered = lessonsStats.reduce((s, g) => s + g.total, 0);
-  const totalWrong = lessonsStats.reduce((s, g) => s + g.wrong, 0);
   if (totalAnswered === 0) {
     remarks.push("Em chưa làm bài nào — hãy bắt đầu luyện tập để ViToan nhận xét nhé!");
   } else if (weakLessons.length === 0) {
     remarks.push("Em làm rất tốt, chưa có phần kiến thức nào hay sai. Tiếp tục giữ vững nhé!");
+  } else if (review) {
+    for (const g of weakLessons.slice(0, 3)) {
+      remarks.push(`Còn ${g.wrong} câu em cần ôn lại ở "${g.title}"${g.chapter?.title ? ` (${g.chapter.title})` : ""}. Bấm Ôn lại để làm đúng lại nhé.`);
+    }
   } else {
     for (const g of weakLessons.slice(0, 3)) {
       remarks.push(
@@ -195,6 +218,7 @@ async function weakKnowledge(attempts, { subject, grade } = {}) {
     totalAnswered,
     totalWrong,
     correctPercent: totalAnswered ? Math.round(((totalAnswered - totalWrong) / totalAnswered) * 100) : 0,
+    ...(review ? { needReview, mastered: masteredCount } : {}),
     remarks,
     lessons: lessonsStats,
     chapters: chaptersStats,
@@ -202,36 +226,15 @@ async function weakKnowledge(attempts, { subject, grade } = {}) {
   };
 }
 
-function weakReviewPrompt(stats, subjectName) {
-  const correctAnswer = (q) => (q.correctText ? q.correctText : q.choices?.[q.correctIndex] ?? "");
-  const lines = [];
-  lines.push(`Thống kê làm bài (luyện tập + kiểm tra) của một học sinh tiểu học${subjectName ? ` môn ${subjectName}` : ""}:`);
-  lines.push(`- Tổng: ${stats.totalAnswered} câu đã làm, sai ${stats.totalWrong}, đúng ${stats.correctPercent}%.`);
-  const weakLessons = stats.lessons.filter((g) => g.wrong > 0).slice(0, 6);
-  if (weakLessons.length) {
-    lines.push("- Bài học có câu sai (nhiều nhất trước):");
-    for (const g of weakLessons) lines.push(`  • "${g.title}"${g.chapter?.title ? ` (${g.chapter.title})` : ""}: sai ${g.wrong}/${g.total} câu (${g.wrongPercent}%)`);
-  }
-  const goodLessons = stats.lessons.filter((g) => g.wrong === 0 && g.total >= 3).slice(0, 3);
-  if (goodLessons.length) lines.push(`- Bài làm đúng hết: ${goodLessons.map((g) => `"${g.title}"`).join(", ")}.`);
-  if (stats.chapters.length) {
-    lines.push("- Theo chủ đề: " + stats.chapters.slice(0, 4).map((c) => `"${c.title}" sai ${c.wrongPercent}%`).join("; ") + ".");
-  }
-  const qs = stats.frequentWrongQuestions.slice(0, 4);
-  if (qs.length) {
-    lines.push("- Câu hay sai:");
-    for (const f of qs) lines.push(`  • "${String(f.question.text).replace(/\s+/g, " ").slice(0, 100)}" (đáp án đúng: ${String(correctAnswer(f.question)).slice(0, 40)}) — sai ${f.wrong}/${f.total} lần`);
-  }
-  lines.push(
-    "",
-    "Hãy viết nhận xét bằng tiếng Việt, xưng \"em\", giọng thân thiện với trẻ nhỏ, gồm 4–6 gạch đầu dòng ngắn (mỗi dòng bắt đầu bằng \"- \"):",
-    "1) nhận xét chung về mức độ làm bài (khen điểm tốt nếu có);",
-    "2) chỉ ra 2–3 phần kiến thức em hay sai, nêu số liệu thật ở trên;",
-    "3) gợi ý cách ôn cụ thể (xem lại lý thuyết bài nào, luyện tập thêm dạng câu nào);",
-    "4) một lời động viên.",
-    "Chỉ dùng số liệu đã cho, không bịa thêm. Nếu số câu đã làm dưới 10 thì nói rõ mới làm ít nên nhận xét chỉ để tham khảo. Không dùng định dạng markdown nào khác ngoài gạch đầu dòng."
-  );
-  return lines.join("\n");
+// Câu "còn hợp lệ" để thống kê: câu còn tồn tại và thuộc bài của lớp em đang học.
+// Mọi con số ở trang Thống kê đều chỉ tính các câu này, nên các thẻ, nhận xét và biểu đồ không bao giờ lệch nhau.
+async function validQuestionIds(questionIds, grade) {
+  if (!questionIds.length) return new Set();
+  const questions = await Question.find({ _id: { $in: questionIds } }).select("_id lesson").lean();
+  const lessonFilter = { _id: { $in: [...new Set(questions.filter((q) => q.lesson).map((q) => q.lesson))] } };
+  if (grade) lessonFilter.grade = grade;
+  const okLessons = new Set((await Lesson.find(lessonFilter).select("_id").lean()).map((l) => String(l._id)));
+  return new Set(questions.filter((q) => q.lesson && okLessons.has(String(q.lesson))).map((q) => String(q._id)));
 }
 
-module.exports = { levelRemark, breakdownByLesson, buildTestFeedback, weakKnowledge, weakReviewPrompt };
+module.exports = { levelRemark, breakdownByLesson, buildTestFeedback, weakKnowledge, validQuestionIds };

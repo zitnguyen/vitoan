@@ -1,5 +1,5 @@
 // ============================================================================
-// ÔN LẠI CÂU SAI: câu từng sai mà chưa đúng liên tiếp đủ 2 lần thì còn phải ôn.
+// ÔN LẠI CÂU SAI: câu từng sai mà chưa làm đúng lại thì còn phải ôn. Làm đúng một lần là hết (kể cả làm đúng khi luyện tập hay kiểm tra).
 // ============================================================================
 const Attempt = require("../models/Attempt");
 const TestAttempt = require("../models/TestAttempt");
@@ -10,15 +10,17 @@ const User = require("../models/User");
 const { gradeAnswer } = require("../utils/grading");
 const { notFound } = require("../utils/httpError");
 
-const MASTER_STREAK = 2; // đúng liên tiếp 2 lần sau lần sai cuối → coi như đã nhớ
+const MASTER_STREAK = 1; // đúng 1 lần sau lần sai cuối → coi như đã nhớ, câu đó hết khỏi danh sách cần ôn
 const POINTS_PER_CORRECT = 2; // ôn đúng một câu được 2 điểm
-const TOP_LESSONS = 6;
+const MAX_LESSONS = 60; // danh sách bài cần ôn trả về tối đa 60 bài
+const SESSION_SIZE = 10; // mỗi lượt ôn tối đa 10 câu, còn lại để lượt sau
 
 // Đề gửi xuống: không có đáp án.
 const publicQuestion = (q) => ({ _id: q._id, type: q.type, text: q.text, audioText: q.audioText, imageUrl: q.imageUrl, choices: q.choices, choiceImages: q.choiceImages });
 
-// Hàng đợi câu cần ôn: gom mọi lần trả lời (luyện tập, kiểm tra, ôn tập) theo câu.
-async function reviewQueue(studentId) {
+// Phân loại mọi câu em từng sai: còn phải ôn (due) hay đã nhớ chắc (mastered).
+// Gom mọi lần trả lời (luyện tập, kiểm tra, ôn tập) theo câu. Đây là nguồn duy nhất cho "câu cần ôn" lẫn thống kê.
+async function classifyWrongQuestions(studentId) {
   const [attempts, tests, logs] = await Promise.all([
     Attempt.find({ student: studentId }).select("answers createdAt").lean(),
     TestAttempt.find({ student: studentId }).select("answers createdAt").lean(),
@@ -35,6 +37,7 @@ async function reviewQueue(studentId) {
   for (const l of logs) push(l.question, l.createdAt, !!l.correct);
 
   const due = [];
+  const mastered = [];
   for (const [question, list] of events) {
     list.sort((a, b) => a.t - b.t);
     let lastWrong = -1;
@@ -43,12 +46,25 @@ async function reviewQueue(studentId) {
     });
     if (lastWrong < 0) continue; // chưa từng sai
     const correctAfter = list.length - 1 - lastWrong;
-    if (correctAfter >= MASTER_STREAK) continue; // đã nhớ
-    due.push({ question, wrongCount: list.filter((e) => !e.correct).length, lastWrongAt: list[lastWrong].t, correctAfter });
+    const item = { question, wrongCount: list.filter((e) => !e.correct).length, lastWrongAt: list[lastWrong].t, correctAfter };
+    if (correctAfter >= MASTER_STREAK) mastered.push(item); // đã nhớ
+    else due.push(item);
   }
-  // Ưu tiên câu sai nhiều lần, rồi câu sai gần đây
+  return { due, mastered };
+}
+
+// Hàng đợi câu cần ôn. Ưu tiên câu sai nhiều lần, rồi câu sai gần đây.
+async function reviewQueue(studentId) {
+  const { due } = await classifyWrongQuestions(studentId);
   const usable = await onlyMyGrade(studentId, due);
   return usable.sort((a, b) => b.wrongCount - a.wrongCount || b.lastWrongAt - a.lastWrongAt);
+}
+
+// Trạng thái ôn của em cho thống kê: tập id câu đã nhớ chắc và tập id câu còn phải ôn (cùng phạm vi lớp với hàng đợi ôn).
+async function reviewState(studentId) {
+  const { due, mastered } = await classifyWrongQuestions(studentId);
+  const [dueOk, masteredOk] = await Promise.all([onlyMyGrade(studentId, due), onlyMyGrade(studentId, mastered)]);
+  return { dueIds: new Set(dueOk.map((d) => String(d.question))), masteredIds: new Set(masteredOk.map((d) => String(d.question))) };
 }
 
 // Chỉ ôn câu còn trong ngân hàng, thuộc bài đang hiển thị của lớp em đang chọn.
@@ -67,24 +83,56 @@ async function onlyMyGrade(studentId, due) {
 }
 
 // Tổng quan: bao nhiêu câu cần ôn, gom theo bài để em thấy mình yếu phần nào.
+// mastered = số câu từng sai mà nay đã nhớ chắc (để phân biệt "em ôn xong hết" với "em chưa có câu sai nào").
 async function summary(studentId) {
-  const due = await reviewQueue(studentId);
-  const qs = await Question.find({ _id: { $in: due.map((d) => d.question) } }).select("lesson").lean();
+  const { due: rawDue, mastered: rawMastered } = await classifyWrongQuestions(studentId);
+  const [due, mastered] = await Promise.all([onlyMyGrade(studentId, rawDue), onlyMyGrade(studentId, rawMastered)]);
+  const qs = await Question.find({ _id: { $in: [...due, ...mastered].map((d) => d.question) } }).select("lesson").lean();
   const lessonOf = new Map(qs.filter((q) => q.lesson).map((q) => [String(q._id), String(q.lesson)]));
-  const tally = new Map();
+  const lessonDocs = await Lesson.find({ _id: { $in: [...new Set(lessonOf.values())] } }).select("title subject").lean();
+  const info = new Map(lessonDocs.map((l) => [String(l._id), { title: l.title, subject: String(l.subject) }]));
+
+  // Đếm theo bài (chỉ câu còn phải ôn) và theo môn, để trang Ôn tập chia Toán / Tiếng Việt mà không phải gọi lại.
+  const overall = new Map();
+  const subj = new Map(); // subjectId -> { due, mastered, lessons: Map }
+  const slot = (sid) => {
+    if (!subj.has(sid)) subj.set(sid, { due: 0, mastered: 0, lessons: new Map() });
+    return subj.get(sid);
+  };
   for (const d of due) {
     const l = lessonOf.get(String(d.question));
-    if (l) tally.set(l, (tally.get(l) || 0) + 1);
+    const meta = l && info.get(l);
+    if (!meta) continue;
+    overall.set(l, (overall.get(l) || 0) + 1);
+    const s = slot(meta.subject);
+    s.due += 1;
+    s.lessons.set(l, (s.lessons.get(l) || 0) + 1);
   }
-  const top = [...tally.entries()].sort((a, b) => b[1] - a[1]).slice(0, TOP_LESSONS);
-  const titleOf = new Map((await Lesson.find({ _id: { $in: top.map(([id]) => id) } }).select("title").lean()).map((l) => [String(l._id), l.title]));
-  return { due: due.length, byLesson: top.map(([id, count]) => ({ lesson: id, title: titleOf.get(id) || "", count })) };
+  for (const m of mastered) {
+    const meta = info.get(lessonOf.get(String(m.question)));
+    if (meta) slot(meta.subject).mastered += 1;
+  }
+  const toList = (map) =>
+    [...map.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, MAX_LESSONS)
+      .map(([id, count]) => ({ lesson: id, title: info.get(id)?.title || "", count }));
+  const bySubject = {};
+  for (const [sid, v] of subj) bySubject[sid] = { due: v.due, mastered: v.mastered, byLesson: toList(v.lessons) };
+  return { due: due.length, mastered: mastered.length, byLesson: toList(overall), bySubject };
 }
 
-// Một phiên ôn: hỏi đủ mọi câu đang cần ôn, câu sai nhiều đứng trước (bỏ câu chọn nhiều đáp án).
+// Một phiên ôn: tối đa SESSION_SIZE câu, câu sai nhiều đứng trước (gồm cả câu chọn nhiều đáp án).
 // Có lessonId (bấm vào một bài trên trang ôn tập) → chỉ hỏi câu sai của bài đó.
-async function startSession(studentId, lessonId) {
+async function startSession(studentId, lessonId, subjectId) {
   let due = await reviewQueue(studentId);
+  if (subjectId && !lessonId) {
+    // Ôn theo môn: chỉ câu sai thuộc các bài của môn đó.
+    const lessonIds = new Set((await Lesson.find({ subject: subjectId }).select("_id").lean()).map((l) => String(l._id)));
+    const ofSubject = (await Question.find({ _id: { $in: due.map((d) => d.question) } }).select("lesson").lean()).filter((q) => lessonIds.has(String(q.lesson)));
+    const wanted = new Set(ofSubject.map((q) => String(q._id)));
+    due = due.filter((d) => wanted.has(String(d.question)));
+  }
   if (lessonId) {
     const ofLesson = await Question.find({ _id: { $in: due.map((d) => d.question) }, lesson: lessonId }).select("_id").lean();
     const wanted = new Set(ofLesson.map((q) => String(q._id)));
@@ -92,7 +140,7 @@ async function startSession(studentId, lessonId) {
   }
   const ids = due.map((d) => d.question);
   const byId = new Map((await Question.find({ _id: { $in: ids } }).lean()).map((q) => [String(q._id), q]));
-  const questions = ids.map((id) => byId.get(String(id))).filter((q) => q && q.type !== "multi_choice").map(publicQuestion);
+  const questions = ids.map((id) => byId.get(String(id))).filter(Boolean).slice(0, SESSION_SIZE).map(publicQuestion);
   return { questions, totalDue: due.length };
 }
 
@@ -108,18 +156,21 @@ async function answer(studentId, body) {
   await ReviewLog.create({ student: studentId, question: q._id, correct, paid });
   if (paid) await User.updateOne({ _id: studentId }, { $inc: { points: POINTS_PER_CORRECT } });
 
-  const due = await reviewQueue(studentId);
-  const stillDue = due.find((d) => String(d.question) === String(q._id));
+  // Không cần dựng lại cả hàng đợi: câu này đúng thì số lần đúng liên tiếp tăng 1, sai thì về 0.
+  const item = queue.find((d) => String(d.question) === String(q._id));
+  const correctAfter = correct ? item.correctAfter + 1 : 0;
+  const mastered = correct && correctAfter >= MASTER_STREAK;
   return {
     correct,
     correctIndex: q.correctIndex,
+    correctIndexes: q.correctIndexes,
     correctText: q.correctText,
     explanation: q.explanation || "",
-    mastered: correct && !stillDue,
-    needMore: correct && stillDue ? MASTER_STREAK - stillDue.correctAfter : 0,
+    mastered,
+    needMore: correct && !mastered ? MASTER_STREAK - correctAfter : 0,
     pointsEarned: paid ? POINTS_PER_CORRECT : 0,
-    totalDue: due.length,
+    totalDue: queue.length - (mastered ? 1 : 0),
   };
 }
 
-module.exports = { MASTER_STREAK, reviewQueue, summary, startSession, answer };
+module.exports = { MASTER_STREAK, SESSION_SIZE, reviewQueue, reviewState, summary, startSession, answer };

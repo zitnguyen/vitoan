@@ -14,3 +14,17 @@ export const API_BASE = import.meta.env.VITE_API_URL || `${BASE_URL}api`;
 
 /** basename cho React Router ("/vitoan" hoặc "/") */
 export const ROUTER_BASENAME = BASE_URL === "/" ? "/" : BASE_URL.replace(/\/$/, "");
+
+// Gắn tiền tố cho mọi đường dẫn ảnh "/uploads/.." trong dữ liệu máy chủ trả về (API và socket).
+export function mapStrings(value, fn) {
+  if (typeof value === "string") return fn(value);
+  if (Array.isArray(value)) return value.map((v) => mapStrings(v, fn));
+  if (value && Object.getPrototypeOf(value) === Object.prototype) {
+    const out = {};
+    for (const k of Object.keys(value)) out[k] = mapStrings(value[k], fn);
+    return out;
+  }
+  return value;
+}
+const addBase = (v) => (typeof v === "string" && v.startsWith("/uploads/") ? assetUrl(v) : v);
+export const withAssetBase = (data) => (BASE_URL === "/" ? data : mapStrings(data, addBase));

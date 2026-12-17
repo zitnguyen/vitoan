@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Send, Lock, Clock, Star, Lightbulb, Check, X, Gem, RotateCcw, Trophy } from "../../components/ui/icons.jsx";
+import BackLink from "../../components/ui/BackLink.jsx";
+import { ChevronLeft, ChevronRight, Send, Lock, Clock, Star, Lightbulb, Gem, RotateCcw, Trophy } from "../../components/ui/icons.jsx";
 import { lessonService, questionService, attemptService, practiceSetService } from "../../api/services";
 import { useAuth } from "../../context/AuthContext.jsx";
 import FocusShell from "../../components/layout/FocusShell.jsx";
@@ -16,6 +17,7 @@ import { cn, shuffleArray } from "../../lib/utils";
 import { useDialog } from "../../context/DialogContext.jsx";
 import { POINTS_PER_CORRECT, PERFECT_BONUS, toPayloadAnswer, formatDuration } from "./quizShared.js";
 import QuizStage from "./QuizStage.jsx";
+import { QuizHeader, QuestionNav, QuizBottomBar, ResultStrip, BACK_CLASS } from "./QuizChrome.jsx";
 
 const PILL = "flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 font-bold text-slate-600 shadow-elevation-1";
 
@@ -28,7 +30,7 @@ export default function PlayQuizPage() {
   const isStudent = user?.role === "Student";
   const [meta, setMeta] = useState(null);
   const [record, setRecord] = useState(null);
-  // Popup kết quả hiện ngay sau khi bấm "Kiểm tra".
+  // Popup kết quả hiện ngay sau khi bấm "Chấm câu".
   const [showFeedback, setShowFeedback] = useState(false);
   const [allQuestions, setAllQuestions] = useState([]);
   const [questions, setQuestions] = useState([]);
@@ -358,25 +360,17 @@ export default function PlayQuizPage() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <div className="relative z-30 shrink-0 bg-gradient-to-r from-sky-400 via-blue-500 to-violet-500 px-4 py-2.5 shadow-[0_8px_24px_-12px_rgba(59,130,246,0.7)]">
-        {/* Ba cột: nút về bên trái, tên bài ở giữa, điểm và đồng hồ bên phải */}
-        <div className="mx-auto grid max-w-[92rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] lg:px-8">
-          <Link
-            to={meta?.lessonId ? `/bai/${meta.lessonId}` : "/"}
-            title="Quay lại bài học"
-            aria-label="Quay lại bài học"
-            className="flex h-10 w-fit items-center gap-1 justify-self-start rounded-full bg-white/15 px-2.5 font-bold text-white hover:bg-white/25 sm:pr-4"
-          >
+      <QuizHeader
+        back={
+          <BackLink fallback={meta?.lessonId ? `/bai/${meta.lessonId}` : "/"} title="Quay lại" aria-label="Quay lại" className={BACK_CLASS}>
             <ChevronLeft className="h-5 w-5" />
-            <span className="hidden text-sm sm:inline">Bài học</span>
-          </Link>
-          <div className="min-w-0 text-white sm:text-center">
-            <p className="truncate text-xs font-bold uppercase tracking-wider text-white/80">
-              {[meta?.subject?.name, meta?.grade?.name].filter(Boolean).join(" · ") || "Luyện tập"}
-            </p>
-            <h1 className="truncate font-display text-lg font-black">{meta?.title}</h1>
-          </div>
-          <div className="flex items-center gap-2 justify-self-end">
+            <span className="hidden text-sm sm:inline">Quay lại</span>
+          </BackLink>
+        }
+        eyebrow={[meta?.subject?.name, meta?.grade?.name].filter(Boolean).join(" · ") || "Luyện tập"}
+        title={meta?.title}
+        right={
+          <>
             {runningPoints > 0 && (
               <span title="Điểm tích luỹ lượt này" className="flex h-10 items-center gap-1 rounded-full bg-amber-400 px-3.5 font-black text-white">
                 <Gem className="h-4 w-4" /> +{runningPoints}
@@ -385,45 +379,12 @@ export default function PlayQuizPage() {
             <span title="Thời gian làm bài" className="hidden h-10 items-center gap-1.5 rounded-full bg-white px-4 font-black tabular-nums text-blue-600 sm:flex">
               <Clock className="h-4 w-4" /> {formatDuration(elapsed)}
             </span>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <div className="mx-auto flex min-h-0 w-full max-w-[92rem] lg:px-8 flex-1 flex-col px-4 pb-2 pt-3 sm:px-6">
-        {/* Lộ trình làm bài: bấm để xem lại / nhảy tới câu */}
-        <div className="mb-3 flex shrink-0 items-center gap-2 rounded-2xl bg-white p-2 shadow-elevation-1">
-          <div className="flex flex-1 flex-wrap gap-1.5">
-            {questions.map((q, idx) => {
-              const r = checked[q._id];
-              return (
-                <button
-                  key={q._id}
-                  type="button"
-                  onClick={() => goTo(idx)}
-                  className={cn(
-                    "flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition",
-                    r
-                      ? r.correct
-                        ? "bg-emerald-500 text-white"
-                        : "bg-rose-400 text-white"
-                      : isAnswered(q)
-                      ? "bg-secondary/20 text-secondary"
-                      : "bg-slate-100 text-slate-500 hover:bg-slate-200",
-                    idx === current && "ring-2 ring-secondary ring-offset-2"
-                  )}
-                >
-                  {r ? r.correct ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" /> : idx + 1}
-                </button>
-              );
-            })}
-          </div>
-          <div className="shrink-0 text-right">
-            <p className="text-xs font-bold uppercase text-slate-400">Đúng</p>
-            <p className="font-display text-lg font-extrabold text-emerald-600">
-              <Star className="mb-0.5 inline h-4 w-4 fill-amber-400 text-amber-400" /> {correctCount}/{checkedCount}
-            </p>
-          </div>
-        </div>
+        <QuestionNav questions={questions} checked={checked} current={current} isAnswered={isAnswered} onSelect={goTo} />
 
         {((isStudent && record) || resumed) && (
           <div className="mb-2 flex shrink-0 flex-wrap items-center justify-center gap-2 text-sm">
@@ -461,26 +422,13 @@ export default function PlayQuizPage() {
         <QuizStage answeredCount={answeredCount} choiceImgs={choiceImgs} current={current} currentResult={currentResult} handleGetHint={handleGetHint} hintError={hintError} hintLoading={hintLoading} hints={hints} isFillQuestion={isFillQuestion} isLocked={isLocked} isMulti={isMulti} isPicked={isPicked} letters={letters} question={question} questionBoxRef={questionBoxRef} questions={questions} selectChoice={selectChoice} selected={selected} setTextAnswer={setTextAnswer} />
 
         {isLocked && (
-          <div
-            className={cn(
-              "mt-3 flex shrink-0 flex-wrap items-center gap-3 rounded-2xl px-4 py-2 ring-1",
-              currentResult.correct ? "bg-emerald-50 ring-emerald-100" : "bg-rose-50 ring-rose-100"
-            )}
-          >
-            <OwlMascot className="h-10 w-10 shrink-0" animated={false} covering={!currentResult.correct} />
-            <p className={cn("flex-1 font-display font-bold", currentResult.correct ? "text-emerald-700" : "text-rose-600")}>
-              {currentResult.correct ? "Em đã trả lời đúng câu này!" : "Câu này em trả lời chưa đúng."}
-            </p>
-            {!currentResult.correct && (
-              <button
-                type="button"
-                onClick={() => setShowFeedback(true)}
-                className="flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-sm font-bold text-amber-700 ring-1 ring-amber-200 hover:bg-amber-50"
-              >
-                <Lightbulb className="h-4 w-4 fill-amber-300 text-amber-500" /> Xem giải thích
-              </button>
-            )}
-          </div>
+          <ResultStrip
+            correct={currentResult.correct}
+            message={currentResult.correct ? "Em đã trả lời đúng câu này!" : "Câu này em trả lời chưa đúng."}
+            onExplain={() => setShowFeedback(true)}
+            owl={<OwlMascot className="h-10 w-10 shrink-0" animated={false} covering={!currentResult.correct} />}
+            explainIcon={<Lightbulb className="h-4 w-4 fill-amber-300 text-amber-500" />}
+          />
         )}
 
         {isLocked && showFeedback && (
@@ -497,7 +445,7 @@ export default function PlayQuizPage() {
               allChecked
                 ? submitting
                   ? "Đang nộp bài..."
-                  : `Hoàn thành & nhận ${runningPoints} điểm`
+                  : runningPoints > 0 ? `Hoàn thành & nhận ${runningPoints} điểm` : "Hoàn thành & xem kết quả"
                 : nextUnchecked !== -1
                 ? "Câu tiếp theo"
                 : "Làm câu còn lại"
@@ -513,7 +461,7 @@ export default function PlayQuizPage() {
           <div className="mt-3 shrink-0">
             {allChecked ? (
               <Button onClick={handleSubmit} disabled={submitting} className="rounded-full px-8">
-                <Send className="h-4 w-4" /> {submitting ? "Đang nộp bài..." : `Hoàn thành & nhận ${runningPoints} điểm`}
+                <Send className="h-4 w-4" /> {submitting ? "Đang nộp bài..." : runningPoints > 0 ? `Hoàn thành & nhận ${runningPoints} điểm` : "Hoàn thành & xem kết quả"}
               </Button>
             ) : (
               <Button onClick={() => goTo(nextUnchecked !== -1 ? nextUnchecked : firstUnchecked)} className="rounded-full px-8">
@@ -525,27 +473,7 @@ export default function PlayQuizPage() {
 
       </div>
 
-        <div className="z-30 shrink-0 border-t border-slate-200/70 bg-white/90 backdrop-blur">
-          <div className="mx-auto grid max-w-[92rem] lg:px-8 grid-cols-3 items-center gap-3 px-4 py-2.5 sm:px-6">
-          <div>
-            <Button variant="outline" disabled={current === 0} onClick={() => goTo(current - 1)} className="whitespace-nowrap rounded-full px-3 sm:px-5">
-              <ChevronLeft className="h-4 w-4" /> Câu trước
-            </Button>
-          </div>
-          <div className="flex justify-center">
-            {!isLocked && (
-              <Button onClick={handleCheck} disabled={!currentAnswered || checking} className="rounded-full px-8">
-                {checking ? "Đang kiểm tra..." : "Kiểm tra"}
-              </Button>
-            )}
-          </div>
-          <div className="flex justify-end">
-            <Button variant="outline" disabled={current >= questions.length - 1} onClick={() => goTo(current + 1)} className="whitespace-nowrap rounded-full px-3 sm:px-5">
-              Câu sau <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-          </div>
-        </div>
+      <QuizBottomBar current={current} total={questions.length} onGo={goTo} locked={isLocked} canCheck={currentAnswered} checking={checking} onCheck={handleCheck} />
     </div>
   );
 }

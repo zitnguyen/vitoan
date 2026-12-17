@@ -10,18 +10,12 @@ import {
   Mail,
   Gem,
   GraduationCap,
-  Trophy,
-  Target,
   Gift,
   Newspaper,
   Menu,
   X,
   Bot,
-  Award,
-  Gamepad2,
   BarChart3,
-  BookOpen,
-  ClipboardCheck,
 } from "../ui/icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { gradeService } from "../../api/services";
@@ -32,6 +26,7 @@ import UserAvatar from "../common/UserAvatar.jsx";
 import NotificationBell from "../../modules/notifications/NotificationBell.jsx";
 import UserName from "../common/UserName.jsx";
 import { assetUrl } from "../../lib/assetUrl.js";
+import { REVIEW_ITEM, TEST_ITEM, PROGRESS_ITEM, ARENA_GROUP, REWARD_GROUP, studyGroup } from "./navConfig.js";
 
 const NAV_LINKS = [{ to: "/", label: "Trang chủ" }, { to: "/#vi-sao", label: "Vì sao chọn ViToan" }];
 // Menu của khách trên trang chủ: nhảy tới các khối của trang giới thiệu
@@ -42,26 +37,6 @@ const GUEST_LINKS = [
   { to: "/#vi-sao", label: "Vì sao chọn" },
   { to: "/tin-tuc", label: "Tin tức" },
 ];
-
-// Menu chính khi đã đăng nhập: chỉ giữ việc bé làm hằng ngày ở thanh trên;
-// phần thưởng và theo dõi gom vào "Của em" để thanh menu không quá dài.
-const STUDY_ITEMS = [
-  { to: "/on-tap", label: "Ôn tập", Icon: BookOpen, color: "text-pink-500" },
-  { to: "/kiem-tra", label: "Kiểm tra", Icon: ClipboardCheck, color: "text-violet-500" },
-  { to: "/dau-truong", label: "Đấu trường", Icon: Gamepad2, color: "text-rose-500" },
-  { to: "/nhiem-vu", label: "Nhiệm vụ", Icon: Target, color: "text-orange-500" },
-  { to: "/doi-qua", label: "Đổi quà", Icon: Gift, color: "text-pink-500" },
-];
-const AI_ITEM = { to: "/ban-dong-hanh", label: "Trợ lý AI", Icon: Bot, color: "text-primary" };
-const MORE_ITEMS = [
-  { to: "/thanh-tich", label: "Thành tích", Icon: Award, color: "text-amber-500" },
-  { to: "/xep-hang", label: "Xếp hạng", Icon: Trophy, color: "text-amber-500" },
-  { to: "/thong-ke", label: "Thống kê", Icon: BarChart3, color: "text-secondary" },
-  { to: "/tin-tuc", label: "Tin tức", Icon: Newspaper, color: "text-teal-500" },
-];
-const TOP_NAV_ITEMS = [...STUDY_ITEMS, ...MORE_ITEMS];
-
-const MAIN_NAV_ITEMS = TOP_NAV_ITEMS;
 
 const navItemClass = (active) =>
   cn(
@@ -74,82 +49,27 @@ const navItemClass = (active) =>
 // Màu số lớp (giống trang "Chọn lớp")
 const GRADE_NUM = ["from-emerald-400 to-green-500", "from-sky-400 to-blue-500", "from-amber-400 to-orange-500", "from-violet-400 to-purple-500", "from-pink-400 to-rose-500"];
 
-function GradesDropdown({ activeGrade }) {
+// Một mục trên thanh ngang của học sinh: biểu tượng + chữ, mục đang mở tô nền nhạt.
+const tabClass = (active) =>
+  cn(
+    "flex select-none items-center gap-1.5 whitespace-nowrap rounded-2xl px-2.5 py-2 text-[15px] font-extrabold transition active:scale-[0.96] xl:px-3.5 xl:text-base",
+    active ? "bg-primary/10 text-primary" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+  );
+
+function TabLink({ item }) {
   const { pathname } = useLocation();
-  const inLearning = /^\/(lop|bai|luyen-tap)\b/.test(pathname);
-  const [open, setOpen] = useState(false);
-  const [grades, setGrades] = useState([]);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    gradeService.list().then((res) => setGrades(res.data));
-  }, []);
-
-  useEffect(() => {
-    function handleClickOutside(e) {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
   return (
-    <div ref={ref} className="relative">
-      <div className={cn(navItemClass(inLearning || open), "gap-0.5 pr-1.5")}>
-      {activeGrade ? (
-        <Link to={`/lop/${activeGrade.slug}/toan`} className="whitespace-nowrap">
-          Học
-        </Link>
-      ) : (
-        <button type="button" onClick={() => setOpen((o) => !o)} className="whitespace-nowrap">
-          Học
-        </button>
-      )}
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-label="Đổi lớp"
-        className={cn("flex h-6 w-6 items-center justify-center rounded-full", inLearning || open ? "text-white/90" : "text-slate-400")}
-      >
-        <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
-      </button>
-      </div>
-      {open && (
-        <div className="absolute left-1/2 top-full mt-2 w-64 -translate-x-1/2 rounded-2xl bg-white p-2.5 shadow-[0_24px_60px_-20px_rgba(11,35,64,0.45)]">
-          <p className="px-1.5 pb-2 text-xs font-extrabold uppercase tracking-wider text-slate-400">Chọn lớp để vào học</p>
-          <div className="grid grid-cols-3 gap-1">
-            {grades.filter((g) => !activeGrade || g._id === activeGrade._id).map((grade, idx) => {
-              const num = GRADE_NUM[idx % GRADE_NUM.length];
-              const isActive = activeGrade?._id === grade._id;
-              return (
-                <Link
-                  key={grade._id}
-                  to={`/lop/${grade.slug}/toan`}
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "flex flex-col items-center gap-1 rounded-xl p-1.5 transition hover:bg-slate-50",
-                    isActive && "bg-primary/10 ring-2 ring-primary/30"
-                  )}
-                >
-                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-display text-base font-black text-white shadow ${num}`}>
-                    {grade.order || idx + 1}
-                  </span>
-                  <span className="text-xs font-bold text-slate-700">{grade.name}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
+    <Link to={item.to} aria-current={item.match.test(pathname) ? "page" : undefined} className={tabClass(item.match.test(pathname))}>
+      <item.Icon className={cn("hidden h-5 w-5 shrink-0 xl:block", item.color)} /> {item.label}
+    </Link>
   );
 }
 
-function MoreDropdown() {
+function NavDropdown({ group, align = "left" }) {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-  const active = MORE_ITEMS.some((i) => pathname.startsWith(i.to));
+  const active = group.match.test(pathname);
 
   useEffect(() => {
     const close = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
@@ -160,18 +80,19 @@ function MoreDropdown() {
 
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className={cn(navItemClass(active || open), "pr-2")}>
-        Của em <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className={tabClass(active || open)}>
+        <group.Icon className={cn("hidden h-5 w-5 shrink-0 xl:block", group.color)} /> {group.label}
+        <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-40 mt-2 w-60 rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(11,35,64,0.45)] ring-1 ring-slate-100">
-          {MORE_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) => cn("flex items-center gap-3 rounded-xl px-3 py-2.5 font-bold transition hover:bg-slate-50", isActive ? "bg-primary/10 text-primary" : "text-slate-700")}
-            >
-              <item.Icon className={cn("h-6 w-6 shrink-0", item.color)} /> {item.label}
+        <div className={cn("absolute top-full z-40 mt-2 w-72 rounded-3xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(11,35,64,0.45)] ring-1 ring-slate-100", align === "right" ? "right-0" : "left-0")}>
+          {group.items.map((item) => (
+            <NavLink key={item.to} to={item.to} className={({ isActive }) => cn("flex items-center gap-3 rounded-2xl px-3 py-2.5 transition", isActive ? "bg-primary/10" : "hover:bg-slate-50")}>
+              <item.Icon className={cn("h-8 w-8 shrink-0", item.color)} />
+              <span>
+                <span className="block font-bold text-slate-800">{item.label}</span>
+                <span className="block text-xs font-semibold text-slate-500">{item.hint}</span>
+              </span>
             </NavLink>
           ))}
         </div>
@@ -204,9 +125,6 @@ function UserMenu({ user, onLogout }) {
         className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2.5 transition hover:bg-slate-50"
       >
         <UserAvatar user={user} size="h-9 w-9" decoSize="text-xs" />
-        <span className="hidden max-w-[120px] truncate text-sm font-semibold text-slate-700 min-[1760px]:inline">
-          {user.fullName}
-        </span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
@@ -222,11 +140,9 @@ function UserMenu({ user, onLogout }) {
             <Link to="/ho-so" onClick={() => setOpen(false)} className={menuItemClass}>
               <User className="h-6 w-6" /> Hồ sơ cá nhân
             </Link>
-            {user.role === "Student" && (
-              <Link to="/lich-su" onClick={() => setOpen(false)} className={menuItemClass}>
-                <History className="h-6 w-6" /> Lịch sử làm bài
-              </Link>
-            )}
+            <Link to="/tin-tuc" onClick={() => setOpen(false)} className={menuItemClass}>
+              <Newspaper className="h-6 w-6" /> Tin tức
+            </Link>
             {isStaff(user) && (
               <Link to="/admin" onClick={() => setOpen(false)} className={menuItemClass}>
                 <ShieldCheck className="h-6 w-6" /> Trang quản trị
@@ -249,9 +165,8 @@ function UserMenu({ user, onLogout }) {
   );
 }
 
-function MobileMenu({ user, onLogout, onClose }) {
+function MobileMenu({ onClose }) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   const [grades, setGrades] = useState([]);
 
   useEffect(() => {
@@ -263,26 +178,16 @@ function MobileMenu({ user, onLogout, onClose }) {
     navigate(to);
   }
 
-  const itemClass =
-    "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-600 transition duration-150 hover:bg-primary/10 hover:text-primary active:scale-[0.96]";
-  const TILE_BG = ["bg-violet-50", "bg-amber-50", "bg-orange-50", "bg-sky-50", "bg-pink-50", "bg-emerald-50", "bg-teal-50"];
-
   return (
-    <div className={cn("mt-2 rounded-[1.25rem] bg-white shadow-[0_20px_50px_-20px_rgba(11,35,64,0.4)] xl:hidden", user && "mx-3 mb-3 sm:mx-6")}>
+    <div className="mt-2 rounded-[1.25rem] bg-white shadow-[0_20px_50px_-20px_rgba(11,35,64,0.4)] xl:hidden">
       <div className="max-h-[calc(100vh-96px)] overflow-y-auto px-4 py-4">
-        <button type="button" onClick={() => go("/")} className={cn(itemClass, "w-full text-base")}>
+        <button type="button" onClick={() => go("/")} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-base font-bold text-slate-600 hover:bg-primary/10 hover:text-primary">
           <Home className="h-6 w-6" /> Trang chủ
         </button>
-
         <p className="mt-3 px-3 text-xs font-extrabold uppercase tracking-wider text-slate-400">Vào học</p>
         <div className="mt-2 grid grid-cols-5 gap-2 px-1">
           {grades.map((grade, idx) => (
-            <button
-              key={grade._id}
-              type="button"
-              onClick={() => go(`/lop/${grade.slug}/toan`)}
-              className="flex flex-col items-center gap-1 rounded-2xl p-2 transition duration-150 hover:bg-slate-50 active:scale-[0.96]"
-            >
+            <button key={grade._id} type="button" onClick={() => go(`/lop/${grade.slug}/toan`)} className="flex flex-col items-center gap-1 rounded-2xl p-2 transition hover:bg-slate-50 active:scale-[0.96]">
               <span className={`flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br font-display text-xl font-black text-white shadow ${GRADE_NUM[idx % GRADE_NUM.length]}`}>
                 {grade.order || idx + 1}
               </span>
@@ -290,81 +195,16 @@ function MobileMenu({ user, onLogout, onClose }) {
             </button>
           ))}
         </div>
-
-        {user && (
-          <>
-            <p className="mt-4 px-3 text-xs font-extrabold uppercase tracking-wider text-slate-400">Chức năng</p>
-            <div className="mt-2 grid grid-cols-3 gap-2 px-1 sm:grid-cols-4">
-              {MAIN_NAV_ITEMS.map((item, i) => (
-                <button
-                  key={item.to}
-                  type="button"
-                  onClick={() => go(item.to)}
-                  className={cn(
-                    "flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-center transition duration-150 hover:-translate-y-0.5 active:scale-[0.96]",
-                    TILE_BG[i % TILE_BG.length],
-                    pathname.startsWith(item.to) && "ring-2 ring-primary"
-                  )}
-                >
-                  <item.Icon className="h-9 w-9" />
-                  <span className="text-xs font-extrabold leading-tight text-slate-700">{item.label}</span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {!user && (
-          <button type="button" onClick={() => go(NAV_LINKS[1].to)} className={cn(itemClass, "mt-2 w-full")}>
-            {NAV_LINKS[1].label}
+        <button type="button" onClick={() => go(NAV_LINKS[1].to)} className="mt-2 w-full rounded-xl px-3 py-2.5 text-left text-sm font-bold text-slate-600 hover:bg-primary/10 hover:text-primary">
+          {NAV_LINKS[1].label}
+        </button>
+        <div className="mt-3 flex gap-3 border-t border-slate-100 px-1 pt-3">
+          <button type="button" onClick={() => go("/dang-nhap")} className="flex-1 rounded-full py-2.5 text-sm font-extrabold text-slate-700 ring-1 ring-slate-200 hover:text-primary hover:ring-primary/40">
+            Đăng nhập
           </button>
-        )}
-
-        <div className="mt-3 border-t border-slate-100 pt-3">
-          {user ? (
-            <div className="space-y-0.5">
-              <button type="button" onClick={() => go("/ho-so")} className={cn(itemClass, "w-full")}>
-                <User className="h-6 w-6" /> Hồ sơ cá nhân
-              </button>
-              {user.role === "Student" && (
-                <button type="button" onClick={() => go("/lich-su")} className={cn(itemClass, "w-full")}>
-                  <History className="h-6 w-6" /> Lịch sử làm bài
-                </button>
-              )}
-              {isStaff(user) && (
-                <button type="button" onClick={() => go("/admin")} className={cn(itemClass, "w-full")}>
-                  <ShieldCheck className="h-6 w-6" /> Trang quản trị
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onLogout();
-                }}
-                className={cn(itemClass, "w-full text-red-500 hover:bg-red-50 hover:text-red-600")}
-              >
-                <LogOut className="h-4 w-4" /> Đăng xuất
-              </button>
-            </div>
-          ) : (
-            <div className="flex gap-3 px-1">
-              <button
-                type="button"
-                onClick={() => go("/dang-nhap")}
-                className="flex-1 rounded-full py-2.5 text-sm font-extrabold text-slate-700 ring-1 ring-slate-200 hover:text-primary hover:ring-primary/40"
-              >
-                Đăng nhập
-              </button>
-              <button
-                type="button"
-                onClick={() => go("/dang-ky")}
-                className="flex-1 rounded-full bg-primary py-2.5 text-sm font-extrabold text-white shadow-[0_4px_0_0_#1d4ed8]"
-              >
-                Trải nghiệm ngay
-              </button>
-            </div>
-          )}
+          <button type="button" onClick={() => go("/dang-ky")} className="flex-1 rounded-full bg-primary py-2.5 text-sm font-extrabold text-white shadow-[0_4px_0_0_#1d4ed8]">
+            Trải nghiệm ngay
+          </button>
         </div>
       </div>
     </div>
@@ -433,11 +273,11 @@ export default function SiteHeader() {
             className="h-10 w-10 shrink-0 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"
             animated={false}
           />
-          <span className="flex flex-col leading-none">
+          <span className={cn("flex flex-col leading-none", user && "max-[419px]:hidden lg:max-xl:hidden")}>
             <span className="font-display text-2xl font-black text-ink">
               Vi<span className="text-primary">Toan</span>
             </span>
-            <span className="mt-0.5 hidden text-xs font-extrabold tracking-wide text-secondary min-[1900px]:block">Toán &amp; Tiếng Việt cho bé</span>
+            <span className={cn("mt-0.5 hidden text-xs font-extrabold tracking-wide text-secondary", !user && "min-[1900px]:block")}>Toán &amp; Tiếng Việt cho bé</span>
           </span>
         </Link>
 
@@ -453,21 +293,14 @@ export default function SiteHeader() {
             ))}
           </nav>
         ) : (
-          <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 text-base xl:flex 2xl:gap-2">
-            <NavLink to="/" end className={({ isActive }) => navItemClass(isActive)}>
-              <Home className="hidden h-5 w-5 min-[1500px]:block" /> {NAV_LINKS[0].label}
-            </NavLink>
-            <GradesDropdown activeGrade={user?.grade} />
-            {STUDY_ITEMS.map((item) => (
-              <NavLink key={item.to} to={item.to} className={({ isActive }) => navItemClass(isActive)}>
-                {({ isActive }) => (
-                  <>
-                    <item.Icon className={cn("hidden h-5 w-5 shrink-0 min-[1500px]:block", isActive ? "text-white" : item.color)} /> {item.label}
-                  </>
-                )}
-              </NavLink>
-            ))}
-            <MoreDropdown />
+          <nav aria-label="Menu chính" className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 lg:flex xl:gap-1.5">
+            <NavDropdown group={studyGroup(user)} />
+            <TabLink item={REVIEW_ITEM} />
+            <TabLink item={TEST_ITEM} />
+            <TabLink item={PROGRESS_ITEM} />
+            <span aria-hidden className="mx-1 h-5 w-px bg-slate-300/80" />
+            <NavDropdown group={ARENA_GROUP} />
+            <NavDropdown group={REWARD_GROUP} align="right" />
           </nav>
         )}
 
@@ -478,19 +311,21 @@ export default function SiteHeader() {
                 <Link
                   to="/doi-qua"
                   title="Điểm thưởng — bấm để đổi quà"
-                  className="hidden items-center gap-1.5 rounded-full bg-white/70 px-3 py-1.5 font-display text-base font-black text-sky-600 transition hover:bg-white sm:flex"
+                  className="flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1.5 font-display text-sm font-black text-sky-600 transition hover:bg-white sm:gap-1.5 sm:px-3 sm:text-base"
                 >
                   <Gem className="h-5 w-5" /> {(user.points ?? 0).toLocaleString("vi-VN")}
                 </Link>
               )}
               {user.role === "Student" && (
                 <NavLink
-                  to={AI_ITEM.to}
+                  to="/ban-dong-hanh"
+                  title="Trợ lý AI"
+                  aria-label="Trợ lý AI"
                   className={({ isActive }) =>
-                    cn("hidden items-center gap-1.5 rounded-full px-3.5 py-1.5 font-black transition min-[1500px]:flex", isActive ? "bg-primary text-white" : "bg-primary/10 text-primary hover:bg-primary/20")
+                    cn("flex items-center gap-1.5 rounded-full p-2 font-black transition min-[1440px]:px-3.5 min-[1440px]:py-1.5", isActive ? "bg-primary text-white" : "bg-primary/10 text-primary hover:bg-primary/20")
                   }
                 >
-                  <Bot className="h-5 w-5" /> {AI_ITEM.label}
+                  <Bot className="h-5 w-5" /> <span className="hidden min-[1440px]:inline">Trợ lý AI</span>
                 </NavLink>
               )}
               {user.role === "Student" && <NotificationBell />}
@@ -513,18 +348,18 @@ export default function SiteHeader() {
               </Link>
             </>
           )}
-          <button
+          {!user && <button
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
             aria-label={mobileOpen ? "Đóng menu" : "Mở menu"}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-50 xl:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          </button>}
         </div>
       </div>
 
-      {mobileOpen && <MobileMenu user={user} onLogout={handleLogout} onClose={() => setMobileOpen(false)} />}
+      {!user && mobileOpen && <MobileMenu onClose={() => setMobileOpen(false)} />}
     </header>
   );
 }

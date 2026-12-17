@@ -10,6 +10,7 @@ import FloatingIsland from "../../components/common/FloatingIsland.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
 import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
 import LoadError from "../../components/ui/LoadError.jsx";
+import Tabs from "../../components/ui/Tabs.jsx";
 
 const MEDAL_BG = ["bg-amber-300 text-amber-900", "bg-slate-200 text-slate-700", "bg-orange-300 text-orange-900"];
 
@@ -62,18 +63,11 @@ export default function LeaderboardPage() {
           icon={Trophy}
           tone="amber"
           title="Bảng xếp hạng lớp"
-          subtitle="Thi đua cùng các bạn trong lớp"
           right={me && <HeaderStat icon={Medal} value={`#${me.rank}`} label={`${me.score} điểm học tập`} />}
         />
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-2">
-            {[1, 2].map((s) => (
-              <button key={s} type="button" onClick={() => setSemester(s)} className={cn("pill", semester === s && "pill-active")}>
-                Học kỳ {s}
-              </button>
-            ))}
-          </div>
+          <Tabs value={semester} onChange={setSemester} items={[1, 2].map((s) => ({ key: s, label: `Học kỳ ${s}` }))} />
         </div>
 
         {loading ? (

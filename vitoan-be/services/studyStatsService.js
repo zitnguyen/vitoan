@@ -6,14 +6,12 @@ const TestAttempt = require("../models/TestAttempt");
 const Subject = require("../models/Subject");
 const User = require("../models/User");
 const { vnDayKey, prevDayKey } = require("../utils/vnDate");
-const { chatCompletion } = require("./ai/gemini");
 const { computeStreak } = require("./badgeService");
-const { weakKnowledge, weakReviewPrompt } = require("./analysisService");
+const { weakKnowledge, validQuestionIds } = require("./analysisService");
+const { reviewState, SESSION_SIZE } = require("./reviewService");
 
 const HISTORY_LIMIT = 50;
 const RECENT_DAYS = 14; // biểu đồ 14 ngày gần nhất
-const WEAK_REVIEW_TTL_MS = 24 * 60 * 60 * 1000; // nhận xét AI giữ 1 ngày nếu dữ liệu không đổi
-const weakReviewCache = new Map();
 
 const percentOf = (correct, total) => (total ? Math.round((correct / total) * 100) : 0);
 
@@ -40,112 +38,121 @@ async function myHistory(studentId) {
   return { attempts, total };
 }
 
-// Lời nhận xét tự động cho trang tổng kết luyện tập.
-function summaryRemarks({ totalAttempts, accuracy, trendDiff, weakest, activeDays }) {
-  if (totalAttempts === 0) return ["Em chưa làm bài luyện tập nào — hãy bắt đầu từ một bài học để ViToan nhận xét nhé!"];
-  const remarks = [];
-  if (accuracy >= 85) remarks.push(`Em trả lời đúng ${accuracy}% số câu — kết quả rất tốt, hãy thử thêm bài khó hơn.`);
-  else if (accuracy >= 60) remarks.push(`Em trả lời đúng ${accuracy}% số câu — khá ổn, ôn lại các câu sai sẽ giúp em lên cao hơn.`);
-  else remarks.push(`Em mới đúng ${accuracy}% số câu — hãy xem lại lý thuyết và video trước khi luyện tập tiếp.`);
-  if (trendDiff !== null) {
-    if (trendDiff >= 5) remarks.push(`Gần đây em tiến bộ rõ rệt (+${trendDiff}% so với trước đó). Cố lên nhé!`);
-    else if (trendDiff <= -5) remarks.push(`Gần đây kết quả giảm ${-trendDiff}% so với trước — hãy làm chậm và đọc kỹ đề hơn.`);
-    else remarks.push("Kết quả gần đây khá ổn định.");
-  }
-  if (weakest[0] && weakest[0].accuracy < 70) remarks.push(`Bài em cần luyện thêm nhất: "${weakest[0].title}" (đúng ${weakest[0].accuracy}%).`);
-  if (activeDays >= 5) remarks.push(`Em luyện tập ${activeDays}/14 ngày gần đây — thói quen rất tốt!`);
-  else if (activeDays <= 2) remarks.push("Em nên luyện tập đều đặn mỗi ngày một ít để nhớ lâu hơn.");
-  return remarks;
+// Gộp các lượt làm bài thành số câu, số câu đúng, % đúng (đếm theo từng CÂU, không lấy trung bình điểm từng bài).
+// Mỗi lượt đã được rút về { questions, score } chỉ gồm các câu còn hợp lệ (xem validQuestionIds).
+function tally(list) {
+  const questions = list.reduce((n, a) => n + a.totalQuestions, 0);
+  const correct = list.reduce((n, a) => n + a.score, 0);
+  return { attempts: list.length, questions, correct, accuracy: questions ? percentOf(correct, questions) : null };
 }
 
-// Tổng kết luyện tập: tỉ lệ đúng, bài luyện nhiều nhất / yếu nhất, 14 ngày, xu hướng.
-async function practiceSummary(studentId) {
-  const attempts = await Attempt.find({ student: studentId })
-    .select("lesson score totalQuestions durationSeconds createdAt")
-    .populate({ path: "lesson", select: "title chapter order subject grade", populate: { path: "subject", select: "name slug" } })
-    .sort({ createdAt: 1 })
-    .lean();
-  const totalAttempts = attempts.length;
-  const correct = attempts.reduce((s, a) => s + a.score, 0);
-  const questions = attempts.reduce((s, a) => s + a.totalQuestions, 0);
-  const accuracy = percentOf(correct, questions);
-  const seconds = attempts.reduce((s, a) => s + (a.durationSeconds || 0), 0);
-
-  // Theo từng bài
-  const byLessonMap = new Map();
-  for (const a of attempts) {
-    if (!a.lesson) continue;
-    const key = String(a.lesson._id);
-    const g = byLessonMap.get(key) || { lesson: key, title: a.lesson.title, subject: a.lesson.subject?.name || "", attempts: 0, correct: 0, total: 0 };
-    g.attempts += 1;
-    g.correct += a.score;
-    g.total += a.totalQuestions;
-    byLessonMap.set(key, g);
-  }
-  const byLesson = [...byLessonMap.values()].map((g) => ({ ...g, wrong: g.total - g.correct, accuracy: percentOf(g.correct, g.total) }));
-  // Hai danh sách gợi ý có link mở bài nên chỉ lấy bài của lớp đang học (số tổng vẫn tính mọi lượt).
-  const myGrade = (await User.findById(studentId).select("grade").lean())?.grade;
-  const gradeOfLesson = new Map(attempts.filter((a) => a.lesson).map((a) => [String(a.lesson._id), String(a.lesson.grade)]));
-  const openable = byLesson.filter((g) => !myGrade || gradeOfLesson.get(g.lesson) === String(myGrade));
-  const mostPracticed = [...openable].sort((x, y) => y.attempts - x.attempts).slice(0, 5);
-  const weakest = openable.filter((g) => g.total >= 5).sort((x, y) => x.accuracy - y.accuracy).slice(0, 5);
-
-  // 14 ngày gần nhất
-  const dayMap = new Map(recentDayKeys().map((d) => [d, { day: d, attempts: 0, correct: 0, total: 0 }]));
-  for (const a of attempts) {
-    const d = dayMap.get(vnDayKey(a.createdAt));
-    if (d) {
-      d.attempts += 1;
-      d.correct += a.score;
-      d.total += a.totalQuestions;
-    }
-  }
-  const recentDays = [...dayMap.values()];
-  const activeDays = recentDays.filter((d) => d.attempts > 0).length;
-
-  // Xu hướng: 5 lượt gần nhất so với 5 lượt trước đó
-  const pct = (list) => {
-    const t = list.reduce((s, a) => s + a.totalQuestions, 0);
-    return t ? Math.round((list.reduce((s, a) => s + a.score, 0) / t) * 100) : null;
-  };
-  const last5 = attempts.slice(-5);
-  const prev5 = attempts.slice(-10, -5);
-  const trendDiff = last5.length >= 3 && prev5.length >= 3 ? pct(last5) - pct(prev5) : null;
-
-  return {
-    totalAttempts,
-    correct,
-    wrong: questions - correct,
-    questions,
-    accuracy,
-    seconds,
-    mostPracticed,
-    weakest,
-    recentDays,
-    activeDays,
-    trendDiff,
-    remarks: summaryRemarks({ totalAttempts, accuracy, trendDiff, weakest, activeDays }),
-  };
-}
-
-// Trang Thống kê: số lượt, % trung bình, chuỗi ngày, theo môn, 14 ngày.
-async function stats(studentId) {
-  // Đếm cùng một kiểu với phần "kiến thức hay sai": chỉ lớp đang học, gồm cả luyện tập và kiểm tra.
+// Mọi lượt làm bài (luyện tập + kiểm tra) của em trong lớp hiện tại, chỉ tính các câu còn hợp lệ.
+// Thống kê và Lịch sử cùng dùng hàm này nên cùng một bộ lọc luôn ra cùng một con số.
+// Mỗi lượt: { _id, kind: "practice" | "test", title, subjectId, createdAt, ids, totalQuestions, score }
+async function validAttempts(studentId, subject = "") {
   const [practice, tests, user] = await Promise.all([
-    Attempt.find({ student: studentId }).select("lesson score totalQuestions createdAt").populate("lesson", "subject grade").lean(),
-    TestAttempt.find({ student: studentId }).select("test score totalQuestions createdAt").populate("test", "subject grade").lean(),
+    Attempt.find({ student: studentId }).select("lesson answers createdAt").populate("lesson", "subject grade title").lean(),
+    TestAttempt.find({ student: studentId }).select("test answers createdAt").populate("test", "subject grade title").lean(),
     User.findById(studentId).select("grade").lean(),
   ]);
-  const attempts = [...practice.map((a) => ({ ...a, source: a.lesson })), ...tests.map((a) => ({ ...a, source: a.test }))].filter(
-    (a) => a.totalQuestions > 0 && (!user?.grade || String(a.source?.grade) === String(user.grade)),
-  );
-  const totalAttempts = attempts.length;
-  const avgPercent = totalAttempts ? Math.round((attempts.reduce((sum, a) => sum + a.score / a.totalQuestions, 0) / totalAttempts) * 100) : 0;
-  const streak = await computeStreak(studentId);
+  let raw = [
+    ...practice.map((a) => ({ ...a, kind: "practice", source: a.lesson })),
+    ...tests.map((a) => ({ ...a, kind: "test", source: a.test })),
+  ].filter((a) => !user?.grade || String(a.source?.grade) === String(user.grade));
+  if (subject) raw = raw.filter((a) => String(a.source?.subject) === String(subject));
+  const valid = await validQuestionIds([...new Set(raw.flatMap((a) => (a.answers || []).map((x) => String(x.question))))], user?.grade);
+  const attempts = raw
+    .map((a) => {
+      const own = (a.answers || []).filter((x) => valid.has(String(x.question)));
+      return {
+        _id: a._id,
+        kind: a.kind,
+        title: a.source?.title || "",
+        subjectId: a.source?.subject ? String(a.source.subject) : null,
+        createdAt: a.createdAt,
+        ids: own.map((x) => String(x.question)),
+        totalQuestions: own.length,
+        score: own.filter((x) => x.correct).length,
+      };
+    })
+    .filter((a) => a.totalQuestions > 0);
+  return { attempts, user };
+}
+
+// Mốc bắt đầu của khoảng thời gian: "all" = ngày làm bài đầu tiên, "30"/"7" = số ngày gần nhất (kể cả hôm nay).
+function rangeStartKey(range, firstKey) {
+  return range === "all" ? firstKey : recentDayKeys(Number(range))[0];
+}
+
+// Trang Lịch sử làm bài: một danh sách chung (luyện tập + kiểm tra), lọc theo môn, loại bài, khoảng thời gian, chia trang.
+// Số tổng (summary) tính trên TOÀN BỘ các lượt khớp bộ lọc, không chỉ trang đang xem, và dùng cùng cách đếm với Thống kê.
+const KINDS = new Set(["all", "practice", "test"]);
+async function history(studentId, { subject = "", kind = "all", range = "all", page = 1, limit = 20 } = {}) {
+  if (!RANGES.has(range)) range = "all";
+  if (!KINDS.has(kind)) kind = "all";
+  limit = Math.min(Math.max(parseInt(limit, 10) || 20, 1), 50);
+  page = Math.max(parseInt(page, 10) || 1, 1);
+
+  const { attempts: all } = await validAttempts(studentId, subject);
+  const todayKey = vnDayKey(new Date());
+  const startOf = (list) => list.reduce((min, a) => { const k = vnDayKey(a.createdAt); return !min || k < min ? k : min; }, null);
+  const inRange = range === "all" ? all : all.filter((a) => vnDayKey(a.createdAt) >= rangeStartKey(range, null));
+  const counts = { all: inRange.length, practice: inRange.filter((a) => a.kind === "practice").length, test: inRange.filter((a) => a.kind === "test").length };
+  const list = (kind === "all" ? inRange : inRange.filter((a) => a.kind === kind)).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const questions = list.reduce((n, a) => n + a.totalQuestions, 0);
+  const correct = list.reduce((n, a) => n + a.score, 0);
+  const firstKey = startOf(kind === "all" ? all : all.filter((a) => a.kind === kind));
+  const summary = {
+    attempts: list.length,
+    questions, // tổng lượt trả lời, cùng cách đếm với Thống kê
+    correct,
+    accuracy: questions ? percentOf(correct, questions) : null,
+    period: { range, from: range === "all" ? firstKey : rangeStartKey(range, null), to: todayKey },
+  };
+
+  const pages = Math.max(Math.ceil(list.length / limit), 1);
+  if (page > pages) page = pages;
+  const slice = list.slice((page - 1) * limit, page * limit);
+  const subjects = await Subject.find({ _id: { $in: [...new Set(slice.map((a) => a.subjectId).filter(Boolean))] } }).select("name slug").lean();
+  const subjectById = new Map(subjects.map((s) => [String(s._id), s]));
+  const items = slice.map((a) => ({
+    _id: a._id,
+    kind: a.kind,
+    title: a.title,
+    subject: a.subjectId ? subjectById.get(a.subjectId) || null : null,
+    createdAt: a.createdAt,
+    score: a.score,
+    totalQuestions: a.totalQuestions,
+  }));
+  return { items, page, pages, total: list.length, counts, summary };
+}
+
+// Trang Thống kê: số câu, % đúng, chuỗi ngày, câu đã nhớ, so sánh tuần này với tuần trước, theo môn, 14 ngày.
+// `subject` (tuỳ chọn): chỉ tính một môn. Cả trang dùng chung một cách đếm: lượt trả lời của các câu còn hợp lệ.
+// `range`: khoảng thời gian cho các số tổng ("all" = từ lần làm bài đầu tiên đến nay, "30", "7" = số ngày gần nhất).
+// Chuỗi ngày, câu cần ôn (tình trạng hiện tại), so sánh 7 ngày và biểu đồ 14 ngày không phụ thuộc `range`.
+const RANGES = new Set(["all", "30", "7"]);
+async function stats(studentId, subject = "", range = "all") {
+  if (!RANGES.has(range)) range = "all";
+  // Chuỗi ngày hỏi cùng lúc với các truy vấn còn lại, khỏi đợi nhau từng cái một.
+  const [{ attempts: allAttempts, user }, streak, review] = await Promise.all([validAttempts(studentId, subject), computeStreak(studentId), reviewState(studentId)]);
+  // Mốc thời gian của các số tổng
+  const todayKey = vnDayKey(new Date());
+  const firstKey = allAttempts.reduce((min, a) => { const k = vnDayKey(a.createdAt); return !min || k < min ? k : min; }, null);
+  const fromKey = rangeStartKey(range, firstKey);
+  const attempts = range === "all" ? allAttempts : allAttempts.filter((a) => vnDayKey(a.createdAt) >= fromKey);
+  const distinct = new Set(attempts.flatMap((a) => a.ids));
+  const distinctAll = new Set(allAttempts.flatMap((a) => a.ids));
+  const all = tally(attempts);
+  // Câu cần ôn / đã ôn xong là tình trạng hiện tại: tính trên mọi câu em từng làm trong phạm vi môn đang xem, không theo khoảng thời gian
+  const inScope = (id) => distinctAll.has(String(id));
+  const dueIds = [...review.dueIds].filter(inScope);
+  const masteredIds = [...review.masteredIds].filter(inScope);
 
   const bySubjectAgg = new Map();
   for (const a of attempts) {
-    const sid = a.source?.subject ? String(a.source.subject) : null;
+    const sid = a.subjectId;
     if (!sid) continue;
     const entry = bySubjectAgg.get(sid) || { count: 0, correct: 0, total: 0 };
     entry.count += 1;
@@ -155,64 +162,71 @@ async function stats(studentId) {
   }
   const subjects = await Subject.find({ _id: { $in: [...bySubjectAgg.keys()] } });
   const subjectNameById = new Map(subjects.map((s) => [String(s._id), s.name]));
-  const bySubject = [...bySubjectAgg.entries()].map(([sid, v]) => ({ subject: subjectNameById.get(sid) || "Khác", count: v.count, avgPercent: percentOf(v.correct, v.total) }));
+  const bySubject = [...bySubjectAgg.entries()].map(([sid, v]) => ({ subject: subjectNameById.get(sid) || "Khác", count: v.count, questions: v.total, avgPercent: percentOf(v.correct, v.total) }));
 
-  const attemptsByDay = new Map();
-  for (const a of attempts) {
+  const attemptsByDay = new Map(); // theo ngày, không phụ thuộc khoảng thời gian (dùng cho 7 ngày so sánh, biểu đồ 14 ngày, "hôm nay")
+  for (const a of allAttempts) {
     const key = vnDayKey(a.createdAt);
     attemptsByDay.set(key, [...(attemptsByDay.get(key) || []), a]);
   }
-  const byDate = recentDayKeys().map((date) => {
+  const dayKeys = recentDayKeys();
+  const byDate = dayKeys.map((date) => {
     const dayAttempts = attemptsByDay.get(date) || [];
-    const correct = dayAttempts.reduce((sum, a) => sum + a.score, 0);
-    const total = dayAttempts.reduce((sum, a) => sum + a.totalQuestions, 0);
-    return { date, attempts: dayAttempts.length, avgPercent: percentOf(correct, total) };
+    return { date, attempts: dayAttempts.length, questions: dayAttempts.reduce((n, a) => n + a.totalQuestions, 0), avgPercent: percentOf(dayAttempts.reduce((n, a) => n + a.score, 0), dayAttempts.reduce((n, a) => n + a.totalQuestions, 0)) };
   });
 
-  return { totalAttempts, avgPercent, streak, bySubject, byDate };
+  // Tuần này (7 ngày gần nhất) so với tuần trước đó
+  const weekOf = (keys) => {
+    const list = keys.flatMap((k) => attemptsByDay.get(k) || []);
+    return { ...tally(list), activeDays: keys.filter((k) => attemptsByDay.has(k)).length };
+  };
+  const thisWeek = weekOf(dayKeys.slice(RECENT_DAYS - 7));
+  const lastWeek = weekOf(dayKeys.slice(0, RECENT_DAYS - 7));
+  const week = {
+    thisWeek,
+    lastWeek,
+    // So sánh chỉ có nghĩa khi cả hai tuần đều có bài làm
+    accuracyDelta: thisWeek.questions > 0 && lastWeek.questions > 0 ? thisWeek.accuracy - lastWeek.accuracy : null,
+    questionsDelta: thisWeek.questions - lastWeek.questions,
+  };
+
+  return {
+    period: { range, from: fromKey, to: todayKey, firstDate: firstKey },
+    totalAttempts: all.attempts,
+    questions: all.questions, // tổng lượt trả lời (làm lại tính nhiều lần)
+    distinctQuestions: distinct.size, // số câu khác nhau đã làm
+    correct: all.correct,
+    accuracy: all.accuracy ?? 0,
+    avgPercent: all.accuracy ?? 0, // tên cũ, giữ cho tương thích
+    streak,
+    doneToday: attemptsByDay.has(dayKeys[dayKeys.length - 1]),
+    mastered: masteredIds.length,
+    needReview: dueIds.length,
+    everWrong: masteredIds.length + dueIds.length, // số câu từng sai (đã nhớ chắc + còn cần ôn)
+    week,
+    bySubject,
+    byDate,
+  };
 }
 
-// Lỗi sai (luyện tập + kiểm tra) gom theo bài/chủ đề.
+// Việc nên làm tiếp theo, do code chọn: ôn bài còn nhiều câu chưa nhớ nhất, hoặc làm kiểm tra.
+function nextAction(data) {
+  if (!data.totalAnswered) return { type: "learn", label: "Bắt đầu học bài đầu tiên", to: "/" };
+  const top = data.lessons.find((g) => g.wrong > 0);
+  if (top) return { type: "review", label: `Ôn ${Math.min(SESSION_SIZE, top.wrong)} câu bài "${top.title}"`, lesson: top.lesson, count: top.wrong };
+  return { type: "test", label: "Thử sức với một bài kiểm tra", to: "/kiem-tra" };
+}
+
+// Lỗi sai (luyện tập + kiểm tra) gom theo bài/chủ đề, tính theo mức đã nhớ chắc (đã làm đúng lại sau lần sai cuối).
 async function myWeakKnowledge(studentId, subject) {
-  const [attempts, testAttempts, user] = await Promise.all([
+  const [attempts, testAttempts, user, review] = await Promise.all([
     Attempt.find({ student: studentId }).select("answers").lean(),
     TestAttempt.find({ student: studentId }).select("answers").lean(),
     User.findById(studentId).select("grade").lean(),
+    reviewState(studentId),
   ]);
-  return weakKnowledge([...attempts, ...testAttempts], { subject, grade: user?.grade });
+  const data = await weakKnowledge([...attempts, ...testAttempts], { subject, grade: user?.grade, review });
+  return { ...data, action: nextAction(data) };
 }
 
-// Nhận xét lỗi sai bằng AI (giữ trong bộ nhớ 1 ngày nếu số liệu không đổi).
-async function myWeakReview(studentId, subject = "") {
-  const statsData = await myWeakKnowledge(studentId, subject || undefined);
-  if (statsData.totalAnswered === 0) return { review: "" };
-  const sig = `${statsData.totalAnswered}:${statsData.totalWrong}`;
-  const key = `${studentId}|${subject}`;
-  const hit = weakReviewCache.get(key);
-  if (hit && hit.sig === sig && Date.now() - hit.at < WEAK_REVIEW_TTL_MS) return { review: hit.review, cached: true };
-
-  const subjectName = subject ? (await Subject.findById(subject).select("name").lean())?.name : "";
-  const review = (await chatCompletion([{ role: "user", content: weakReviewPrompt(statsData, subjectName) }], { maxTokens: 700, temperature: 0.6 })).trim();
-  weakReviewCache.set(key, { sig, review, at: Date.now() });
-  return { review };
-}
-
-const historyReviewCache = new Map(); // studentId -> { sig, review }
-
-// Nhận xét AI cho trang Lịch sử làm bài, viết lại khi số liệu thay đổi.
-async function myHistoryReview(studentId) {
-  const s = await practiceSummary(studentId);
-  if (!s.totalAttempts) return { review: "" };
-  const { remarks, ...data } = s;
-  const sig = JSON.stringify(data);
-  const key = String(studentId);
-  const hit = historyReviewCache.get(key);
-  if (hit?.sig === sig) return { review: hit.review };
-  const prompt = `Đây là số liệu luyện tập của một học sinh tiểu học (JSON): ${sig}
-Hãy viết nhận xét gồm 3 ý ngắn, mỗi ý một dòng, không đánh số, không dùng ký hiệu markdown, chỉ dựa trên số liệu trên: mức làm đúng, xu hướng gần đây và bài nên luyện thêm. Bài làm là chọn/điền đáp án trên máy: chỉ nhận xét dựa trên dữ liệu ở trên, không nhắc đến chữ viết hay điều không có trong dữ liệu. Gọi học sinh là "em", tiếng Việt thân thiện.`;
-  const review = await chatCompletion([{ role: "user", content: prompt }], { maxTokens: 350, temperature: 0.6 });
-  historyReviewCache.set(key, { sig, review });
-  return { review };
-}
-
-module.exports = { myHistoryReview, myHistory, practiceSummary, stats, myWeakKnowledge, myWeakReview };
+module.exports = { myHistory, history, stats, myWeakKnowledge };

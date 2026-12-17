@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import BackLink from "../../components/ui/BackLink.jsx";
 import { ChevronLeft, ExternalLink, Eye, CalendarDays } from "../../components/ui/icons.jsx";
 import { articleService } from "../../api/services";
 import Spinner from "../../components/ui/Spinner.jsx";
@@ -28,9 +29,9 @@ export default function NewsDetailPage() {
     return (
       <div className="page">
         <p className="rounded-2xl bg-white p-10 text-center text-slate-500 shadow-elevation-1">{error}</p>
-        <Link to="/tin-tuc" className="mt-4 inline-flex items-center gap-1 font-bold text-secondary hover:underline">
-          <ChevronLeft className="h-4 w-4" /> Về trang tin tức
-        </Link>
+        <BackLink fallback="/tin-tuc" className="mt-4 inline-flex items-center gap-1 font-bold text-secondary hover:underline">
+          <ChevronLeft className="h-4 w-4" /> Quay lại
+        </BackLink>
       </div>
     );
   }
@@ -47,9 +48,9 @@ export default function NewsDetailPage() {
   return (
     <div>
       <div className="page">
-        <Link to="/tin-tuc" className="inline-flex items-center gap-1 font-bold text-secondary hover:underline">
-          <ChevronLeft className="h-4 w-4" /> Tin tức
-        </Link>
+        <BackLink fallback="/tin-tuc" className="inline-flex items-center gap-1 font-bold text-secondary hover:underline">
+          <ChevronLeft className="h-4 w-4" /> Quay lại
+        </BackLink>
 
         {/* Màn rộng: bài viết bên trái, tin liên quan bên phải */}
         <div className="mt-3 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_400px]">

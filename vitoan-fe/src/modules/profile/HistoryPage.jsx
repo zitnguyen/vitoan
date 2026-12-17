@@ -1,177 +1,115 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { History, Inbox, ChevronRight, ClipboardCheck, BookOpen, CheckCircle2, XCircle, TrendingUp, MessageSquareQuote } from "../../components/ui/icons.jsx";
-import { attemptService, testAttemptService } from "../../api/services";
+import { ChevronLeft, ChevronRight, ClipboardCheck, BookOpen, History, ListChecks, Percent } from "../../components/ui/icons.jsx";
+import { attemptService, subjectService } from "../../api/services";
 import Spinner from "../../components/ui/Spinner.jsx";
-import { cn } from "../../lib/utils";
-import PageHeader, { HeaderStat } from "../../components/ui/PageHeader.jsx";
-import OwlMascot from "../../components/illustrations/OwlMascot.jsx";
-import useAiLines from "../../lib/useAiLines.js";
+import Tabs from "../../components/ui/Tabs.jsx";
+import Chip from "../../components/ui/Chip.jsx";
+import EmptyState from "../../components/ui/EmptyState.jsx";
+import StatCard from "../../components/ui/StatCard.jsx";
+import ProgressTabs from "../../components/ui/ProgressTabs.jsx";
 import LoadError from "../../components/ui/LoadError.jsx";
+import { cn } from "../../lib/utils";
 
-function EmptyState({ text }) {
-  return (
-    <div className="flex flex-col items-center rounded-[1.25rem] bg-white p-10 text-center shadow-elevation-1">
-      <OwlMascot className="h-24 w-24" />
-      <p className="mt-3 font-display text-lg font-black text-[#0b2340]">{text}</p>
-      <Link to="/" className="mt-4 rounded-full bg-primary px-6 py-2.5 font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5">
-        Học ngay thôi!
-      </Link>
-    </div>
-  );
-}
-
-const ACCENT_HOVER_CHEVRON = {
-  primary: "group-hover:text-primary",
-  vietnamese: "group-hover:text-vietnamese",
+const PAGE_SIZE = 12;
+const KIND_TABS = [
+  { key: "all", label: "Tất cả" },
+  { key: "practice", label: "Luyện tập" },
+  { key: "test", label: "Kiểm tra" },
+];
+// Khoảng thời gian dùng đúng cách gọi và cách tính như trang Thống kê
+const RANGE_TABS = [
+  { key: "all", label: "Từ đầu đến nay" },
+  { key: "30", label: "30 ngày qua" },
+  { key: "7", label: "7 ngày qua" },
+];
+const KIND = {
+  practice: { label: "Luyện tập", icon: BookOpen, bubble: "bg-primary/10 text-primary", to: (id) => `/ket-qua/${id}` },
+  test: { label: "Kiểm tra", icon: ClipboardCheck, bubble: "bg-vietnamese/10 text-vietnamese", to: (id) => `/kiem-tra/ket-qua/${id}` },
 };
+const SUBJECT_TONE = { toan: "blue", "tieng-viet": "green" };
+const fmtDate = (k) => (k ? `${k.slice(8, 10)}/${k.slice(5, 7)}/${k.slice(0, 4)}` : "");
 
-function AttemptCard({ attempt, subtitle, to, accent }) {
-  const percent = Math.round((attempt.score / attempt.totalQuestions) * 100);
+function AttemptCard({ item }) {
+  const kind = KIND[item.kind];
+  const Icon = kind.icon;
+  const percent = Math.round((item.score / item.totalQuestions) * 100);
   return (
     <Link
-      to={to}
-      className="group flex items-center justify-between gap-3 rounded-2xl bg-white p-5 shadow-elevation-1 transition hover:-translate-y-0.5 hover:shadow-elevation-2 hover:ring-primary/30"
+      to={kind.to(item._id)}
+      className="group flex items-center gap-3 rounded-2xl bg-white p-4 shadow-elevation-1 transition hover:-translate-y-0.5 hover:shadow-elevation-2 sm:p-5"
     >
-      <div className="min-w-0">
-        <p className="max-sm:break-words sm:truncate font-display font-bold text-slate-800">{subtitle}</p>
-        <p className="text-caption text-slate-500">{new Date(attempt.createdAt).toLocaleString("vi-VN")}</p>
+      <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl", kind.bubble)}>
+        <Icon className="h-6 w-6" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-display font-bold text-slate-800 max-sm:break-words sm:truncate">{item.title}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+          {item.subject && <Chip tone={SUBJECT_TONE[item.subject.slug] || "slate"}>{item.subject.name}</Chip>}
+          <Chip>{kind.label}</Chip>
+          <span className="text-caption text-slate-500">{new Date(item.createdAt).toLocaleString("vi-VN")}</span>
+        </div>
       </div>
-      <div className="flex shrink-0 items-center gap-3">
-        <span
-          className={cn(
-            "rounded-full px-3 py-1 font-display text-body-lg font-extrabold",
-            percent >= 70 ? "bg-primary/10 text-primary" : percent >= 40 ? "bg-amber-100 text-amber-600" : "bg-red-100 text-red-500"
-          )}
-        >
-          {attempt.score}/{attempt.totalQuestions}
-        </span>
-        <ChevronRight
-          className={cn("h-5 w-5 text-slate-300 transition group-hover:translate-x-0.5", ACCENT_HOVER_CHEVRON[accent])}
-        />
-      </div>
+      <span
+        className={cn(
+          "shrink-0 rounded-full px-3 py-1 font-display text-body-lg font-extrabold",
+          percent >= 70 ? "bg-primary/10 text-primary" : percent >= 40 ? "bg-amber-100 text-amber-600" : "bg-red-100 text-red-500"
+        )}
+        title={`${item.score}/${item.totalQuestions} câu đúng`}
+      >
+        {item.score}/{item.totalQuestions}
+      </span>
+      <ChevronRight className="h-5 w-5 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-primary" />
     </Link>
   );
 }
 
-function fmtMinutes(seconds) {
-  const m = Math.round(seconds / 60);
-  return m >= 60 ? `${Math.floor(m / 60)} giờ ${m % 60} phút` : `${m} phút`;
-}
-
-function PracticeSummary({ summary }) {
-  const ai = useAiLines("history", () => attemptService.historyReview());
-  if (!summary || summary.totalAttempts === 0) return null;
-  const maxDay = Math.max(1, ...summary.recentDays.map((d) => d.attempts));
-  const tiles = [
-    { label: "Số lần luyện tập", value: summary.totalAttempts, icon: BookOpen, tone: "bg-primary/10 text-primary" },
-    { label: "Câu đúng", value: summary.correct, icon: CheckCircle2, tone: "bg-emerald-100 text-emerald-600" },
-    { label: "Câu sai", value: summary.wrong, icon: XCircle, tone: "bg-rose-100 text-rose-500" },
-    { label: "Tỉ lệ đúng", value: `${summary.accuracy}%`, icon: TrendingUp, tone: "bg-violet-100 text-violet-600" },
-  ];
-  return (
-    <section className="mt-5">
-      <h2 className="section-title">
-        <TrendingUp className="h-5 w-5 text-primary" /> Thống kê luyện tập
-      </h2>
-      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((t) => (
-          <div key={t.label} className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-elevation-1">
-            <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", t.tone)}>
-              <t.icon className="h-6 w-6" />
-            </span>
-            <div>
-              <p className="font-display text-2xl font-black text-slate-800">{t.value}</p>
-              <p className="text-caption text-slate-500">{t.label}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-3">
-        <div className="rounded-2xl bg-white p-5 shadow-elevation-1 lg:col-span-2">
-          <p className="font-display font-bold text-slate-800">14 ngày gần đây</p>
-          <div className="mt-3 flex h-28 items-end gap-1.5">
-            {summary.recentDays.map((d) => (
-              <div key={d.day} className="flex flex-1 flex-col items-center justify-end gap-1" title={`${d.day}: ${d.attempts} lượt`}>
-                <span className="text-xs font-bold text-slate-400">{d.attempts || ""}</span>
-                <span
-                  className={cn("w-full rounded-t-md", d.attempts ? "bg-primary/70" : "bg-slate-100")}
-                  style={{ height: `${d.attempts ? Math.max(12, (d.attempts / maxDay) * 80) : 6}px` }}
-                />
-                <span className="text-xs text-slate-400">{d.day.slice(8)}</span>
-              </div>
-            ))}
-          </div>
-          <p className="mt-2 text-caption text-slate-500">
-            Luyện tập {summary.activeDays}/14 ngày · tổng thời gian {fmtMinutes(summary.seconds)}
-          </p>
-        </div>
-        <div className="rounded-2xl bg-violet-50 p-5 ring-1 ring-violet-100">
-          <p className="flex items-center gap-1.5 font-display font-bold text-violet-700">
-            <MessageSquareQuote className="h-5 w-5" /> Nhận xét
-          </p>
-          <ul className="mt-2 space-y-1.5">
-            {(ai.status === "ok" ? ai.lines : ai.status === "loading" ? ["AI đang đọc kết quả luyện tập của em…"] : summary.remarks).map((r, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-violet-900">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400" /> {r}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
-        {[
-          { title: "Bài em luyện tập nhiều nhất", list: summary.mostPracticed, show: (g) => `${g.attempts} lần` },
-          { title: "Bài cần luyện thêm (đúng ít nhất)", list: summary.weakest, show: (g) => `đúng ${g.accuracy}% · sai ${g.wrong} câu` },
-        ].map((box) => (
-          <div key={box.title} className="rounded-2xl bg-white p-5 shadow-elevation-1">
-            <p className="font-display font-bold text-slate-800">{box.title}</p>
-            {box.list.length === 0 ? (
-              <p className="mt-2 text-caption text-slate-400">Chưa đủ dữ liệu — làm thêm vài bài nhé.</p>
-            ) : (
-              <ul className="mt-2 space-y-1.5">
-                {box.list.map((g) => (
-                  <li key={g.lesson} className="flex items-center justify-between gap-3 text-sm">
-                    <Link to={`/bai/${g.lesson}`} className="min-w-0 max-sm:break-words sm:truncate font-semibold text-slate-700 hover:text-primary">
-                      {g.title}
-                    </Link>
-                    <span className="shrink-0 text-xs font-bold text-slate-500">{box.show(g)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export default function HistoryPage() {
-  const [summary, setSummary] = useState(null);
-  const [attempts, setAttempts] = useState([]);
-  const [testAttempts, setTestAttempts] = useState([]);
-  const [totals, setTotals] = useState({ practice: 0, tests: 0 });
-  const [loading, setLoading] = useState(true);
+  const [subjects, setSubjects] = useState([]);
+  const [subject, setSubject] = useState(""); // "" = tất cả các môn
+  const [kind, setKind] = useState("all");
+  const [range, setRange] = useState("all");
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState(null);
+  const [fetching, setFetching] = useState(true);
   const [loadFail, setLoadFail] = useState("");
 
   useEffect(() => {
-    attemptService.practiceSummary().then((r) => setSummary(r.data)).catch(() => {});
-    Promise.all([attemptService.myHistory(), testAttemptService.myHistory()]).then(
-      ([historyRes, testHistoryRes]) => {
-        setAttempts(historyRes.data);
-        setTotals({ practice: historyRes.total ?? historyRes.data.length, tests: testHistoryRes.total ?? testHistoryRes.data.length });
-        setTestAttempts(testHistoryRes.data);
-        setLoading(false);
-      }
-    ).catch((err) => setLoadFail(err.apiMessage || "Không thể tải dữ liệu"));
+    subjectService.list().then((res) => setSubjects(res.data)).catch(() => {});
   }, []);
 
-  if (loadFail) return <LoadError message={loadFail} />;
+  // Đổi bộ lọc thì giữ danh sách cũ (mờ đi) rồi thay, không nhấp nháy cả trang.
+  useEffect(() => {
+    let cancelled = false;
+    setFetching(true);
+    attemptService
+      .history({ subject: subject || undefined, kind, range, page, limit: PAGE_SIZE })
+      .then((res) => {
+        if (cancelled) return;
+        setData(res.data);
+        setFetching(false);
+      })
+      .catch((err) => !cancelled && setLoadFail(err.apiMessage || "Không thể tải dữ liệu"));
+    return () => {
+      cancelled = true;
+    };
+  }, [subject, kind, range, page]);
 
-  if (loading) {
+  // Đổi bộ lọc nào cũng quay về trang 1
+  const pick = (setter) => (value) => {
+    setter(value);
+    setPage(1);
+  };
+  const filtered = subject !== "" || kind !== "all" || range !== "all";
+  const clearFilters = () => {
+    setSubject("");
+    setKind("all");
+    setRange("all");
+    setPage(1);
+  };
+
+  if (loadFail) return <LoadError message={loadFail} />;
+  if (!data) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center">
         <Spinner />
@@ -179,71 +117,100 @@ export default function HistoryPage() {
     );
   }
 
+  const { items, summary, counts, pages, total } = data;
+  const first = (data.page - 1) * PAGE_SIZE + 1;
+  const kindTabs = KIND_TABS.map((t) => ({ ...t, count: counts[t.key] }));
+
   return (
-    <div>
-      <div className="page">
-        <PageHeader
-          icon={History}
-          tone="green"
-          title="Lịch sử làm bài"
-          subtitle="Xem lại kết quả các lượt luyện tập và kiểm tra"
-          right={
+    <div className="page">
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
+        <ProgressTabs />
+        <Tabs value={subject} onChange={pick(setSubject)} size="sm" items={[{ _id: "", name: "Tất cả môn" }, ...subjects].map((s) => ({ key: s._id, label: s.name }))} />
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <Tabs value={kind} onChange={pick(setKind)} size="sm" items={kindTabs} />
+        <Tabs value={range} onChange={pick(setRange)} size="sm" items={RANGE_TABS} />
+      </div>
+
+      <div className={cn("transition-opacity", fetching && "opacity-50")}>
+        <p className="mt-3 font-bold text-slate-700">
+          {summary.period.from ? (
             <>
-              <HeaderStat icon={BookOpen} value={totals.practice} label="luyện tập" />
-              <HeaderStat icon={ClipboardCheck} value={totals.tests} label="kiểm tra" />
+              Số liệu từ <span className="text-primary">{fmtDate(summary.period.from)}</span> đến nay
             </>
-          }
-        />
-
-        <PracticeSummary summary={summary} />
-
-        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2">
-          <section>
-            <h2 className="section-title">
-              <BookOpen className="h-5 w-5 text-primary" /> Các lượt luyện tập{totals.practice > attempts.length && <span className="ml-2 text-sm font-semibold text-slate-400">({attempts.length} lần gần nhất)</span>}
-            </h2>
-            {attempts.length === 0 ? (
-              <div className="mt-4">
-                <EmptyState text="Chưa có lượt làm bài nào." />
-              </div>
-            ) : (
-              <div className="mt-4 space-y-3">
-                {attempts.map((attempt) => (
-                  <AttemptCard
-                    key={attempt._id}
-                    attempt={attempt}
-                    subtitle={attempt.lesson?.title}
-                    to={`/ket-qua/${attempt._id}`}
-                    accent="primary"
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section>
-            <h2 className="section-title">
-              <ClipboardCheck className="h-5 w-5 text-vietnamese" /> Các lượt kiểm tra
-            </h2>
-            {testAttempts.length === 0 ? (
-              <div className="mt-4">
-                <EmptyState text="Chưa có lượt kiểm tra nào." />
-              </div>
-            ) : (
-              <div className="mt-4 space-y-3">
-                {testAttempts.map((attempt) => (
-                  <AttemptCard
-                    key={attempt._id}
-                    attempt={attempt}
-                    subtitle={attempt.test?.title}
-                    to={`/kiem-tra/ket-qua/${attempt._id}`}
-                    accent="vietnamese"
-                  />
-                ))}
-              </div>
-            )}
-          </section>
+          ) : (
+            "Chưa có lượt làm bài nào"
+          )}
+        </p>
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+          <StatCard
+            icon={ListChecks}
+            label="lượt làm bài"
+            value={summary.attempts}
+            sub={kind === "all" ? `Luyện tập ${counts.practice} · Kiểm tra ${counts.test}` : KIND[kind].label}
+            color="bg-secondary/10 text-secondary"
+          />
+          <StatCard
+            icon={Percent}
+            label="tỉ lệ đúng"
+            value={summary.attempts ? `${summary.accuracy}%` : "—"}
+            sub={summary.attempts ? `${summary.correct} đúng trên ${summary.questions} lượt trả lời` : "Không có lượt nào"}
+            color="bg-primary/10 text-primary"
+          />
         </div>
+
+        {total === 0 ? (
+          <EmptyState
+            icon={History}
+            className="mt-5"
+            action={
+              filtered ? (
+                <button type="button" onClick={clearFilters} className="mt-2 rounded-full bg-primary px-6 py-2.5 font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5">
+                  Xóa bộ lọc
+                </button>
+              ) : (
+                <Link to="/" className="mt-2 rounded-full bg-primary px-6 py-2.5 font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5">
+                  Học ngay thôi!
+                </Link>
+              )
+            }
+          >
+            {filtered ? "Không có lượt làm bài nào khớp bộ lọc" : "Em chưa có lượt làm bài nào"}
+          </EmptyState>
+        ) : (
+          <>
+            <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-2">
+              {items.map((item) => (
+                <AttemptCard key={`${item.kind}-${item._id}`} item={item} />
+              ))}
+            </div>
+            {pages > 1 && (
+              <div className="mt-5 flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  aria-label="Trang trước"
+                  disabled={data.page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-600 shadow-elevation-1 transition enabled:hover:-translate-y-0.5 disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <span className="min-w-[8rem] text-center font-bold text-slate-600">
+                  {first}–{Math.min(data.page * PAGE_SIZE, total)} / {total} lượt
+                </span>
+                <button
+                  type="button"
+                  aria-label="Trang sau"
+                  disabled={data.page >= pages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-600 shadow-elevation-1 transition enabled:hover:-translate-y-0.5 disabled:opacity-40"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   );

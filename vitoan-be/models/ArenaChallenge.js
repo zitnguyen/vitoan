@@ -14,6 +14,8 @@ const arenaChallengeSchema = new mongoose.Schema(
     draw: { type: Boolean, default: false },
     // Kết thúc vì một bên bỏ dở (không chơi xong trong thời gian quy định).
     forfeit: { type: Boolean, default: false },
+    // Vì sao bỏ dở: left = bấm Thoát, disconnect = mất kết nối, idle = ngừng chơi quá lâu, timeout = không chơi xong đúng hạn, absent = không vào phòng.
+    forfeitReason: { type: String, enum: ["left", "disconnect", "idle", "timeout", "absent"] },
     // Thách cả lớp: những bạn đã bấm "Bỏ qua" thì không thấy lời mời này nữa.
     skippedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     acceptedAt: { type: Date },

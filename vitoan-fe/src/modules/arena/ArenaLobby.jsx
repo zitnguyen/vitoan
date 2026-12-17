@@ -1,50 +1,56 @@
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Swords, Crown, Users } from "../../components/ui/icons.jsx";
-import { notificationService } from "../../api/services";
 import Spinner from "../../components/ui/Spinner.jsx";
 import { cn } from "../../lib/utils";
 import { Img3D } from "../../lib/icons3d.jsx";
-import NoticeItem, { NoticeIcon } from "../notifications/NoticeItem.jsx";
+import { NoticeIcon } from "../notifications/NoticeItem.jsx";
 import { TierIcon, mmss, countdownText, challengeStatus, STATUS_ICON } from "./arenaUi.jsx";
 import { ChallengePicker } from "./ChallengePicker.jsx";
 import { Board } from "./Board.jsx";
+import RankPanel from "./RankPanel.jsx";
+import HistoryDialog from "./HistoryDialog.jsx";
+import Tabs from "../../components/ui/Tabs.jsx";
 
-export default function ArenaLobby({ acceptChallenge, allNotes, busy, cancelChallenge, declineChallenge, duelCardRef, duelOpen, friends, loadOverview, openDuelPicker, ov, setAllNotes, setDuelOpen, setSubjectId, setTarget, startChallenge, startLive, startSolo, subjectId, subjectName, subjects, target, tier, user }) {
+export default function ArenaLobby({ acceptChallenge, allNotes, busy, cancelChallenge, declineChallenge, duelCardRef, duelOpen, friends, loadOverview, openDuelPicker, ov, setAllNotes, setDuelOpen, setSubjectId, setTarget, startChallenge, startLive, startSolo, subjectId, subjectName, subjects, switching, target, tier, user }) {
+  const [params, setParams] = useSearchParams();
+  const fromUrl = params.get("lichsu");
+  const [historyFilter, setHistoryFilter] = useState(["all", "solo", "live", "duel"].includes(fromUrl) ? fromUrl : null); // null = đóng; "all" | "duel" = mở lịch sử
   return (
     <div className="page">
+      <RankPanel ov={ov} tier={tier} onOpenHistory={setHistoryFilter} />
+      {historyFilter && <HistoryDialog initialFilter={historyFilter} onClose={() => { setHistoryFilter(null); if (fromUrl) setParams({}, { replace: true }); }} />}
+
       {/* Chọn môn */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-display text-xl font-black text-slate-800">Em muốn thi đấu môn nào?</span>
-        {subjects.map((s) => (
-          <button key={s._id} type="button" onClick={() => setSubjectId(s._id)} className={cn("pill min-h-[2.75rem] px-6 text-lg", subjectId === s._id && "pill-active")}>
-            {s.name}
-          </button>
-        ))}
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        <span className="font-display text-lg font-black text-slate-800">Môn thi đấu</span>
+        <Tabs value={subjectId} onChange={setSubjectId} items={subjects.map((s) => ({ key: s._id, label: s.name }))} />
       </div>
 
       {/* 3 chế độ chơi */}
-      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="flex flex-col rounded-[1.25rem] bg-white p-6 shadow-elevation-1">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100"><Img3D name="clock" className="h-8 w-8 text-emerald-600" /></span>
-          <h2 className="mt-3 font-display text-2xl font-black text-slate-800">Đấu luyện nhanh</h2>
-          <p className="mt-1 flex-1 text-slate-500">{ov?.config.questions || 10} câu ngẫu nhiên, mỗi câu {ov?.config.secondsPerQuestion || 20} giây. Đúng liên tiếp được cộng thêm điểm.</p>
-          <button type="button" onClick={startSolo} disabled={busy || !subjectId} className="mt-4 rounded-full bg-primary px-6 py-3 font-display text-lg font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5 disabled:opacity-60">
-            {busy ? "Đang chuẩn bị..." : "Chơi ngay"}
+      <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="flex flex-col rounded-[1.25rem] bg-white p-5 shadow-elevation-1">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100"><Img3D name="clock" className="h-8 w-8 text-emerald-600" /></span>
+          <h2 className="mt-2.5 font-display text-xl font-black text-slate-800">Đấu luyện nhanh</h2>
+          <p className="mt-1 flex-1 text-sm font-semibold text-slate-500">{ov?.config.questions || 10} câu, {ov?.config.secondsPerQuestion || 20} giây mỗi câu</p>
+          <button type="button" onClick={startSolo} disabled={busy || !subjectId} className={cn("mt-4 rounded-full bg-primary px-6 py-2.5 font-display text-lg font-black text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5", (busy === "solo" || !subjectId) && "opacity-60")}>
+            {busy === "solo" ? "Đang chuẩn bị..." : "Chơi ngay"}
           </button>
         </div>
-        <div className="flex flex-col rounded-[1.25rem] bg-gradient-to-br from-rose-50 to-pink-50 p-6 shadow-elevation-1 ring-1 ring-rose-100">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-200"><Img3D name="users" className="h-8 w-8 text-rose-600" /></span>
-          <h2 className="mt-3 font-display text-2xl font-black text-slate-800">Đấu trực tuyến</h2>
-          <p className="mt-1 flex-1 text-slate-500">Ghép với một bạn cùng lớp. Hai bạn cùng thấy một câu, ai bấm đúng trước được điểm rồi cả hai sang câu kế.</p>
-          <button type="button" onClick={startLive} disabled={busy || !subjectId} className="mt-4 rounded-full bg-rose-500 px-6 py-3 font-display text-lg font-black text-white shadow-[0_4px_0_0_#be123c] transition hover:-translate-y-0.5 disabled:opacity-60">
-            {busy ? "Đang vào..." : "Tìm đối thủ"}
+        <div className="flex flex-col rounded-[1.25rem] bg-gradient-to-br from-rose-50 to-pink-50 p-5 shadow-elevation-1 ring-1 ring-rose-100">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-200"><Img3D name="users" className="h-8 w-8 text-rose-600" /></span>
+          <h2 className="mt-2.5 font-display text-xl font-black text-slate-800">Đấu trực tuyến</h2>
+          <p className="mt-1 flex-1 text-sm font-semibold text-slate-500">Ghép cặp với một bạn cùng lớp</p>
+          <button type="button" onClick={startLive} disabled={busy || !subjectId} className={cn("mt-4 rounded-full bg-rose-500 px-6 py-2.5 font-display text-lg font-black text-white shadow-[0_4px_0_0_#be123c] transition hover:-translate-y-0.5", (busy === "live" || !subjectId) && "opacity-60")}>
+            {busy === "live" ? "Đang vào..." : "Tìm đối thủ"}
           </button>
         </div>
 
-        <div ref={duelCardRef} className="flex flex-col rounded-[1.25rem] bg-white p-6 shadow-elevation-1">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100"><Swords className="h-8 w-8 text-violet-600" /></span>
-          <h2 className="mt-3 font-display text-2xl font-black text-slate-800">Đấu thách đấu</h2>
-          <p className="mt-1 flex-1 text-slate-500">Em làm trước, bạn được mời có {ov?.config.challengeHours || 24} giờ để nhận lời. Ai đúng nhiều và nhanh hơn thì thắng (+{ov?.config.duelReward?.win || 30} điểm xếp hạng).</p>
-          <button type="button" onClick={openDuelPicker} disabled={!subjectId} className="mt-4 rounded-full bg-violet-600 px-6 py-3 font-display text-lg font-black text-white shadow-[0_4px_0_0_#5b21b6] transition hover:-translate-y-0.5 disabled:opacity-60">
+        <div ref={duelCardRef} className="flex flex-col rounded-[1.25rem] bg-white p-5 shadow-elevation-1">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100"><Swords className="h-8 w-8 text-violet-600" /></span>
+          <h2 className="mt-2.5 font-display text-xl font-black text-slate-800">Đấu thách đấu</h2>
+          <p className="mt-1 flex-1 text-sm font-semibold text-slate-500">Bạn có {ov?.config.challengeHours || 24} giờ để nhận lời · thắng +{ov?.config.duelReward?.win ?? 30} điểm hạng</p>
+          <button type="button" onClick={openDuelPicker} disabled={!subjectId} className="mt-4 rounded-full bg-violet-600 px-6 py-2.5 font-display text-lg font-black text-white shadow-[0_4px_0_0_#5b21b6] transition hover:-translate-y-0.5 disabled:opacity-60">
             Chọn bạn thách đấu
           </button>
           {duelOpen && (
@@ -62,44 +68,6 @@ export default function ArenaLobby({ acceptChallenge, allNotes, busy, cancelChal
         </div>
 
       </div>
-
-      {/* Hero: hạng + tiến độ */}
-      <section className="relative overflow-clip mt-5 rounded-[1.25rem] bg-gradient-to-br from-violet-600 via-indigo-600 to-sky-500 p-4 text-white shadow-elevation-2 sm:p-5">
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-fuchsia-400/20 blur-3xl" />
-        <div className="relative flex flex-wrap items-center gap-4 sm:gap-6">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-3xl sm:h-16 sm:w-16 bg-white/15 shadow-inner ring-2 ring-white/30">{tier ? <TierIcon tier={tier} className="h-9 w-9 sm:h-10 sm:w-10" /> : <Swords className="h-14 w-14 text-white" />}</div>
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-white/70 sm:tracking-widest"><Swords className="h-5 w-5" /> Đấu trường {user.grade.name}</p>
-            <h1 className="font-display text-2xl font-black sm:text-3xl">{tier ? `Hạng ${tier.name}` : "Đấu trường"}</h1>
-            {tier && (
-              <div className="mt-2 max-w-md">
-                <div className="h-3 overflow-clip rounded-full bg-white/20">
-                  <div className="h-full rounded-full bg-gradient-to-r from-amber-300 to-orange-400 transition-[width] duration-700" style={{ width: `${tier.progress}%` }} />
-                </div>
-                <p className="mt-1.5 text-sm font-bold text-white/85">
-                  {ov.rating} điểm đấu trường · {tier.next ? `còn ${tier.next.need} điểm lên hạng ${tier.next.name}` : "hạng cao nhất"}
-                </p>
-              </div>
-            )}
-          </div>
-          {ov && (
-            <div className="grid w-full grid-cols-2 gap-3 sm:w-auto sm:grid-cols-4">
-              {[
-                { v: ov.stats.runs, l: "trận đã chơi" },
-                { v: `${ov.stats.best}/${ov.config.questions}`, l: "điểm cao nhất" },
-                { v: `${ov.stats.wins}-${ov.stats.losses}`, l: "thắng – thua" },
-                { v: ov.stats.paidLeft, l: "lượt có thưởng" },
-              ].map((s) => (
-                <div key={s.l} className="rounded-2xl bg-white/15 px-3 py-2 text-center backdrop-blur">
-                  <p className="font-display text-xl font-black">{s.v}</p>
-                  <p className="text-xs font-bold text-white/75">{s.l}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
 
       {/* Thách đấu đang chờ em */}
       {ov?.incoming?.length > 0 && (
@@ -119,10 +87,10 @@ export default function ArenaLobby({ acceptChallenge, allNotes, busy, cancelChal
                   <p className="text-xs font-semibold text-slate-400">Nhận lời thì em chơi ngay, cần xong trong {ov.config.playMinutes} phút.</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <button type="button" disabled={busy} onClick={() => declineChallenge(c)} className="rounded-full bg-white px-4 py-2 font-bold text-slate-500 ring-1 ring-slate-200 transition hover:text-slate-700 disabled:opacity-60">
+                  <button type="button" disabled={busy} onClick={() => declineChallenge(c)} className="rounded-full bg-white px-4 py-2 font-bold text-slate-500 ring-1 ring-slate-200 transition hover:text-slate-700">
                     {c.direct ? "Từ chối" : "Bỏ qua"}
                   </button>
-                  <button type="button" disabled={busy} onClick={() => acceptChallenge(c)} className="rounded-full bg-violet-600 px-5 py-2 font-display font-black text-white shadow-[0_3px_0_0_#5b21b6] hover:-translate-y-0.5 disabled:opacity-60">
+                  <button type="button" disabled={busy} onClick={() => acceptChallenge(c)} className="rounded-full bg-violet-600 px-5 py-2 font-display font-black text-white shadow-[0_3px_0_0_#5b21b6] hover:-translate-y-0.5">
                     Nhận lời
                   </button>
                 </div>
@@ -132,40 +100,16 @@ export default function ArenaLobby({ acceptChallenge, allNotes, busy, cancelChal
         </section>
       )}
 
-      {/* Thông báo đấu trường */}
-      <section className="mt-6 rounded-[1.25rem] bg-white p-6 shadow-elevation-1">
-        <h2 className="flex items-center gap-2 font-display text-xl font-black text-slate-800">
-          Thông báo đấu trường
-          {ov?.notifications?.some((n) => !n.read) && <span className="rounded-full bg-rose-500 px-2 py-0.5 text-xs font-extrabold text-white">mới</span>}
-        </h2>
-        {!ov ? (
-          <Spinner />
-        ) : ov.notifications?.length ? (
-          <>
-          <div className="mt-3 grid gap-2 lg:grid-cols-2">
-            {(allNotes ? ov.notifications : ov.notifications.slice(0, 4)).map((n) => (
-              <NoticeItem key={n._id} n={n} onOpen={(item) => !item.read && notificationService.markRead(item._id).then(loadOverview).catch(() => {})} />
-            ))}
-          </div>
-          {ov.notifications.length > 4 && (
-            <button type="button" onClick={() => setAllNotes(!allNotes)} className="mt-3 text-sm font-extrabold text-primary hover:underline">
-              {allNotes ? "Thu gọn" : `Xem tất cả ${ov.notifications.length} thông báo`}
-            </button>
-          )}
-          </>
-        ) : (
-          <p className="mt-3 text-sm font-semibold text-slate-400">Chưa có thông báo nào.</p>
-        )}
-      </section>
-
-      <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* Bảng xếp hạng */}
         <section className="rounded-[1.25rem] bg-white p-6 shadow-elevation-1">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 font-display text-xl font-black text-slate-800"><Crown className="h-7 w-7" /> Bảng xếp hạng tuần {subjectName}</h2>
+            <h2 className="flex items-center gap-2 font-display text-xl font-black text-slate-800"><Crown className="h-7 w-7" /> Bảng xếp hạng tuần{subjectName ? ` · ${subjectName}` : ""}</h2>
           </div>
           <div className="mt-4">
-            <Board data={ov ? ov.weekly : null} label="trong tuần này" />
+            <div className={cn("transition-opacity duration-200", switching && "pointer-events-none opacity-40")} aria-busy={switching}>
+              <Board data={ov ? ov.weekly : null} label="trong tuần này" />
+            </div>
           </div>
         </section>
 
@@ -179,7 +123,7 @@ export default function ArenaLobby({ acceptChallenge, allNotes, busy, cancelChal
               <p className="mt-3 text-sm font-semibold text-slate-400">Chưa có trận thách đấu nào. Hãy thách một người bạn!</p>
             ) : (
               <ul className="mt-3 space-y-2">
-                {ov.challenges.map((c) => (
+                {ov.challenges.slice(0, 5).map((c) => (
                   <li key={c._id} className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5 text-sm">
                     <NoticeIcon icon={c.result === "win" ? "trophy" : c.result === "lose" ? "lose" : c.result === "draw" ? "draw" : STATUS_ICON[c.status] || "clock"} className="h-9 w-9" />
                     <span className="min-w-0 flex-1">

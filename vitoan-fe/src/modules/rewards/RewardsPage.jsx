@@ -13,6 +13,7 @@ import PageHeader, { HeaderStat } from "../../components/ui/PageHeader.jsx";
 import { useDialog } from "../../context/DialogContext.jsx";
 import { Img3D } from "../../lib/icons3d.jsx";
 import LoadError from "../../components/ui/LoadError.jsx";
+import Tabs from "../../components/ui/Tabs.jsx";
 
 const CATEGORIES = [
   { type: "frame", label: "Khung avatar", icon: "picture", where: ["Menu", "Xếp hạng", "Bình luận", "Hồ sơ"] },
@@ -351,22 +352,19 @@ export default function RewardsPage() {
           icon={Gift}
           tone="pink"
           title="Đổi quà"
-          subtitle="Dùng điểm thưởng đổi khung avatar, danh hiệu, màu tên và nhiều quà khác"
           right={<HeaderStat icon={Gem} value={user?.points ?? 0} label="điểm thưởng" />}
         />
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            {[
-              { key: "shop", label: "Cửa hàng", Icon: Store },
-              { key: "wardrobe", label: `Tủ đồ (${owned.length})`, Icon: Shirt },
-              { key: "history", label: "Lịch sử", Icon: History },
-            ].map((t) => (
-              <button key={t.key} type="button" onClick={() => setTab(t.key)} className={cn("pill active:scale-[0.96]", tab === t.key && "pill-active")}>
-                <t.Icon className="h-5 w-5" /> {t.label}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            value={tab}
+            onChange={setTab}
+            items={[
+              { key: "shop", label: "Cửa hàng", icon: Store },
+              { key: "wardrobe", label: "Tủ đồ", icon: Shirt, count: owned.length },
+              { key: "history", label: "Lịch sử", icon: History },
+            ]}
+          />
           <div className="flex items-center gap-3 rounded-full bg-white px-4 py-2 shadow-sm">
             <span className="text-sm font-extrabold text-slate-500">Bộ sưu tập</span>
             <div className="h-2 w-28 overflow-hidden rounded-full bg-slate-100">

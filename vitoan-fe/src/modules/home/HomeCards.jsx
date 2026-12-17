@@ -159,24 +159,20 @@ export function ReviewCard({ due }) {
 }
 
 // ---------- 3. "Em muốn làm gì?" : các việc chính, nút to cho bé dễ bấm ----------
-export function QuickTiles({ gradeSlug, claimable = 0 }) {
+export function QuickTiles({ gradeSlug }) {
   const base = gradeSlug ? `/lop/${gradeSlug}` : "/chon-lop";
-  // Đủ các chức năng chính theo luồng của bé: học → ôn → kiểm tra → thi đấu → nhận thưởng.
+  // Chỉ giữ việc chính của bé; ôn tập, nhiệm vụ, điểm thưởng đã có thẻ riêng ngay trên trang chủ và trên menu.
   // "note" là việc đang chờ bé làm, hiện thành chấm số đỏ để bé biết bấm vào đâu trước.
   const tiles = [
     { to: gradeSlug ? `${base}/toan` : base, icon: "numbers", label: "Học Toán", sub: "Bài học và luyện tập", tint: "from-sky-100 to-sky-200" },
     { to: gradeSlug ? `${base}/tieng-viet` : base, icon: "letters", label: "Học Tiếng Việt", sub: "Bài học và luyện tập", tint: "from-orange-100 to-amber-200" },
-    { to: "/on-tap", icon: "brain", label: "Ôn tập", sub: "Làm lại các câu đã sai", tint: "from-pink-100 to-pink-200" },
-    { to: "/kiem-tra", icon: "clipboard", label: "Kiểm tra", sub: "Thử sức sau khi học", tint: "from-violet-100 to-violet-200" },
     { to: "/dau-truong", icon: "trophy", label: "Đấu trường", sub: "Thi đấu với bạn", tint: "from-yellow-100 to-amber-200" },
-    { to: "/nhiem-vu", icon: "target", label: "Nhiệm vụ", sub: claimable > 0 ? `${claimable} phần thưởng chờ nhận` : "Làm mỗi ngày nhận điểm", tint: "from-rose-100 to-orange-200", note: claimable },
-    { to: "/doi-qua", icon: "gift", label: "Đổi quà", sub: "Dùng điểm lấy quà", tint: "from-emerald-100 to-emerald-200" },
     { to: "/ban-dong-hanh", icon: "chat", label: "Trợ lý AI", sub: "Hỏi khi chưa hiểu bài", tint: "from-indigo-100 to-sky-200" },
   ];
   return (
     <section>
       <h2 className="mb-2 font-display text-xl font-black" style={{ color: NAVY }}>Em muốn làm gì hôm nay?</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((t) => (
           <Link
             key={t.label}

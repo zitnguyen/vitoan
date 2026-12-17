@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import BackLink from "../../components/ui/BackLink.jsx";
 import { Lock, AlertCircle } from "../../components/ui/icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
@@ -68,7 +69,7 @@ export default function ChangePasswordPage() {
 
   return (
     <div className="page">
-      <PageHeader icon={Lock} tone="blue" title="Đổi mật khẩu" subtitle="Nhập mật khẩu hiện tại và mật khẩu mới để cập nhật" />
+      <PageHeader icon={Lock} tone="blue" title="Đổi mật khẩu" />
 
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
       <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-3xl bg-white p-6 shadow-elevation-1 sm:p-8">
@@ -107,9 +108,9 @@ export default function ChangePasswordPage() {
         </div>
 
         <div className="flex items-center justify-between gap-3 pt-2">
-          <Link to="/ho-so" className="text-sm font-semibold text-slate-500 hover:text-primary">
+          <BackLink fallback="/ho-so" className="text-sm font-semibold text-slate-500 hover:text-primary">
             Quay lại
-          </Link>
+          </BackLink>
           <Button type="submit" disabled={submitting}>
             {submitting ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
           </Button>

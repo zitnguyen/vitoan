@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useLocation } from "react-router-dom";
 import { cn } from "../../../lib/utils";
-import { LayoutDashboard, BookOpen, HelpCircle, ClipboardCheck, Newspaper, Gift, Users, Target, BarChart3, Award, Layers, MessageSquare, Package, Megaphone, Swords } from "lucide-react";
+import { LayoutDashboard, BookOpen, HelpCircle, ClipboardCheck, Newspaper, Gift, Users, Target, BarChart3, Award, Layers, MessageSquare, Package, Megaphone, Swords, Bot } from "lucide-react";
 
 export const ADMIN_NAV = [
   {
@@ -28,6 +28,7 @@ export const ADMIN_NAV = [
       { to: "/admin/doi-diem", label: "Đổi quà", Icon: Gift, color: "from-fuchsia-400 to-pink-500" },
       { to: "/admin/don-doi-qua", label: "Đơn đổi quà", Icon: Package, color: "from-orange-400 to-rose-500" },
       { to: "/admin/binh-luan", label: "Bình luận", Icon: MessageSquare, color: "from-lime-400 to-green-500" },
+      { to: "/admin/tro-ly-ai", label: "Trợ lý AI", Icon: Bot, color: "from-sky-400 to-blue-500" },
       { to: "/admin/thong-bao", label: "Thông báo chung", Icon: Megaphone, color: "from-red-400 to-orange-500" },
       { to: "/admin/dau-truong", label: "Đấu trường", Icon: Swords, color: "from-purple-400 to-fuchsia-500" },
     ],

@@ -1,11 +1,13 @@
 // Controller làm bài kiểm tra: nhận request → gọi testAttemptService → trả JSON.
 const testAttemptService = require("../services/testAttemptService");
 const handle = require("../utils/asyncHandler");
+const { readyMissionsSafely } = require("../services/missionService");
 
 // POST /test-attempts – nộp bài kiểm tra
 const submit = handle(async (req, res) => {
   const { attempt, ...rest } = await testAttemptService.submitTest(req.user, req.body);
-  res.status(201).json({ success: true, data: attempt, ...rest });
+  const missionsReady = await readyMissionsSafely(req.user._id);
+  res.status(201).json({ success: true, data: attempt, ...rest, missionsReady });
 });
 
 // GET /test-attempts/:id – trang kết quả

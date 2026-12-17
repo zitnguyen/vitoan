@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, MessageSquareQuote, PenLine } from "../../components/ui/icons.jsx";
-import { attemptService, subjectService } from "../../api/services";
+import { AlertTriangle, MessageSquareQuote, PenLine, ChevronRight } from "../../components/ui/icons.jsx";
+import { attemptService } from "../../api/services";
 import Spinner from "../../components/ui/Spinner.jsx";
 import { cn } from "../../lib/utils";
 
@@ -16,50 +16,38 @@ function WrongBar({ percent }) {
   );
 }
 
-export default function WeakKnowledgeSection() {
-  const [subjects, setSubjects] = useState([]);
-  const [subjectFilter, setSubjectFilter] = useState("");
+// Việc nên làm tiếp theo do hệ thống chọn: ôn bài còn nhiều câu chưa nhớ nhất, làm kiểm tra, hoặc bắt đầu học.
+function ActionLink({ action }) {
+  const cls = "mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 font-display font-extrabold text-white shadow-[0_4px_0_0_#1d4ed8] transition hover:-translate-y-0.5";
+  const body = (
+    <>
+      {action.label} <ChevronRight className="h-4 w-4" />
+    </>
+  );
+  return action.type === "review" ? (
+    <Link to="/on-lai-cau-sai" state={{ lesson: action.lesson }} className={cls}>
+      {body}
+    </Link>
+  ) : (
+    <Link to={action.to} className={cls}>
+      {body}
+    </Link>
+  );
+}
+
+// Môn đang xem do trang Thống kê chọn (cả trang cùng một bộ lọc).
+export default function WeakKnowledgeSection({ subject = "" }) {
+  const subjectFilter = subject;
   const [weak, setWeak] = useState(null);
   const [showAll, setShowAll] = useState(false); // nhận xét dài: hiện 3 ý đầu
 
   useEffect(() => {
-    subjectService
-      .list()
-      .then((res) => setSubjects(res.data))
-      .catch(() => {});
-  }, []);
-
-  const [ai, setAi] = useState({ status: "loading", lines: [] });
-
-  useEffect(() => {
     let cancelled = false;
     setWeak(null);
-    setAi({ status: "loading", lines: [] });
     attemptService
       .weakKnowledge({ subject: subjectFilter || undefined })
-      .then((res) => {
-        if (cancelled) return;
-        setWeak(res.data);
-        // Chưa làm câu nào thì không cần AI.
-        if (!res.data.totalAnswered) return setAi({ status: "error", lines: [] });
-        attemptService
-          .weakReview({ subject: subjectFilter || undefined })
-          .then((r) => {
-            if (cancelled) return;
-            const lines = String(r.data?.review || "")
-              .split("\n")
-              .map((l) => l.replace(/^\s*[-•*]\s*/, "").trim())
-              .filter(Boolean);
-            setAi(lines.length ? { status: "ok", lines } : { status: "error", lines: [] });
-          })
-          // AI hết lượt/lỗi mạng → dùng nhận xét tự động có sẵn.
-          .catch(() => !cancelled && setAi({ status: "error", lines: [] }));
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setWeak({ remarks: [], lessons: [], chapters: [], frequentWrongQuestions: [], totalAnswered: 0 });
-        setAi({ status: "error", lines: [] });
-      });
+      .then((res) => !cancelled && setWeak(res.data))
+      .catch(() => !cancelled && setWeak({ remarks: [], lessons: [], chapters: [], frequentWrongQuestions: [], totalAnswered: 0 }));
     return () => {
       cancelled = true;
     };
@@ -69,23 +57,9 @@ export default function WeakKnowledgeSection() {
 
   return (
     <div className="mt-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="section-title">
-          <AlertTriangle className="h-6 w-6 text-amber-500" /> Kiến thức em hay sai
-        </h2>
-        <div className="flex flex-wrap gap-2">
-          {[{ _id: "", name: "Tất cả môn" }, ...subjects].map((s) => (
-            <button
-              key={s._id}
-              type="button"
-              onClick={() => setSubjectFilter(s._id)}
-              className={cn("pill", subjectFilter === s._id && "pill-active")}
-            >
-              {s.name}
-            </button>
-          ))}
-        </div>
-      </div>
+      <h2 className="section-title">
+        <AlertTriangle className="h-6 w-6 text-amber-500" /> Kiến thức cần ôn
+      </h2>
 
       {!weak ? (
         <div className="flex justify-center py-10">
@@ -97,37 +71,26 @@ export default function WeakKnowledgeSection() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-2 font-display font-bold text-slate-800">
                 <MessageSquareQuote className="h-5 w-5 text-secondary" /> Nhận xét của ViToan
-                {ai.status === "ok" && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-extrabold text-violet-700">AI đã đọc thống kê của em</span>}
               </p>
-              {weak.totalAnswered > 0 && (
-                <p className="text-sm text-slate-500">
-                  Đã làm <b>{weak.totalAnswered}</b> câu · sai <b className="text-red-500">{weak.totalWrong}</b> · đúng{" "}
-                  <b className="text-primary">{weak.correctPercent}%</b>
-                </p>
-              )}
             </div>
-            {ai.status === "loading" && weak.totalAnswered > 0 && (
-              <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-violet-600">
-                <Spinner className="h-4 w-4 border-2" /> AI đang đọc thống kê bài làm của em…
-              </div>
-            )}
             <ul className="mt-2 space-y-1.5">
-              {(ai.status === "ok" ? ai.lines : ai.status === "loading" && weak.totalAnswered > 0 ? [] : weak.remarks).slice(0, showAll ? undefined : 3).map((r, i) => (
+              {weak.remarks.slice(0, showAll ? undefined : 3).map((r, i) => (
                 <li key={i} className="flex items-start gap-2 text-body text-slate-700">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" /> {r}
                 </li>
               ))}
             </ul>
-            {(ai.status === "ok" ? ai.lines : weak.remarks).length > 3 && (
+            {weak.remarks.length > 3 && (
               <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-2 text-sm font-extrabold text-secondary hover:underline">
                 {showAll ? "Thu gọn" : "Xem thêm"}
               </button>
             )}
+            {weak.action && <ActionLink action={weak.action} />}
           </div>
 
           {weakLessons.length > 0 && (
             <div className="rounded-2xl bg-white p-5 shadow-elevation-1">
-              <p className="font-display font-bold text-slate-800">Bài em sai nhiều nhất</p>
+              <p className="font-display font-bold text-slate-800">Bài còn nhiều câu cần ôn</p>
               <div className="mt-3 space-y-3">
                 {weakLessons.slice(0, 5).map((g) => (
                   <div key={g.lesson} className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
@@ -140,7 +103,7 @@ export default function WeakKnowledgeSection() {
                     <div className="w-36">
                       <WrongBar percent={g.wrongPercent} />
                       <p className="mt-0.5 text-xs font-semibold text-slate-500">
-                        Sai {g.wrong}/{g.total} ({g.wrongPercent}%)
+                        Còn {g.wrong}/{g.total} câu
                       </p>
                     </div>
                     <Link

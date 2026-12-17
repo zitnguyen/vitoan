@@ -14,4 +14,6 @@ const forbidden = (message, extra) => new HttpError(403, message, extra); // 403
 const notFound = (message, extra) => new HttpError(404, message, extra); // 404: không tìm thấy
 const conflict = (message, extra) => new HttpError(409, message, extra); // 409: làm trùng (đã làm rồi)
 
-module.exports = { HttpError, badRequest, forbidden, notFound, conflict };
+const tooMany = (message, extra) => new HttpError(429, message, extra); // 429: gửi quá nhiều / hết lượt trong ngày
+
+module.exports = { HttpError, badRequest, forbidden, notFound, conflict, tooMany };

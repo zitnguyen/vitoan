@@ -48,7 +48,7 @@ export default function SelectGradePage() {
     <div className="relative flex min-h-[calc(100vh-64px)] items-center overflow-hidden">
       <BlobBackground className="pointer-events-none absolute inset-0 -z-10" />
       <div className="mx-auto w-full max-w-5xl px-4 py-8 text-center">
-        <OwlMascot className="mx-auto h-32 w-32 drop-shadow-[0_16px_20px_rgba(11,35,64,0.18)]" />
+        <OwlMascot className="mx-auto h-32 w-32" />
         <h1 className="mt-4 font-display text-4xl font-black text-[#0b2340] sm:text-5xl">Em đang học lớp mấy?</h1>
         <p className="mt-3 text-lg font-semibold text-slate-500">
           Chọn lớp để ViToan mở đúng bài của em nhé.

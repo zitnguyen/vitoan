@@ -1,11 +1,12 @@
 // ============================================================================
 // ĐẤU TRỰC TIẾP: TÌM phòng → GHÉP → hoặc tạo phòng CHỜ 2 phút.
-// Không dùng WebSocket: giao diện hỏi trạng thái định kỳ (liveStatus) mỗi 1,5 giây.
+// Ghép được thì đẩy ngay qua WebSocket cho người đang chờ; liveStatus chỉ còn là đường dự phòng.
 // ============================================================================
 const User = require("../../models/User");
 const ArenaRun = require("../../models/ArenaRun");
 const ArenaChallenge = require("../../models/ArenaChallenge");
 const { badRequest, notFound } = require("../../utils/httpError");
+const { pushToUser } = require("./realtimeBus");
 const { pickQuestionIds, startPayload } = require("./questionService");
 const { gradeOf, createRun } = require("./runService");
 const { dropWaitingLive, settleForfeit } = require("./cleanupService");
@@ -42,6 +43,7 @@ async function joinLive(user, subject) {
     const run = await createRun({ student: me, grade, subject, mode: "duel", challenge: matched._id, questionIds: matched.questions });
     matched.opponentRun = run._id;
     await matched.save();
+    pushToUser(matched.creator, "arena:matched", { challengeId: String(matched._id), opponentName: user.fullName });
     const creator = await User.findById(matched.creator).select("fullName").lean();
     return { ...(await startPayload(run)), live: true, matched: true, challengeId: matched._id, opponentName: creator?.fullName || "Bạn" };
   }
@@ -83,7 +85,7 @@ async function liveStatus(user, challengeId) {
   // Bạn kia bỏ dở quá 2 phút (đóng trang/mất mạng) mà em đã xong → em thắng cuộc.
   const oppIdle = oppRun && oppRun.status !== "done" && Date.now() - new Date(oppRun.updatedAt).getTime() > LIVE_IDLE_FORFEIT_MS;
   if (ch.status === "accepted" && myRun?.status === "done" && oppIdle) {
-    await settleForfeit(ch, me);
+    await settleForfeit(ch, me, { reason: "idle" });
     Object.assign(ch, { status: "done", draw: false, winner: me, forfeit: true });
   }
 

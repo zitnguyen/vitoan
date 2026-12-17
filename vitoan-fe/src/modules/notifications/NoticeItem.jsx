@@ -65,7 +65,7 @@ function ScoreLine({ meta }) {
   const mine = meta.result === "win";
   const theirs = meta.result === "lose";
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
       {r && <span className={cn("rounded-full px-2 py-0.5 text-xs font-extrabold", r.cls)}>{r.label}</span>}
       <span className="inline-flex items-center overflow-hidden rounded-lg ring-1 ring-slate-200">
         <span className={cn("whitespace-nowrap px-2 py-0.5 font-bold", mine ? "bg-emerald-50 text-emerald-700" : "text-slate-600")}>Em {meta.myScore}</span>
